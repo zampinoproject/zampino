@@ -47,6 +47,10 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
 
 @Observable final class Server {
     private(set) var collegati: [String] = []
+    /// Chi c'è adesso, tra i telefoni che possono entrare.
+    private(set) var dentro: Set<String> = []
+    /// La pagina aperta nella finestra.
+    var stanza = Stanza.mac
     private(set) var acceso = false
     private(set) var errore: String?
     private(set) var telefoni: [Telefono] = []
@@ -88,7 +92,12 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
     /// Quella su cui si sta ascoltando davvero.
     @ObservationIgnored private var portaVera: UInt16 = 0
     func chiediFile() { if let u = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") { NSWorkspace.shared.open(u) } }
-    let nome = Host.current().localizedName ?? "Mac"
+    let nome: String = {
+        #if DEBUG
+        if let n = ProcessInfo.processInfo.environment["ZAMPINO_NOME_PROVA"] { return n }
+        #endif
+        return Host.current().localizedName ?? "Mac"
+    }()
     /// Abbinato e con i permessi che servono: non c'è niente da far vedere. Quello per i file è facoltativo.
     var tuttoPronto: Bool { abbinato && !serveSi && maniLibere && occhiAperti }
     /// Mancano dei permessi che c'erano già e il Mac è appena acceso: si sistema da solo, non serve chiedere niente.
@@ -253,7 +262,9 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
             while let self {
                 if let c = try? String(contentsOfFile: f, encoding: .utf8), !c.isEmpty {
                     try? "".write(toFile: f, atomically: true, encoding: .utf8)
-                    if c.hasPrefix("ritratto ") { Ritratto.fai(self, String(c.dropFirst(9)).trimmingCharacters(in: .whitespacesAndNewlines)) } else if c.hasPrefix("browser") { self.dalBrowser = true; self.mostraCodice = true } else if c.hasPrefix("codice") { self.dalBrowser = false; self.mostraCodice = true } else if c.hasPrefix("nascondi") { self.mostraCodice = false } else if c.hasPrefix("scollega"), let t = self.telefoni.last { self.scollega(t) } else if c.hasPrefix("si "), let k = Data(testoURL: c.dropFirst(3).trimmingCharacters(in: .whitespacesAndNewlines)) {
+                    if c.hasPrefix("apri") { Delegato.apri?(); print("finestra:", NSApp.windows.first { $0.identifier?.rawValue.hasPrefix("casa") == true }.map { w in w.orderBack(nil); return w.windowNumber } ?? -1) } else if c.hasPrefix("stanza "), let x = Stanza(rawValue: c.dropFirst(7).trimmingCharacters(in: .whitespacesAndNewlines)) { self.stanza = x } else if c.hasPrefix("finti") {
+                        self.telefoni = [Telefono(id: "a", nome: "iPhone di Sofia", visto: .now), Telefono(id: "b", nome: "iPhone di Luca", visto: .now - 7200, web: true), Telefono(id: "c", nome: "Pixel di Marta", visto: .now - 3 * 86400, web: true)]
+                    } else if c.hasPrefix("entra") { self.collegati = ["iPhone di Sofia"]; self.dentro = ["a"] } else if c.hasPrefix("sveglio") { self.insonne.metti(Veglia(restano: 3600)) } else if c.hasPrefix("browser") { self.dalBrowser = true; self.mostraCodice = true } else if c.hasPrefix("codice") { self.dalBrowser = false; self.mostraCodice = true } else if c.hasPrefix("nascondi") { self.mostraCodice = false } else if c.hasPrefix("scollega"), let t = self.telefoni.last { self.scollega(t) } else if c.hasPrefix("si "), let k = Data(testoURL: c.dropFirst(3).trimmingCharacters(in: .whitespacesAndNewlines)) {
                         self.cassa.salva([impronta(k): k]); self.ritrova() // come dopo il sì, senza la finestra
                     }
                     print("clienti:", self.clienti.map { "\(ObjectIdentifier($0).hashValue % 10000) schermo \($0.vuoleSchermo) lontano \($0.lontano) freccia \($0.frecciaSua) avc \($0.avc)" }, self.schermo.diProva)
@@ -372,6 +383,7 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
     }
     private func aggiorna() {
         collegati = clienti.map { $0.lontano ? L("\($0.nome), da fuori casa") : $0.nome }
+        dentro = Set(clienti.map(\.chi))
         aggiornaAlone()
         let guardano = clienti.filter(\.vuoleSchermo), leggero = guardano.allSatisfy(\.lontano)
         schermo.regia.guardano(guardano.map(\.canale), leggero: leggero, avc: !guardano.isEmpty && guardano.allSatisfy(\.avc))
@@ -503,6 +515,10 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         if s != strade { strade = s; atutti(.strade(s)) }
     }
     func permessi() {
+        #if DEBUG
+        // Per i ritratti: si fa finta di averli o di non averli.
+        if let p = ProcessInfo.processInfo.environment["ZAMPINO_PERMESSI_PROVA"] { maniLibere = p.contains("mani"); occhiAperti = p.contains("occhi"); fileAperti = p.contains("file"); return }
+        #endif
         let m = AXIsProcessTrusted(), o = CGPreflightScreenCaptureAccess()
         if m != maniLibere { maniLibere = m }
         if o != occhiAperti { occhiAperti = o; atutti(.occhi(o)) }

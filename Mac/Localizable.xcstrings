@@ -170,6 +170,22 @@
         }
       }
     },
+    "%lld possono comandare questo Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld can control this Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld possono comandare questo Mac."
+          }
+        }
+      }
+    },
     "%lld, fermi da più di un mese": {
       "extractionState": "manual",
       "localizations": {
@@ -306,6 +322,54 @@
         }
       }
     },
+    "Adesso non si addormenta mai.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right now it never sleeps."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adesso non si addormenta mai."
+          }
+        }
+      }
+    },
+    "Adesso solo in casa.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At home only, for now."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adesso solo in casa."
+          }
+        }
+      }
+    },
+    "Alla fine spegnilo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shut down at the end"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alla fine spegnilo"
+          }
+        }
+      }
+    },
     "Altri 30 minuti": {
       "extractionState": "manual",
       "localizations": {
@@ -323,36 +387,114 @@
         }
       }
     },
-    "Apri Zampino sull’iPhone e inquadra il codice.": {
-      "extractionState": "manual",
+    "Anche con cose non salvate": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Zampino on your iPhone and scan the code."
+            "value": "Even with unsaved work"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apri Zampino sull’iPhone e inquadra il codice."
+            "value": "Anche con cose non salvate"
           }
         }
       }
     },
-    "Apri Zampino sull’iPhone: si collega da solo.": {
-      "extractionState": "manual",
+    "Anche da chiuso": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Zampino on your iPhone: it connects on its own."
+            "value": "Even when closed"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apri Zampino sull’iPhone: si collega da solo."
+            "value": "Anche da chiuso"
+          }
+        }
+      }
+    },
+    "Anche senza corrente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Even unplugged"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anche senza corrente"
+          }
+        }
+      }
+    },
+    "App": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        }
+      }
+    },
+    "Apri Zampino sul telefono: si collega da solo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Zampino on your phone: it connects by itself."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Zampino sul telefono: si collega da solo."
+          }
+        }
+      }
+    },
+    "Apri Zampino sull’iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Zampino on your iPhone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Zampino sull’iPhone."
+          }
+        }
+      }
+    },
+    "Apri Zampino…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Zampino…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Zampino…"
           }
         }
       }
@@ -363,7 +505,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open at Login"
+            "value": "Open when the Mac starts"
           }
         },
         "it": {
@@ -374,8 +516,23 @@
         }
       }
     },
+    "Apri la Fotocamera del telefono.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open your phone’s Camera."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri la Fotocamera del telefono."
+          }
+        }
+      }
+    },
     "Aprire i file dall’iPhone": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -397,13 +554,29 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Turn On"
+            "value": "Turn on"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Attiva"
+          }
+        }
+      }
+    },
+    "Attiva i permessi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow access"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva i permessi"
           }
         }
       }
@@ -431,7 +604,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Glow Around the Screen"
+            "value": "Glow around the screen"
           }
         },
         "it": {
@@ -499,7 +672,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check for Updates"
+            "value": "Check for updates"
           }
         },
         "it": {
@@ -527,36 +700,82 @@
         }
       }
     },
-    "Collega un altro iPhone": {
-      "extractionState": "manual",
+    "Chiudi tutto": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pair another iPhone"
+            "value": "Quit everything"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collega un altro iPhone"
+            "value": "Chiudi tutto"
           }
         }
       }
     },
-    "Collega un altro iPhone…": {
-      "extractionState": "manual",
+    "Chiudo tutto o solo la finestra?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pair Another iPhone…"
+            "value": "Quit, or just close the window?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collega un altro iPhone…"
+            "value": "Chiudo tutto o solo la finestra?"
+          }
+        }
+      }
+    },
+    "Codice da inquadrare": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code to scan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codice da inquadrare"
+          }
+        }
+      }
+    },
+    "Collega il telefono": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pair your phone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collega il telefono"
+          }
+        }
+      }
+    },
+    "Collega un altro telefono": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pair another phone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collega un altro telefono"
           }
         }
       }
@@ -595,6 +814,22 @@
         }
       }
     },
+    "Collegato adesso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected now"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collegato adesso"
+          }
+        }
+      }
+    },
     "Comanda: %@": {
       "extractionState": "manual",
       "localizations": {
@@ -612,18 +847,34 @@
         }
       }
     },
-    "Comandarlo da fuori casa": {
+    "Come lo colleghi": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Control it away from home"
+            "value": "How you pair it"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comandarlo da fuori casa"
+            "value": "Come lo colleghi"
+          }
+        }
+      }
+    },
+    "Con lo schermo acceso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With the screen on"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con lo schermo acceso"
           }
         }
       }
@@ -641,6 +892,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continua"
+          }
+        }
+      }
+    },
+    "Così il telefono lo trova sempre.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So your phone always finds it."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Così il telefono lo trova sempre."
           }
         }
       }
@@ -696,6 +963,22 @@
         }
       }
     },
+    "C’è una versione nuova": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There’s a new version"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’è una versione nuova"
+          }
+        }
+      }
+    },
     "Di %lld app chiuse: se servono, li rifanno": {
       "extractionState": "manual",
       "localizations": {
@@ -747,6 +1030,22 @@
         }
       }
     },
+    "Dopo 3 minuti. Nella borsa non consuma più niente.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After 3 minutes. In your bag it uses no power at all."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopo 3 minuti. Nella borsa non consuma più niente."
+          }
+        }
+      }
+    },
     "Dopo un aggiornamento, per ritrovare il tuo iPhone, macOS ti chiede la password di questo Mac: scrivila e premi “Consenti sempre”.": {
       "extractionState": "manual",
       "localizations": {
@@ -777,6 +1076,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Download"
+          }
+        }
+      }
+    },
+    "Due cose, una volta sola.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two things, just once."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due cose, una volta sola."
           }
         }
       }
@@ -815,19 +1130,34 @@
         }
       }
     },
-    "Facoltativo: ": {
-      "extractionState": "manual",
+    "Facoltativi": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Optional: "
+            "value": "Optional"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Facoltativo: "
+            "value": "Facoltativi"
+          }
+        }
+      }
+    },
+    "Facoltativo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facoltativo"
           }
         }
       }
@@ -866,52 +1196,34 @@
         }
       }
     },
-    "Già abbinato": {
-      "extractionState": "manual",
+    "Finché vuoi": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Already paired"
+            "value": "No limit"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Già abbinato"
+            "value": "Finché vuoi"
           }
         }
       }
     },
-    "Ho l’app sull’iPhone": {
+    "Ho l’app": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I have the iPhone app"
+            "value": "I have the app"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ho l’app sull’iPhone"
-          }
-        }
-      }
-    },
-    "I tuoi iPhone": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your iPhones"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I tuoi iPhone"
+            "value": "Ho l’app"
           }
         }
       }
@@ -984,6 +1296,70 @@
         }
       }
     },
+    "Il telefono non potrà più comandare questo Mac finché non riapri Zampino.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your phone can’t control this Mac until you open Zampino again."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il telefono non potrà più comandare questo Mac finché non riapri Zampino."
+          }
+        }
+      }
+    },
+    "Il telefono non può ancora muovere il mouse.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your phone can’t move the mouse yet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il telefono non può ancora muovere il mouse."
+          }
+        }
+      }
+    },
+    "Il telefono non può ancora vedere lo schermo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your phone can’t see the screen yet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il telefono non può ancora vedere lo schermo."
+          }
+        }
+      }
+    },
+    "Il tuo Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo Mac"
+          }
+        }
+      }
+    },
     "Immagini": {
       "extractionState": "manual",
       "localizations": {
@@ -997,6 +1373,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Immagini"
+          }
+        }
+      }
+    },
+    "In pausa finché non torna la corrente.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused until it’s plugged in again."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In pausa finché non torna la corrente."
           }
         }
       }
@@ -1035,18 +1427,18 @@
         }
       }
     },
-    "Inquadra il codice con la Fotocamera del telefono e tocca il link. Per trovarsi passano da internet, cifrati.": {
+    "Inquadra il codice e tocca il link.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Point your phone’s Camera at the code and tap the link. To find each other they go through the internet, encrypted."
+            "value": "Scan the code and tap the link."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inquadra il codice con la Fotocamera del telefono e tocca il link. Per trovarsi passano da internet, cifrati."
+            "value": "Inquadra il codice e tocca il link."
           }
         }
       }
@@ -1085,6 +1477,22 @@
         }
       }
     },
+    "Leggi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leggi"
+          }
+        }
+      }
+    },
     "L’app": {
       "extractionState": "manual",
       "localizations": {
@@ -1102,53 +1510,66 @@
         }
       }
     },
-    "L’iPhone sta comandando questo Mac.": {
-      "extractionState": "manual",
+    "Manca qualcosa": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The iPhone is controlling this Mac."
+            "value": "Something’s missing"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’iPhone sta comandando questo Mac."
+            "value": "Manca qualcosa"
           }
         }
       }
     },
-    "Manca: ": {
-      "extractionState": "manual",
+    "Manca qualcosa.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Missing: "
+            "value": "Something’s missing."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manca: "
+            "value": "Manca qualcosa."
           }
         }
       }
     },
-    "Metti lo zampino\nsu questo Mac": {
-      "extractionState": "manual",
+    "Manca un permesso": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Put your paw\non this Mac"
+            "value": "A permission is missing"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Metti lo zampino\nsu questo Mac"
+            "value": "Manca un permesso"
+          }
+        }
+      }
+    },
+    "Metti lo zampino su questo Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get your paws on this Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metti lo zampino su questo Mac"
           }
         }
       }
@@ -1204,6 +1625,22 @@
         }
       }
     },
+    "Nascondi il codice": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide the code"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nascondi il codice"
+          }
+        }
+      }
+    },
     "Nel frattempo è cambiato qualcosa: riguarda l’elenco e riprova.": {
       "extractionState": "manual",
       "localizations": {
@@ -1221,19 +1658,18 @@
         }
       }
     },
-    "Nessun iPhone collegato": {
-      "extractionState": "manual",
+    "Nessun telefono collegato": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No iPhone connected"
+            "value": "No phone connected"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessun iPhone collegato"
+            "value": "Nessun telefono collegato"
           }
         }
       }
@@ -1306,6 +1742,22 @@
         }
       }
     },
+    "Opzioni": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Options"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opzioni"
+          }
+        }
+      }
+    },
     "Per questo tasto l’app deve essere aperta.": {
       "extractionState": "manual",
       "localizations": {
@@ -1319,6 +1771,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Per questo tasto l’app deve essere aperta."
+          }
+        }
+      }
+    },
+    "Per ricollegarlo dovrai inquadrare di nuovo il codice.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To pair it again you’ll have to scan the code."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per ricollegarlo dovrai inquadrare di nuovo il codice."
+          }
+        }
+      }
+    },
+    "Per spegnerlo dal telefono, o da solo quando resta chiuso.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To shut it down from your phone, or by itself when left closed."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per spegnerlo dal telefono, o da solo quando resta chiuso."
           }
         }
       }
@@ -1340,6 +1824,54 @@
         }
       }
     },
+    "Per trovarsi passano da internet, cifrati. Il codice è come una chiave: non mandarlo a nessuno.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They find each other over the internet, encrypted. The code is like a key: don’t send it to anyone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per trovarsi passano da internet, cifrati. Il codice è come una chiave: non mandarlo a nessuno."
+          }
+        }
+      }
+    },
+    "Per vedere le cartelle senza altre domande. In macOS si chiama Accesso completo al disco.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To see folders without more questions. macOS calls it Full Disk Access."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per vedere le cartelle senza altre domande. In macOS si chiama Accesso completo al disco."
+          }
+        }
+      }
+    },
+    "Permessi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permissions"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permessi"
+          }
+        }
+      }
+    },
     "Permetti a Zampino di spegnere il Mac…": {
       "extractionState": "manual",
       "localizations": {
@@ -1353,6 +1885,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Permetti a Zampino di spegnere il Mac…"
+          }
+        }
+      }
+    },
+    "Possono comandare questo Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can control this Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Possono comandare questo Mac"
+          }
+        }
+      }
+    },
+    "Premi “Collega”.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press “Connect”."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premi “Collega”."
+          }
+        }
+      }
+    },
+    "Premi “Inquadra il codice”.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press “Scan the code”."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premi “Inquadra il codice”."
           }
         }
       }
@@ -1384,19 +1964,18 @@
         }
       }
     },
-    "Quando guardi lo schermo dall’iPhone, qui attorno c’è un’aura. Dal telefono non si vede.": {
-      "extractionState": "manual",
+    "Punta il telefono qui.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "While you watch the screen from your iPhone, there’s a glow around it here. You won’t see it on the phone."
+            "value": "Point your phone here."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quando guardi lo schermo dall’iPhone, qui attorno c’è un’aura. Dal telefono non si vede."
+            "value": "Punta il telefono qui."
           }
         }
       }
@@ -1414,6 +1993,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quella cartella non c’è più."
+          }
+        }
+      }
+    },
+    "Quello che fai sul telefono succede qui.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you do on your phone happens here."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quello che fai sul telefono succede qui."
+          }
+        }
+      }
+    },
+    "Quello che non hai salvato si perde.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anything you haven’t saved is lost."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quello che non hai salvato si perde."
           }
         }
       }
@@ -1570,6 +2181,22 @@
         }
       }
     },
+    "Scarica Zampino %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download Zampino %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarica Zampino %@"
+          }
+        }
+      }
+    },
     "Schermata %@ alle %@": {
       "extractionState": "manual",
       "localizations": {
@@ -1587,36 +2214,50 @@
         }
       }
     },
-    "Scollega %@ (%@)": {
-      "extractionState": "manual",
+    "Scollega": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unpair %1$@ (%2$@)"
+            "value": "Unpair"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scollega %@ (%@)"
+            "value": "Scollega"
           }
         }
       }
     },
-    "Scollega tutti": {
-      "extractionState": "manual",
+    "Scollegare “%@”?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unpair All"
+            "value": "Unpair “%@”?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scollega tutti"
+            "value": "Scollegare “%@”?"
+          }
+        }
+      }
+    },
+    "Scollega…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unpair…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scollega…"
           }
         }
       }
@@ -1634,6 +2275,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scrivania"
+          }
+        }
+      }
+    },
+    "Se esci, il telefono non può più comandare questo Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you quit, your phone can no longer control this Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se esci, il telefono non può più comandare questo Mac."
+          }
+        }
+      }
+    },
+    "Se resta chiuso senza corrente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If left closed and unplugged"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se resta chiuso senza corrente"
           }
         }
       }
@@ -1688,6 +2361,38 @@
         }
       }
     },
+    "Serve per comandare il Mac. In macOS si chiama Accessibilità.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needed to control the Mac. macOS calls it Accessibility."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serve per comandare il Mac. In macOS si chiama Accessibilità."
+          }
+        }
+      }
+    },
+    "Serve per far vedere il Mac sul telefono. In macOS si chiama Registrazione schermo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needed to show the Mac on your phone. macOS calls it Screen Recording."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serve per far vedere il Mac sul telefono. In macOS si chiama Registrazione schermo."
+          }
+        }
+      }
+    },
     "Serve un nome.": {
       "extractionState": "manual",
       "localizations": {
@@ -1701,6 +2406,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Serve un nome."
+          }
+        }
+      }
+    },
+    "Servono": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needed"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servono"
+          }
+        }
+      }
+    },
+    "Si accende quando lo guardi dal telefono. Lì non si vede.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lights up while you watch it from your phone. You won’t see it there."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si accende quando lo guardi dal telefono. Lì non si vede."
+          }
+        }
+      }
+    },
+    "Si addormenta da solo, come sempre.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It goes to sleep by itself, as usual."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si addormenta da solo, come sempre."
+          }
+        }
+      }
+    },
+    "Sistemalo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fix it"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistemalo"
+          }
+        }
+      }
+    },
+    "Smetti": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smetti"
           }
         }
       }
@@ -1756,6 +2541,22 @@
         }
       }
     },
+    "Solo la finestra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just the window"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo la finestra"
+          }
+        }
+      }
+    },
     "Sono chiuso e senza corrente: tra un minuto mi spengo.": {
       "extractionState": "manual",
       "localizations": {
@@ -1773,36 +2574,34 @@
         }
       }
     },
-    "Spegni anche con cose non salvate": {
-      "extractionState": "manual",
+    "Spegnere il Mac": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shut Down Even with Unsaved Work"
+            "value": "Shut down the Mac"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spegni anche con cose non salvate"
+            "value": "Spegnere il Mac"
           }
         }
       }
     },
-    "Spegni se resta chiuso senza corrente": {
-      "extractionState": "manual",
+    "Spegnilo": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shut Down if Left Closed and Unplugged"
+            "value": "Shut it down"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spegni se resta chiuso senza corrente"
+            "value": "Spegnilo"
           }
         }
       }
@@ -1875,6 +2674,70 @@
         }
       }
     },
+    "Sveglio finché vuoi tu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Awake for as long as you like."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sveglio finché vuoi tu."
+          }
+        }
+      }
+    },
+    "Sveglio finché è aperta %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Awake while %@ is open."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sveglio finché è aperta %@."
+          }
+        }
+      }
+    },
+    "Sveglio fino alle %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Awake until %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sveglio fino alle %@."
+          }
+        }
+      }
+    },
+    "Sveglio o spento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Awake or off"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sveglio o spento"
+          }
+        }
+      }
+    },
     "Te lo chiede una volta per aggiornamento.": {
       "extractionState": "manual",
       "localizations": {
@@ -1892,6 +2755,22 @@
         }
       }
     },
+    "Telefoni": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phones"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefoni"
+          }
+        }
+      }
+    },
     "Tieni sveglio": {
       "extractionState": "manual",
       "localizations": {
@@ -1905,6 +2784,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tieni sveglio"
+          }
+        }
+      }
+    },
+    "Tienilo sveglio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep it awake"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tienilo sveglio"
           }
         }
       }
@@ -1943,6 +2838,22 @@
         }
       }
     },
+    "Tutto a posto.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All set."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto a posto."
+          }
+        }
+      }
+    },
     "Tutto com’era": {
       "extractionState": "manual",
       "localizations": {
@@ -1956,6 +2867,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tutto com’era"
+          }
+        }
+      }
+    },
+    "Tutto pronto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All ready"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto pronto"
+          }
+        }
+      }
+    },
+    "Un permesso è acceso ma non funziona? Spegnilo e riaccendilo in Impostazioni di Sistema › Privacy e sicurezza.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A permission is on but doesn’t work? Turn it off and on again in System Settings › Privacy & Security."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un permesso è acceso ma non funziona? Spegnilo e riaccendilo in Impostazioni di Sistema › Privacy e sicurezza."
           }
         }
       }
@@ -2011,6 +2954,38 @@
         }
       }
     },
+    "Una volta al giorno chiede a getzampino.com se c’è una versione nuova.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once a day it asks getzampino.com if there’s a new version."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una volta al giorno chiede a getzampino.com se c’è una versione nuova."
+          }
+        }
+      }
+    },
+    "Uno può comandare questo Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One can control this Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uno può comandare questo Mac."
+          }
+        }
+      }
+    },
     "Uno, fermo da più di un mese": {
       "extractionState": "manual",
       "localizations": {
@@ -2046,7 +3021,6 @@
       }
     },
     "Vedere lo schermo dall’iPhone": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2058,6 +3032,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vedere lo schermo dall’iPhone"
+          }
+        }
+      }
+    },
+    "Versione": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versione"
+          }
+        }
+      }
+    },
+    "Via internet, cifrato.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Online, encrypted."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Via internet, cifrato."
+          }
+        }
+      }
+    },
+    "Visto %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seen %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visto %@"
+          }
+        }
+      }
+    },
+    "Web app": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Web app"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Web app"
           }
         }
       }
@@ -2126,22 +3164,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS non mi lascia spegnere."
-          }
-        }
-      }
-    },
-    "via internet, cifrato": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "over the internet, encrypted"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "via internet, cifrato"
           }
         }
       }
