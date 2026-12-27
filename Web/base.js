@@ -81,7 +81,7 @@ export function chiedi({ titolo, testo, si, no = L("Annulla"), rosso, scrivi }) 
     const ok = () => { const v = c ? c.value.trim() : true; d.chiudi(); fatto(v); };
     const d = h("dialog.domanda", { role: "alertdialog", "aria-label": titolo }, h("h2", {}, titolo), testo && h("p", {}, testo), c, h("div", {}, no && h("button", { onclick: () => { d.chiudi(); fatto(false); } }, no), h("button.si" + (rosso ? ".rosso" : ""), { onclick: ok }, si)));
     c && c.addEventListener("keydown", (e) => { if (e.key === "Enter") ok(); });
-    apri(d); d.addEventListener("close", () => fatto(false)); (c || d.querySelector(".si")).focus();
+    apri(d); d.addEventListener("close", () => fatto(false)); c && c.focus();
   });
 }
 /** Un foglio che sale dal basso. Si chiude con la X, toccando fuori o tirandolo giù dalla testa. */

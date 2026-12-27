@@ -285,6 +285,7 @@ export default {
 "Tocca Condividi. Se non lo vedi, è dentro i tre puntini.": "Tap Share. If you don’t see it, it’s inside the three dots.",
 "Tocca e poi trascina per spostare le cose": "Tap, then drag to move things",
 "Tocca quella che vuoi nella plancia.": "Tap the one you want on the Dash.",
+"Tocca qui per scrivere": "Tap here to type",
 "Togli dalla plancia": "Remove from the Dash",
 "Torna al tuo Mac": "Back to your Mac",
 "Tre dita cambiano scrivania": "Three fingers switch desktops",

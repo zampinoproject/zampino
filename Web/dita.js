@@ -76,7 +76,7 @@ export class Tappeto {
     const g = c.createLinearGradient(0, testa - 12, 0, giu); g.addColorStop(0, css(colore, 0)); g.addColorStop(Math.min(0.999, 14 / Math.max(giu - testa + 12, 15)), css(mescola(colore, BIANCO, 0.45 * forza))); g.addColorStop(1, css(colore, 0.55));
     c.save(); c.globalAlpha = 0.4 + 0.6 * forza; if (forza > 0.02) { c.shadowColor = css(colore, 0.85 * forza); c.shadowBlur = 18; } c.fillStyle = g; c.fill(); c.restore();
     if (forza <= 0.03) return;
-    const t = f.prova ? `↕  ${destra ? L("Volume") : L("Luminosità")}` : Math.round(v * 100) + "%", lontano = (f.prova ? 34 : 60) - 14 * (1 - forza);
+    const t = f.prova ? `↕\uFE0E  ${destra ? L("Volume") : L("Luminosità")}` : Math.round(v * 100) + "%", lontano = (f.prova ? 34 : 60) - 14 * (1 - forza);
     c.save(); c.globalAlpha = Math.min(1, forza * 1.2); c.shadowColor = "rgba(0,0,0,.6)"; c.shadowBlur = 10; c.fillStyle = "#fff"; c.font = "700 17px ui-rounded, system-ui"; c.textBaseline = "middle"; c.textAlign = destra ? "right" : "left"; c.fillText(t, destra ? w - lontano : lontano, stringi(testa, su + 14, giu - 14)); c.restore();
   }
 }
