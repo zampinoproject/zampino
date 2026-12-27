@@ -77,6 +77,8 @@ nonisolated enum Comando: Codable, Sendable, Equatable {
     case lontano
     /// La freccia la disegna l'iPhone, senza aspettare il video: nel video non serve.
     case frecciaMia
+    /// Arriva da un browser: dice cosa non sa aprire (`avc`: vuole il video in H.264; `png`: niente icone HEIC).
+    case browser(avc: Bool, png: Bool)
     /// Le icone che l'iPhone ha già, con la loro sigla. Va detto prima di `elencoApp`: arrivano solo quelle che mancano.
     case icone([String: String])
     case creaCartella(String, dentro: String)

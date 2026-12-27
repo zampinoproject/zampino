@@ -82,14 +82,14 @@ enum Programmi {
         return b
     }
     /// L'icona, piccola piccola, e una sigla che cambia solo se cambia il disegno. Niente se l'iPhone ha già proprio quella.
-    nonisolated static func icona(_ u: URL, tranne: String?) -> (Data, String)? {
+    nonisolated static func icona(_ u: URL, tranne: String?, png: Bool = false) -> (Data, String)? {
         guard let g = CGContext(data: nil, width: 128, height: 128, bitsPerComponent: 8, bytesPerRow: 512, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         NSGraphicsContext.saveGraphicsState(); NSGraphicsContext.current = NSGraphicsContext(cgContext: g, flipped: false)
         NSWorkspace.shared.icon(forFile: u.path).draw(in: NSRect(x: 0, y: 0, width: 128, height: 128))
         NSGraphicsContext.restoreGraphicsState()
         guard let i = g.makeImage(), let p = g.data else { return nil }
         let segno = SHA256.hash(data: Data(bytesNoCopy: p, count: 512 * 128, deallocator: .none)).prefix(6).map { String(format: "%02x", $0) }.joined()
-        guard segno != tranne, let d = immagine(i, .heic) ?? immagine(i, .png) else { return nil }
+        guard segno != tranne, let d = (png ? nil : immagine(i, .heic)) ?? immagine(i, .png) else { return nil }
         return (d, segno)
     }
     nonisolated static func immagine(_ i: CGImage, _ t: UTType) -> Data? {

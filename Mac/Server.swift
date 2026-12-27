@@ -12,6 +12,8 @@ final class Cliente {
     var vuoleSalute = false
     /// La freccia se la disegna da sé: ha bisogno di sapere dov'è, e quanti dei suoi movimenti sono già contati.
     var frecciaSua = false, passi = 0
+    /// Cosa non sa aprire, se è un browser.
+    var avc = false, png = false
     /// Le icone che ha già.
     var icone: [String: String] = [:], elenco: Task<Void, Never>?
     private var detta: (CGPoint, CGRect, Int)?, disegno: Data??
@@ -40,7 +42,8 @@ final class Cliente {
 }
 
 /// Un iPhone che può comandare questo Mac. La sua chiave sta nel portachiavi.
-struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String, visto: Date }
+/// `web`: comanda dal browser, senza l'app.
+struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String, visto: Date, web: Bool? = nil }
 
 @Observable final class Server {
     private(set) var collegati: [String] = []
@@ -53,6 +56,11 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
     var abbinato: Bool { !telefoni.isEmpty }
     /// Chiesto apposta, per collegarne un altro.
     var mostraCodice = false { didSet { if mostraCodice != oldValue { sistemaCodice() } } }
+    /// Il codice per chi usa il browser. Non è la chiave: serve solo a farsela dare, perché un indirizzo resta nella cronologia del telefono.
+    private(set) var nuovaWeb: Data?
+    /// Si sta facendo vedere quello, al posto del codice per l'app.
+    var dalBrowser = false { didSet { if dalBrowser, !fuori.attivo { fuori.metti(true) }; if dalBrowser != oldValue { posti() } } }
+    @ObservationIgnored private let sportello = Sportello(portaDiretta: portaFissa + (inProva ? 3 : 2))
     @ObservationIgnored private var chiavi: [String: Data] = [:]
     @ObservationIgnored private var cassa = Chiavi()
     /// Dopo un aggiornamento macOS ridà le chiavi solo con un sì di chi sta al Mac. Finché non arriva, nessun iPhone può entrare.
@@ -162,6 +170,26 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         c.queryItems = [.init(name: "n", value: nome), .init(name: "m", value: idMac), .init(name: "k", value: (nuova ?? Data()).testoURL)]
         return c.string ?? ""
     }
+    /// Quello che sta dopo il cancelletto il telefono non lo manda a nessun sito: resta tra lui e questo Mac.
+    var codiceWeb: String {
+        var base = sito + "/app/"
+        #if DEBUG
+        if let p = ProcessInfo.processInfo.environment["ZAMPINO_WEB"] { base = p }
+        #endif
+        return base + "#" + (nuovaWeb ?? Data()).testoURL
+    }
+    /// Le stanze sul ponte e chi può entrare dal browser.
+    private func posti() {
+        let web = telefoni.filter { $0.web == true }.compactMap { chiavi[$0.id] }, mostra = dalBrowser ? nuovaWeb : nil
+        sportello.aggiorna(chiavi: web, codice: mostra, nuova: nuova, portaApp: portaVera, nome: nome) { [weak self] in self?.stanze() }
+        stanze()
+    }
+    private func stanze() {
+        let s = sportello.porta
+        var m = Dictionary(uniqueKeysWithValues: telefoni.compactMap { t in chiavi[t.id].map { (t.id, FuoriCasa.Meta(chiave: $0, porta: t.web == true ? s : portaVera)) } })
+        if dalBrowser { for k in [nuova, nuovaWeb].compactMap({ $0 }) { m[impronta(k)] = .init(chiave: k, porta: s) } }
+        fuori.aggiorna(m)
+    }
 
     // MARK: Gli iPhone collegati
 
@@ -169,19 +197,20 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
     private func sistemaCodice() {
         let serve = !serveSi && (mostraCodice || !abbinato)
         guard serve != (nuova != nil) else { return }
-        nuova = serve ? Self.caso(32) : nil
+        nuova = serve ? Self.caso(32) : nil; nuovaWeb = serve ? Self.caso(32) : nil
         #if DEBUG
-        if let f = ProcessInfo.processInfo.environment["ZAMPINO_CODICE_PROVA"] { try? codice.write(toFile: f, atomically: true, encoding: .utf8) }
+        if let f = ProcessInfo.processInfo.environment["ZAMPINO_CODICE_PROVA"] { try? codice.write(toFile: f, atomically: true, encoding: .utf8); try? codiceWeb.write(toFile: f + ".web", atomically: true, encoding: .utf8) }
         #endif
+        posti()
         if ascolto != nil || riapro { riascolta() }
     }
     private func segna() { if !inProva { UserDefaults.standard.set(try? JSONEncoder().encode(telefoni), forKey: "telefoni") } }
     /// Riconosce chi bussa. Se ha usato il codice appena inquadrato, da qui in poi quella chiave è la sua.
     private func riconosci(_ chi: String, _ s: Data, _ nome: String) -> Bool {
-        defer { fuori.aggiorna(chiavi: chiavi, porta: portaVera) }
+        defer { posti() }
         if let k = chiavi[chi] { guard sigillo(k) == s else { return false } } else if let n = nuova, impronta(n) == chi, sigillo(n) == s {
             chiavi[chi] = n; if !inProva { cassa.salva(chiavi) }
-            telefoni.append(Telefono(id: chi, nome: nome, visto: .now)); nuova = nil; mostraCodice = false
+            telefoni.append(Telefono(id: chi, nome: nome, visto: .now, web: sportello.haDato(chi) ? true : nil)); nuova = nil; nuovaWeb = nil; mostraCodice = false
         } else { return false }
         if let i = telefoni.firstIndex(where: { $0.id == chi }) { telefoni[i].nome = nome; telefoni[i].visto = .now }
         segna(); return true
@@ -195,7 +224,7 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
             if serveSi, telefoni.isEmpty { ritrovate([:]); cassa.salva([:]) } else if !serveSi { cassa.salva(chiavi) }
         }
         clienti.filter { $0.chi == t.id }.forEach { $0.canale.chiudi(); via($0) }
-        fuori.aggiorna(chiavi: chiavi, porta: portaVera)
+        posti()
         if !abbinato, nuova == nil { sistemaCodice() } else { riascolta() }
     }
     func scollegaTutti() { telefoni.forEach(scollega) }
@@ -216,7 +245,7 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
             while let self {
                 if let c = try? String(contentsOfFile: f, encoding: .utf8), !c.isEmpty {
                     try? "".write(toFile: f, atomically: true, encoding: .utf8)
-                    if c.hasPrefix("codice") { self.mostraCodice = true } else if c.hasPrefix("nascondi") { self.mostraCodice = false } else if c.hasPrefix("scollega"), let t = self.telefoni.last { self.scollega(t) } else if c.hasPrefix("si "), let k = Data(testoURL: c.dropFirst(3).trimmingCharacters(in: .whitespacesAndNewlines)) {
+                    if c.hasPrefix("browser") { self.dalBrowser = true; self.mostraCodice = true } else if c.hasPrefix("codice") { self.dalBrowser = false; self.mostraCodice = true } else if c.hasPrefix("nascondi") { self.mostraCodice = false } else if c.hasPrefix("scollega"), let t = self.telefoni.last { self.scollega(t) } else if c.hasPrefix("si "), let k = Data(testoURL: c.dropFirst(3).trimmingCharacters(in: .whitespacesAndNewlines)) {
                         self.cassa.salva([impronta(k): k]); self.ritrova() // come dopo il sì, senza la finestra
                     }
                     print("telefoni:", self.telefoni.map(\.nome), "codice:", self.nuova != nil, "serve un sì:", self.serveSi); fflush(stdout)
@@ -271,7 +300,7 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
                 case .ready:
                     guard let self else { return }
                     self.acceso = true; self.errore = nil
-                    if let p = self.ascolto?.port?.rawValue { self.portaVera = p; self.fuori.aggiorna(chiavi: self.chiavi, porta: p) }
+                    if let p = self.ascolto?.port?.rawValue { self.portaVera = p; self.posti() }
                 case .waiting(.posix(.EADDRINUSE)) where fissa, .failed(.posix(.EADDRINUSE)) where fissa:
                     self?.ascolto?.stateUpdateHandler = nil; self?.ascolto?.cancel(); self?.ascolta(fissa: false)
                 case .waiting(let e), .failed(let e): self?.acceso = false; self?.errore = e.localizedDescription
@@ -336,7 +365,7 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         collegati = clienti.map { $0.lontano ? L("\($0.nome), da fuori casa") : $0.nome }
         aggiornaAlone()
         let guardano = clienti.filter(\.vuoleSchermo), leggero = guardano.allSatisfy(\.lontano)
-        schermo.regia.guardano(guardano.map(\.canale), leggero: leggero)
+        schermo.regia.guardano(guardano.map(\.canale), leggero: leggero, avc: !guardano.isEmpty && guardano.allSatisfy(\.avc))
         let nelVideo = !guardano.allSatisfy(\.frecciaSua)
         if guardano.isEmpty { schermo.ferma() } else { Task { await schermo.parti(leggero: leggero, freccia: nelVideo) } }
         if !guardano.contains(where: \.frecciaSua) { segue?.cancel(); segue = nil } else if segue == nil {
@@ -412,6 +441,7 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         case .schermo(let s): u.vuoleSchermo = s; u.scordaFreccia(); aggiorna(); if s { schermo.regia.daCapo() }
         case .lontano: u.lontano = true; aggiorna()
         case .frecciaMia: u.frecciaSua = true; aggiorna()
+        case .browser(let h, let p): u.avc = h; u.png = p
         case .icone(let i): u.icone = i
         case .foto(let id): u.spedisci(id) { [alone] in try await Scatto.fai(senza: alone.numeri) }
         case .prendi(let p, let id): u.spedisci(id) { try await Task.detached { try Cartelle.pronto(p) }.value }
@@ -439,9 +469,9 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
                 let p = await Task.detached { Programmi.tutti() }.value
                 guard let self, let u, !Task.isCancelled else { return }
                 self.programmi = p; u.canale.manda(Notizia.app(p.map(\.0))); self.aperte = []
-                let vive = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier)), gia = u.icone, lontano = u.lontano
+                let vive = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier)), gia = u.icone, lontano = u.lontano, png = u.png
                 for (a, f) in p.filter({ vive.contains($0.0.id) }) + p.filter({ !vive.contains($0.0.id) }) {
-                    let i = await Task.detached(priority: .utility) { Programmi.icona(f, tranne: gia[a.id]) }.value
+                    let i = await Task.detached(priority: .utility) { Programmi.icona(f, tranne: gia[a.id], png: png) }.value
                     if Task.isCancelled { return }
                     guard let i else { continue }
                     u.canale.manda(Notizia.icona(id: a.id, png: i.0, segno: i.1))

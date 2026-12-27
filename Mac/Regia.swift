@@ -11,7 +11,7 @@ nonisolated final class Regia: NSObject, SCStreamOutput, SCStreamDelegate, @unch
 
     private final class Posto { let canale: Canale; var partiti: [UInt64] = []; init(_ c: Canale) { canale = c } }
     private var posti: [Posto] = []
-    private var leggero = false
+    private var leggero = false, avc = false
     private var sessione: VTCompressionSession?, larga = 0, alta = 0
     private var ultimo: CVPixelBuffer?, preso = 0.0
     private var nuovo = false, chiave = true, ritocco = false, comprimo = false
@@ -21,11 +21,13 @@ nonisolated final class Regia: NSObject, SCStreamOutput, SCStreamDelegate, @unch
     private var tetto: Double { leggero ? 5e6 : 28e6 }
     private var fondo: Double { leggero ? 0.35e6 : 2e6 }
 
-    func guardano(_ c: [Canale], leggero l: Bool) {
+    /// `avc`: chi guarda è un browser che non sa aprire l'HEVC.
+    func guardano(_ c: [Canale], leggero l: Bool, avc h: Bool = false) {
         coda.async { [self] in
             posti.removeAll { p in !c.contains { $0 === p.canale } }
             for c in c where !posti.contains(where: { $0.canale === c }) { posti.append(Posto(c)); chiave = true }
             if l != leggero || banda == 0 { leggero = l; banda = l ? 2e6 : 16e6; base = .infinity; ritardo = 0; chiudi() }
+            if h != avc { avc = h; chiudi() }
             if posti.isEmpty { chiudi(); ultimo = nil; nuovo = false } else { prova() }
         }
     }
@@ -99,7 +101,7 @@ nonisolated final class Regia: NSObject, SCStreamOutput, SCStreamDelegate, @unch
         chiudi(); larga = w; alta = h
         var s: VTCompressionSession?
         for spec in [[kVTVideoEncoderSpecification_EnableLowLatencyRateControl: true] as CFDictionary, nil] where s == nil {
-            VTCompressionSessionCreate(allocator: nil, width: Int32(w), height: Int32(h), codecType: kCMVideoCodecType_HEVC, encoderSpecification: spec, imageBufferAttributes: nil, compressedDataAllocator: nil, outputCallback: nil, refcon: nil, compressionSessionOut: &s)
+            VTCompressionSessionCreate(allocator: nil, width: Int32(w), height: Int32(h), codecType: avc ? kCMVideoCodecType_H264 : kCMVideoCodecType_HEVC, encoderSpecification: spec, imageBufferAttributes: nil, compressedDataAllocator: nil, outputCallback: nil, refcon: nil, compressionSessionOut: &s)
         }
         guard let s else { return nil }
         for (k, v) in [kVTCompressionPropertyKey_RealTime: true, kVTCompressionPropertyKey_AllowFrameReordering: false, kVTCompressionPropertyKey_ExpectedFrameRate: leggero ? 30 : 60, kVTCompressionPropertyKey_AverageBitRate: banda,
@@ -113,11 +115,16 @@ nonisolated final class Regia: NSObject, SCStreamOutput, SCStreamDelegate, @unch
         let a = (CMSampleBufferGetSampleAttachmentsArray(b, createIfNecessary: false) as? [[CFString: Any]])?.first, intera = !(a?[kCMSampleAttachmentKey_NotSync] as? Bool ?? false)
         var d = Data([intera ? 1 : 0]); withUnsafeBytes(of: UInt64(quando * 1e6).bigEndian) { d.append(contentsOf: $0) }
         if intera {
-            var n = 0; guard CMVideoFormatDescriptionGetHEVCParameterSetAtIndex(f, parameterSetIndex: 0, parameterSetPointerOut: nil, parameterSetSizeOut: nil, parameterSetCountOut: &n, nalUnitHeaderLengthOut: nil) == noErr else { return nil }
+            let h264 = f.mediaSubType == .h264
+            func istruzione(_ i: Int, _ p: UnsafeMutablePointer<UnsafePointer<UInt8>?>?, _ l: UnsafeMutablePointer<Int>?, _ n: UnsafeMutablePointer<Int>?) -> Bool {
+                (h264 ? CMVideoFormatDescriptionGetH264ParameterSetAtIndex(f, parameterSetIndex: i, parameterSetPointerOut: p, parameterSetSizeOut: l, parameterSetCountOut: n, nalUnitHeaderLengthOut: nil)
+                      : CMVideoFormatDescriptionGetHEVCParameterSetAtIndex(f, parameterSetIndex: i, parameterSetPointerOut: p, parameterSetSizeOut: l, parameterSetCountOut: n, nalUnitHeaderLengthOut: nil)) == noErr
+            }
+            var n = 0; guard istruzione(0, nil, nil, &n) else { return nil }
             d.append(UInt8(n))
             for i in 0..<n {
                 var p: UnsafePointer<UInt8>?, l = 0
-                guard CMVideoFormatDescriptionGetHEVCParameterSetAtIndex(f, parameterSetIndex: i, parameterSetPointerOut: &p, parameterSetSizeOut: &l, parameterSetCountOut: nil, nalUnitHeaderLengthOut: nil) == noErr, let p else { return nil }
+                guard istruzione(i, &p, &l, nil), let p else { return nil }
                 d.append(UInt8(l >> 8)); d.append(UInt8(l & 255)); d.append(p, count: l)
             }
         }

@@ -10,14 +10,15 @@ import Network
     @ObservationIgnored var suCambio: () -> Void = {}
     /// C'è un file in viaggio: non è il momento di cambiare strada.
     @ObservationIgnored var occupato: () -> Bool = { false }
-    private final class Posto { let chiave: Data; var linea: Linea?, su = false, prove = 0, riprovo: Task<Void, Never>?
+    /// La chiave da cui nasce la stanza, e la porta del Mac dove va chi ci arriva: l'app e il browser entrano da due parti diverse.
+    struct Meta: Equatable { var chiave: Data, porta: UInt16 }
+    private final class Posto { let meta: Meta; var linea: Linea?, su = false, prove = 0, riprovo: Task<Void, Never>?
         /// Di partenza IPv4: le strade IPv6 verso il ponte a volte perdono pacchetti. Se va male si prova l'altra.
         var ip = NWProtocolIP.Options.Version.v4, cambiato = Date.distantPast
-        init(_ k: Data) { chiave = k }
+        init(_ m: Meta) { meta = m }
         func altra() { ip = ip == .v4 ? .any : .v4; cambiato = .now }
     }
     @ObservationIgnored private var posti: [String: Posto] = [:]
-    @ObservationIgnored private var porta: UInt16 = 0
     @ObservationIgnored private let rete = NWPathMonitor()
     @ObservationIgnored private var strada = ""
 
@@ -34,15 +35,14 @@ import Network
         attivo = si; if !inProva { UserDefaults.standard.set(si, forKey: "fuoriCasa") }
         sistema(); suCambio()
     }
-    /// Le chiavi degli iPhone di adesso: chi viene scollegato perde anche la sua stanza.
-    func aggiorna(chiavi: [String: Data], porta p: UInt16) {
-        if p != porta { porta = p; posti.values.forEach(chiudi); posti = [:] }
-        for (chi, x) in posti where chiavi[chi] != x.chiave { chiudi(x); posti[chi] = nil }
-        for (chi, k) in chiavi where posti[chi] == nil { posti[chi] = Posto(k) }
+    /// Le chiavi dei telefoni di adesso: chi viene scollegato perde anche la sua stanza.
+    func aggiorna(_ metas: [String: Meta]) {
+        for (chi, x) in posti where metas[chi] != x.meta { chiudi(x); posti[chi] = nil }
+        for (chi, m) in metas where posti[chi] == nil && m.porta != 0 { posti[chi] = Posto(m) }
         sistema()
     }
     private func sistema() {
-        for x in posti.values { if attivo, porta != 0 { if x.linea == nil, x.riprovo == nil { apri(x) } } else { chiudi(x) } }
+        for x in posti.values { if attivo { if x.linea == nil, x.riprovo == nil { apri(x) } } else { chiudi(x) } }
         guardaSeRegge()
     }
     private func guardaSeRegge() { let s = posti.values.contains(where: \.su); if s != inPiedi { inPiedi = s } }
@@ -53,7 +53,7 @@ import Network
     private func apri(_ x: Posto) {
         final class Io: Sendable { nonisolated(unsafe) weak var linea: Linea? }
         let io = Io()
-        let l = Linea(chiave: x.chiave, lato: .mac(porta: porta), ip: x.ip) { [weak self, weak x] e in DispatchQueue.main.async { MainActor.assumeIsolated {
+        let l = Linea(chiave: x.meta.chiave, lato: .mac(porta: x.meta.porta), ip: x.ip) { [weak self, weak x] e in DispatchQueue.main.async { MainActor.assumeIsolated {
             guard let self, let x, let mia = x.linea, mia === io.linea else { return }
             switch e {
             case .aperta: x.su = true; self.guardaSeRegge(); Task { [weak x] in try? await Task.sleep(for: .seconds(30)); if let x, x.linea === mia { x.prove = 0 } }
