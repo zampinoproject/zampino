@@ -1,0 +1,17 @@
+# Costruzioni
+/build*/
+/Distribuzione/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.DS_Store
+
+# Solo di chi ci lavora: team Apple, firma, copie, roba grezza
+/Config/Locale.xcconfig
+/.privato/
+*.p12
+*.pem
+*.keychain-db
+/Video/
+/Da installare/
+/File dal vecchio Zampino/

@@ -1,0 +1,72 @@
+name: Zampino
+options:
+  bundleIdPrefix: com.getzampino
+  developmentLanguage: en
+  deploymentTarget: { iOS: "26.0", macOS: "14.0" }
+configFiles: { Debug: Config/Zampino.xcconfig, Release: Config/Zampino.xcconfig }
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Zampino:
+    type: application
+    platform: iOS
+    sources: [Comune, iPhone]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.getzampino.app
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: iPhone/Info.plist
+      properties:
+        CFBundleDisplayName: Zampino
+        CFBundleDevelopmentRegion: en
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSLocalNetworkUsageDescription: Used to find your Mac and control it.
+        NSBonjourServices: [_zampino._tcp]
+        NSCameraUsageDescription: Used only to scan the code on your Mac.
+        NSPhotoLibraryAddUsageDescription: Used to save your Mac’s screenshots to your photos.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleURLTypes: [{ CFBundleURLName: com.getzampino.app, CFBundleURLSchemes: [zampino] }]
+  ZampinoMac:
+    type: application
+    platform: macOS
+    sources: [Comune, Mac]
+    entitlements:
+      path: Mac/Zampino.entitlements
+      properties:
+        com.apple.security.automation.apple-events: true
+    settings:
+      base:
+        PRODUCT_NAME: Zampino
+        PRODUCT_MODULE_NAME: ZampinoMac
+        PRODUCT_BUNDLE_IDENTIFIER: com.getzampino.mac
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: YES
+    info:
+      path: Mac/Info.plist
+      properties:
+        CFBundleDisplayName: Zampino
+        CFBundleDevelopmentRegion: en
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSUIElement: true
+        NSDesktopFolderUsageDescription: So you can see and download files on your Desktop from your iPhone.
+        NSDocumentsFolderUsageDescription: So you can see and download your documents from your iPhone.
+        NSDownloadsFolderUsageDescription: So you can see and download files in Downloads from your iPhone.
+        NSRemovableVolumesUsageDescription: So you can see and download files on connected disks from your iPhone.
+        NSNetworkVolumesUsageDescription: So you can see and download files on network disks from your iPhone.
+        NSFileProviderDomainUsageDescription: So you can see and download files in iCloud Drive from your iPhone.
+        NSLocalNetworkUsageDescription: Used so your iPhone can find this Mac.
+        NSAppleEventsUsageDescription: Used only to shut down the Mac when you ask from your iPhone or it’s left closed and unplugged.
+        NSBonjourServices: [_zampino._tcp]

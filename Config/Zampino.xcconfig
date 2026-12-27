@@ -1,0 +1,3 @@
+// Chi costruisce Zampino da sé mette il suo team in Config/Locale.xcconfig (vedi Locale.esempio.xcconfig).
+// To build Zampino yourself, put your own team in Config/Locale.xcconfig (see Locale.esempio.xcconfig).
+#include? "Locale.xcconfig"
