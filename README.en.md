@@ -34,7 +34,15 @@ Usually you need one app for the mouse, one for the screen, one for files, one t
 
 ## Install it
 
-You need a Mac with macOS 14 or later, an iPhone with iOS 26 or later, a cable and an Apple ID, a free one is fine. Zampino isn't on the App Store: that's why there are a few extra steps. You do it once, from the Mac.
+Zampino always goes on the Mac, with macOS 14 or later. On the phone, you choose:
+
+| | iPhone app | Browser |
+|---|---|---|
+| **Convenience** | Cable, Apple ID, and again every seven days | Scan a code. Never expires |
+| **Performance** | A little better, and it wakes a sleeping Mac | Very good at home, a slight delay away from it |
+| **You need** | An iPhone with iOS 26 or later | A phone, and internet to find the Mac |
+
+Zampino isn't on the App Store: that's why the app takes a few extra steps.
 
 ### The easy way: get help
 
@@ -46,15 +54,25 @@ Help me install Zampino on my Mac and my iPhone. Read the instructions for assis
 
 If it can use your Mac, like Claude Code or Codex, it does part of it by itself. Your Apple ID password goes only into iloader, **never in a chat**.
 
-### Or on your own
+### Or in the browser
 
-**On the Mac**
+Nothing to install on your phone. The app works a little better, but this takes three moves, once Zampino is on your Mac as explained [below](#on-the-mac).
+
+1. In the Zampino window, on the Mac, click **No app, in the browser**.
+2. Point your phone's **Camera** at the code and tap the link.
+3. **Share › Add to Home Screen**: it opens like an app. If you leave it in Safari and don't open it for a week, your iPhone forgets the Mac.
+
+Tested on iPhone with iOS 27. Not yet on Android.
+
+### Or the app, on your own
+
+#### On the Mac
 
 1. Download [**Zampino.dmg**](https://github.com/zampinoproject/zampino/raw/main/docs/scarica/Zampino.dmg), open it and drag Zampino to **Applications**.
 2. Open it. macOS will say no: close the warning, go to **System Settings › Privacy & Security**, scroll down and click **Open Anyway**.
 3. Click **Turn On** next to the permissions. Leave the code on the screen: you'll need it soon.
 
-**On the iPhone**, still from the Mac
+#### On the iPhone, still from the Mac
 
 1. Download [**Zampino.ipa**](https://github.com/zampinoproject/zampino/raw/main/docs/scarica/Zampino.ipa) and [**iloader**](https://github.com/nab138/iloader/releases/latest), the free tool that puts it on your phone.
 2. Plug in the iPhone, unlock it and trust the computer.
@@ -68,15 +86,15 @@ The steps with drawings are on [getzampino.com](https://getzampino.com/en/#insta
 
 ### Every seven days
 
-With a free Apple ID, Apple makes these apps expire after a week, and allows three at a time. The day before, a notification on your phone reminds you: plug in the cable, open iloader, click **Import IPA** again. Everything stays as it was.
+This is only for the app. With a free Apple ID, Apple makes these apps expire after a week, and allows three at a time. The day before, a notification on your phone reminds you: plug in the cable, open iloader, click **Import IPA** again. Everything stays as it was.
 
 ## Away from home
 
-Paw in the Mac's menu bar › **Reachable away from home**. Then use the iPhone once at home: from there on the phone picks the way by itself. The Mac must be awake and online.
+In the browser it already works. With the app: paw in the Mac's menu bar › **Reachable away from home**. Then use the iPhone once at home: from there on the phone picks the way by itself. The Mac must be awake and online.
 
 ## Privacy and security
 
-What you do stays between the phone and the Mac, encrypted, with a different key for each phone. No account, no analytics. Away from home it goes through a bridge of ours, which forwards packets it can't read. Once a day the Mac asks getzampino.com whether there's a new version: you can turn that off in the menu.
+What you do stays between the phone and the Mac, encrypted, with a different key for each phone. No account, no analytics. The code is all here, so anyone can check. Away from home it goes through a bridge of ours, which forwards packets it can't read. Once a day the Mac asks getzampino.com whether there's a new version: you can turn that off in the menu.
 
 The code you scan is like a house key: **don't send it to anyone**.
 
@@ -88,4 +106,4 @@ It can't turn on a Mac that is fully off. If it's asleep it can wake it, but onl
 
 ## License
 
-[MIT](LICENSE): use it, change it, give it away. Zampino isn't made by Apple. Mac, iPhone, macOS, iOS and App Store are trademarks of Apple Inc.
+The code is public so it can be checked, not copied. Read it, use it and change it for yourself. You can't redistribute it, sell it or put it in an app store: see the [license](LICENSE). Versions released under the MIT license keep it. Zampino isn't made by Apple. Mac, iPhone, macOS, iOS and App Store are trademarks of Apple Inc.
