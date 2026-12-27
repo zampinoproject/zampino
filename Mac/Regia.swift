@@ -21,6 +21,9 @@ nonisolated final class Regia: NSObject, SCStreamOutput, SCStreamDelegate, @unch
     private var tetto: Double { leggero ? 5e6 : 28e6 }
     private var fondo: Double { leggero ? 0.35e6 : 2e6 }
 
+    #if DEBUG
+    var diProva: String { coda.sync { "posti \(posti.map(\.partiti.count)) in viaggio \(inViaggio) comprimo \(comprimo) nuovo \(nuovo) chiave \(chiave) ultimo \(ultimo != nil) preso \(Int(CACurrentMediaTime() - preso)) s fa, giri \(giro)" } }
+    #endif
     /// `avc`: chi guarda è un browser che non sa aprire l'HEVC.
     func guardano(_ c: [Canale], leggero l: Bool, avc h: Bool = false) {
         coda.async { [self] in

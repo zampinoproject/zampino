@@ -125,6 +125,9 @@ final class Schermo {
         try? await flusso.updateContentFilter(Self.filtro(d, c, nascoste()))
     }
 
+    #if DEBUG
+    var diProva: String { "flusso \(flusso != nil) voluto \(voluto) parte \(parte) tentativi \(tentativi) | " + regia.diProva }
+    #endif
     private var leggero = false, freccia = true, voluto = false, parte = false, riprova: Task<Void, Never>?, tentativi = 0
     init() {
         regia.suFine = { [weak self] quale, apposta in Task { @MainActor in self?.caduto(quale, apposta) } }

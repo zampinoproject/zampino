@@ -370,13 +370,15 @@ const zoom = new Zoom(schermo, dentro, { tocco: (x, y, n) => { manda({ punta: { 
 const freccia = new Freccia(frecciaImg, telo, (x, y) => zoom.segui(x, y));
 try { const t = telo.transferControlToOffscreen(); filo.postMessage({ tela: t }, [t]); } catch { m.senzaTela = true; }
 function mostraSchermo() { schermoTasto.classList.toggle("acceso", m.schermo); velo.hidden = m.occhi && !!m.misura && !m.senzaTela; velo.replaceChildren(...(m.senzaTela ? [h("p", {}, L("Questo browser non sa far vedere lo schermo: aggiornalo."))] : !m.occhi ? [ic("occhio"), h("p", {}, L("Sul Mac apri Zampino e attiva “Vedere lo schermo dall’iPhone”."))] : [h("div.giro"), h("p", {}, L("Aspetto lo schermo del Mac"))])); }
+/** Quanto spazio si tiene da parte l'iPhone sul lato, dove di traverso c'è la fotocamera. */
+const isola = () => parseFloat(getComputedStyle(mac).scrollPaddingLeft) || 0;
 const sdraiato = () => innerWidth > innerHeight && innerHeight < 520;
 /** Lo schermo del Mac sopra il trackpad; accanto, se il telefono è sdraiato. */
 function disponi() {
   if (m.pagina !== "mac") return; const W = mac.clientWidth, H = mac.clientHeight, cima = $(".cima", mac).getBoundingClientRect(), su = mac.getBoundingClientRect(), f = m.misura ? m.misura[0] / m.misura[1] : 1.54, barra = $("nav").getBoundingClientRect(), largo = sdraiato();
   schermo.hidden = !m.schermo; lezione.hidden = m.schermo || m.tastiera || largo || !nota.leggi("istruzioni", true);
   const y0 = cima.bottom - su.top + 8, fine = m.tastiera ? striscia.getBoundingClientRect().top - su.top : largo ? H : barra.top - su.top;
-  if (m.schermo) { let w, a, x, y; if (largo) { a = Math.min(fine - 16, (W - 176) / f); w = a * f; x = 12; y = (fine - a) / 2; } else { w = Math.min(W - 20, Math.max(80, fine - y0 - (m.tastiera ? 8 : 90)) * f); a = w / f; x = (W - w) / 2; y = y0 + 2; } Object.assign(schermo.style, { width: w + "px", height: a + "px", left: x + "px", top: y + "px" }); schermo.style.opacity = w < 60 ? 0 : 1; zoom.posa(); freccia.posa(); mac.style.setProperty("--dopo", x + w + 12 + "px"); }
+  if (m.schermo) { let w, a, x, y; if (largo) { x = Math.max(12, isola() - 8); a = Math.min(fine - 16, ((barra.width ? barra.left - su.left : W) - x - 132) / f); w = a * f; y = (fine - a) / 2; } else { w = Math.min(W - 20, Math.max(80, fine - y0 - (m.tastiera ? 8 : 90)) * f); a = w / f; x = (W - w) / 2; y = y0 + 2; } Object.assign(schermo.style, { width: w + "px", height: a + "px", left: x + "px", top: y + "px" }); schermo.style.opacity = w < 60 ? 0 : 1; zoom.posa(); freccia.posa(); mac.style.setProperty("--dopo", x + w + 12 + "px"); }
   tappeto.zona = largo || m.tastiera ? [0, 0] : [(m.schermo ? schermo.offsetTop + schermo.offsetHeight : y0) + 12, fine - 14]; tappeto.sveglia();
 }
 /** Apre o chiude la riga per scrivere. Se è il Mac ad aprirla, Safari non fa salire la tastiera finché non si tocca la riga. */

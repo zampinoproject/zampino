@@ -88,6 +88,7 @@ nav button[aria-current="page"] { color: var(--l); }
 .scrive > nav { display: none; }
 
 /* Il Mac in mano */
+#mac { scroll-padding-left: var(--sx); }
 .tappeto { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 #mac .cima { position: absolute; left: calc(16px + var(--sx)); right: calc(16px + var(--dx)); top: calc(var(--su) + 8px); display: flex; gap: 12px; align-items: center; pointer-events: none; }
 #mac .cima > button { pointer-events: auto; }
