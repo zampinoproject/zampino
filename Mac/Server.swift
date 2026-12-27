@@ -253,7 +253,7 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
             while let self {
                 if let c = try? String(contentsOfFile: f, encoding: .utf8), !c.isEmpty {
                     try? "".write(toFile: f, atomically: true, encoding: .utf8)
-                    if c.hasPrefix("browser") { self.dalBrowser = true; self.mostraCodice = true } else if c.hasPrefix("codice") { self.dalBrowser = false; self.mostraCodice = true } else if c.hasPrefix("nascondi") { self.mostraCodice = false } else if c.hasPrefix("scollega"), let t = self.telefoni.last { self.scollega(t) } else if c.hasPrefix("si "), let k = Data(testoURL: c.dropFirst(3).trimmingCharacters(in: .whitespacesAndNewlines)) {
+                    if c.hasPrefix("ritratto ") { Ritratto.fai(self, String(c.dropFirst(9)).trimmingCharacters(in: .whitespacesAndNewlines)) } else if c.hasPrefix("browser") { self.dalBrowser = true; self.mostraCodice = true } else if c.hasPrefix("codice") { self.dalBrowser = false; self.mostraCodice = true } else if c.hasPrefix("nascondi") { self.mostraCodice = false } else if c.hasPrefix("scollega"), let t = self.telefoni.last { self.scollega(t) } else if c.hasPrefix("si "), let k = Data(testoURL: c.dropFirst(3).trimmingCharacters(in: .whitespacesAndNewlines)) {
                         self.cassa.salva([impronta(k): k]); self.ritrova() // come dopo il sì, senza la finestra
                     }
                     print("clienti:", self.clienti.map { "\(ObjectIdentifier($0).hashValue % 10000) schermo \($0.vuoleSchermo) lontano \($0.lontano) freccia \($0.frecciaSua) avc \($0.avc)" }, self.schermo.diProva)

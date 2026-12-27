@@ -158,3 +158,15 @@ struct Permesso: View {
         }
     }
 }
+
+#if DEBUG
+/// Per provare: la finestra per abbinare, disegnata in un file senza farla comparire sullo schermo.
+enum Ritratto {
+    static func fai(_ s: Server, _ dove: String) {
+        let v = NSHostingView(rootView: Abbina(server: s).background(Color(nsColor: .windowBackgroundColor))); v.frame.size = v.fittingSize
+        let w = NSWindow(contentRect: v.frame, styleMask: .borderless, backing: .buffered, defer: false); w.isReleasedWhenClosed = false; w.contentView = v
+        Task { try? await Task.sleep(for: .seconds(1)); v.frame.size = v.fittingSize; v.layoutSubtreeIfNeeded()
+            if let b = v.bitmapImageRepForCachingDisplay(in: v.bounds) { v.cacheDisplay(in: v.bounds, to: b); try? b.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: dove)) }; w.close() }
+    }
+}
+#endif
