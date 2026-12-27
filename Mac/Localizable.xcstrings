@@ -883,6 +883,22 @@
         }
       }
     },
+    "Ho l’app sull’iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I have the iPhone app"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ho l’app sull’iPhone"
+          }
+        }
+      }
+    },
     "I tuoi iPhone": {
       "extractionState": "manual",
       "localizations": {
@@ -1015,6 +1031,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inizio"
+          }
+        }
+      }
+    },
+    "Inquadra il codice con la Fotocamera del telefono e tocca il link. Per trovarsi passano da internet, cifrati.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point your phone’s Camera at the code and tap the link. To find each other they go through the internet, encrypted."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inquadra il codice con la Fotocamera del telefono e tocca il link. Per trovarsi passano da internet, cifrati."
           }
         }
       }
@@ -1619,6 +1651,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se servono, Xcode li rifà da solo"
+          }
+        }
+      }
+    },
+    "Senza app, dal browser": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No app, in the browser"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senza app, dal browser"
           }
         }
       }

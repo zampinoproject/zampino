@@ -40,6 +40,7 @@
 		981E9E58645185EBB36B006D /* Freccia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D00D1DD256BEB3008098356 /* Freccia.swift */; };
 		A4CCF6CBE4E08B1FE507833B /* Modifica.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFDF389E24EE4515BD9DFF0C /* Modifica.swift */; };
 		A7E9DE4A5FEF54DDD257257C /* PaginaFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2539416200F33FEA1C81B0A6 /* PaginaFile.swift */; };
+		A8EF66EAAA6D8AF00FF2B9E8 /* Sportello.swift in Sources */ = {isa = PBXBuildFile; fileRef = 523342B34C731DBE42E96A12 /* Sportello.swift */; };
 		B969C71F59678B1B88CFBA96 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CADC8C00A21865CFC4575EE /* App.swift */; };
 		C225B1485FA56BE0F23A7433 /* Spegnimento.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDD1B27F0EC0464035DA84AB /* Spegnimento.swift */; };
 		C7308417568B4C07D4E59ABC /* Modifica.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFDF389E24EE4515BD9DFF0C /* Modifica.swift */; };
@@ -88,6 +89,7 @@
 		3D1F6E48BCC99F0BAA24E72F /* Chiavi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chiavi.swift; sourceTree = "<group>"; };
 		460C24EEFCE5B13FA71196C3 /* Pagine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pagine.swift; sourceTree = "<group>"; };
 		49E49D3BB4196C6DA497320C /* Ponte.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ponte.swift; sourceTree = "<group>"; };
+		523342B34C731DBE42E96A12 /* Sportello.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sportello.swift; sourceTree = "<group>"; };
 		5622943176C42A955CF55BA1 /* Freccia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Freccia.swift; sourceTree = "<group>"; };
 		59A5B618FCE2184BADC96DD5 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		5C553CDB410E77CE66BB6875 /* Regia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Regia.swift; sourceTree = "<group>"; };
@@ -147,6 +149,7 @@
 				AB8A1ED8FC5996594BA1C421 /* Ripresa.swift */,
 				206C8427ECDB12EDA538BA5E /* Salute.swift */,
 				B24B369DCD460FBBC7E39F09 /* Server.swift */,
+				523342B34C731DBE42E96A12 /* Sportello.swift */,
 				27FD4DD72F6B1941F2AC74C8 /* Strade.swift */,
 				D883110C972901175AEDA121 /* Zampino.entitlements */,
 				2E877B8C85D1CB766BD7F66A /* ZampinoMac.swift */,
@@ -383,6 +386,7 @@
 				8572651CF7CEE748CDCFCCB4 /* Ripresa.swift in Sources */,
 				DEE30EE796E398DA67CAD6B3 /* Salute.swift in Sources */,
 				DCA4EB12F261EA4DF282305F /* Server.swift in Sources */,
+				A8EF66EAAA6D8AF00FF2B9E8 /* Sportello.swift in Sources */,
 				84E188D6AD2E64FAFDA09439 /* Strade.swift in Sources */,
 				4C72BF2B31050A7F321B809B /* ZampinoMac.swift in Sources */,
 			);

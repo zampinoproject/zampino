@@ -59,7 +59,15 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
     /// Il codice per chi usa il browser. Non è la chiave: serve solo a farsela dare, perché un indirizzo resta nella cronologia del telefono.
     private(set) var nuovaWeb: Data?
     /// Si sta facendo vedere quello, al posto del codice per l'app.
-    var dalBrowser = false { didSet { if dalBrowser, !fuori.attivo { fuori.metti(true) }; if dalBrowser != oldValue { posti() } } }
+    /// Per trovarsi, una pagina ha bisogno del ponte. Se nessuno la usa davvero, dopo torna com'era.
+    var dalBrowser = false {
+        didSet {
+            guard dalBrowser != oldValue else { return }
+            if dalBrowser { if !fuori.attivo { prestato = true; fuori.metti(true) } } else if prestato { prestato = false; if !telefoni.contains(where: { $0.web == true }) { fuori.metti(false) } }
+            posti()
+        }
+    }
+    @ObservationIgnored private var prestato = false
     @ObservationIgnored private let sportello = Sportello(portaDiretta: portaFissa + (inProva ? 3 : 2))
     @ObservationIgnored private var chiavi: [String: Data] = [:]
     @ObservationIgnored private var cassa = Chiavi()
@@ -210,7 +218,7 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         defer { posti() }
         if let k = chiavi[chi] { guard sigillo(k) == s else { return false } } else if let n = nuova, impronta(n) == chi, sigillo(n) == s {
             chiavi[chi] = n; if !inProva { cassa.salva(chiavi) }
-            telefoni.append(Telefono(id: chi, nome: nome, visto: .now, web: sportello.haDato(chi) ? true : nil)); nuova = nil; nuovaWeb = nil; mostraCodice = false
+            telefoni.append(Telefono(id: chi, nome: nome, visto: .now, web: sportello.haDato(chi) ? true : nil)); nuova = nil; nuovaWeb = nil; mostraCodice = false; dalBrowser = false
         } else { return false }
         if let i = telefoni.firstIndex(where: { $0.id == chi }) { telefoni[i].nome = nome; telefoni[i].visto = .now }
         segna(); return true

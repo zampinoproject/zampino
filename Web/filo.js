@@ -143,7 +143,7 @@ const timbro = async (k, cosa, ...resto) => new Uint8Array(await cripta.sign("HM
 
 /* ---------- Quale strada si usa adesso ---------- */
 
-let chi = null, ponte = "", saluto = null, diretta = null, viva = null, sulPonte = null, gara = null, prove = 0, sveglio = false, riprovo = 0, risposto = 0, giro = 0;
+let chi = null, ponte = "", saluto = null, diretta = null, viva = null, sulPonte = null, gara = null, prove = 0, sveglio = false, riprovo = 0, risposto = 0, giri = 0, volta = 0;
 const alla = (m, t) => postMessage(m, t);
 
 function parti() {
@@ -161,10 +161,10 @@ function provaDiretta() {
   mia.then((l) => { if (gara === mia) gara = null; if (!sveglio || (viva && !viva.lontana) || inViaggio()) l.chiudi(); else adotta(l); }, () => { if (gara === mia) gara = null; });
 }
 function adotta(l) {
-  const vecchia = viva; viva = l; prove = 0; risposto = performance.now(); clearTimeout(riprovo); video.daCapo();
+  const vecchia = viva; viva = l; prove = 0; volta++; risposto = performance.now(); clearTimeout(riprovo); video.daCapo();
   if (!l.lontana && sulPonte && sulPonte !== l) { const p = sulPonte; sulPonte = null; p.chiudi(); } else if (vecchia && vecchia !== l) vecchia.chiudi();
   if (saluto) { comando(saluto); comando({ browser: { avc: !video.hevc, png: chi.png } }); if (l.lontana) comando({ lontano: {} }); comando({ frecciaMia: {} }); }
-  alla({ stato: "vivo", lontano: l.lontana });
+  alla({ stato: "vivo", lontano: l.lontana, giro: volta });
 }
 function caduta(l) {
   if (l === sulPonte) sulPonte = null;
@@ -192,7 +192,7 @@ setInterval(() => {
   const ora = performance.now(); if (ora - risposto > 9000) return viva.chiudi();
   const b = new Uint8Array(8); new DataView(b.buffer).setFloat64(0, ora); viva.manda(busta(CI_SEI, b));
   // Tornati a casa mentre si passava dal ponte: si ricontrolla ogni tanto.
-  if (viva.lontana && ++giro % 5 === 0) viva.manda(busta(CHIEDE, testo.encode("diretta")));
+  if (viva.lontana && ++giri % 5 === 0) viva.manda(busta(CHIEDE, testo.encode("diretta")));
 }, 3000);
 
 /* ---------- Lo schermo ---------- */
@@ -266,6 +266,8 @@ async function spedisci(id, f, dentro) {
 let pronto = video.prova();
 onmessage = async ({ data: m }) => {
   if (m.m) { // un comando per il Mac
+    // Le mosse della freccia si contano da tutte e due le parti: una partita prima di un nuovo saluto confonderebbe il conto.
+    if (m.giro !== volta && (m.m.muovi || m.m.punta)) return;
     if (m.m.foto) arrivi.set(m.m.foto.id, { pezzi: [], presi: 0, detto: 0 }); else if (m.m.prendi) arrivi.set(m.m.prendi.id, { pezzi: [], presi: 0, detto: 0 }); else if (m.m.lascia) { arrivi.delete(m.m.lascia._0); invii.delete(m.m.lascia._0); }
     return comando(m.m);
   }

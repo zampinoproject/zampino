@@ -88,7 +88,7 @@ struct Abbina: View {
         .onChange(of: server.collegati.count) { prima, ora in if ora > prima { salutami() } }
         .onChange(of: server.serveSi) { _, ora in if !ora { salutami() } }
         // Il codice serve solo mentre lo si guarda.
-        .onDisappear { server.mostraCodice = false }
+        .onDisappear { server.mostraCodice = false; server.dalBrowser = false }
     }
     private func salutami() {
         guard server.tuttoPronto else { return }
@@ -100,6 +100,7 @@ struct Abbina: View {
                 if codice {
                     if let q = qr { Image(nsImage: q).interpolation(.none).resizable().frame(width: 210, height: 210).padding(16).background(.white, in: .rect(cornerRadius: 28)) }
                     Text("Il codice è come una chiave: non mandarlo a nessuno.").font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(width: 240)
+                    Button(server.dalBrowser ? "Ho l’app sull’iPhone" : "Senza app, dal browser") { withAnimation(.smooth) { server.dalBrowser.toggle() } }.buttonStyle(.link)
                 } else {
                     Image(systemName: collegato ? "iphone.radiowaves.left.and.right" : "iphone").font(.system(size: 76, weight: .light)).symbolEffect(.variableColor.iterative, options: .nonRepeating, value: collegato).foregroundStyle(collegato ? .primary : .secondary).frame(width: 242, height: 150)
                     Button("Collega un altro iPhone") { withAnimation(.smooth) { server.mostraCodice = true } }
@@ -107,7 +108,7 @@ struct Abbina: View {
             }.frame(width: 242)
             VStack(alignment: .leading, spacing: 18) {
                 Text(codice ? "Metti lo zampino\nsu questo Mac" : collegato ? "Collegato" : "Già abbinato").font(.system(size: 30, weight: .bold, design: .rounded))
-                Text(codice ? "Apri Zampino sull’iPhone e inquadra il codice." : collegato ? (server.aloneAttivo ? "Quando guardi lo schermo dall’iPhone, qui attorno c’è un’aura. Dal telefono non si vede." : "L’iPhone sta comandando questo Mac.") : "Apri Zampino sull’iPhone: si collega da solo.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(codice ? (server.dalBrowser ? "Inquadra il codice con la Fotocamera del telefono e tocca il link. Per trovarsi passano da internet, cifrati." : "Apri Zampino sull’iPhone e inquadra il codice.") : collegato ? (server.aloneAttivo ? "Quando guardi lo schermo dall’iPhone, qui attorno c’è un’aura. Dal telefono non si vede." : "L’iPhone sta comandando questo Mac.") : "Apri Zampino sull’iPhone: si collega da solo.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Permesso(ok: server.maniLibere, titolo: "Muovere mouse e tasti", dove: "Accessibilità") {
                     AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
                 }
@@ -120,7 +121,7 @@ struct Abbina: View {
         }
     }
     private var qr: NSImage? {
-        let f = CIFilter.qrCodeGenerator(); f.message = Data(server.codice.utf8); f.correctionLevel = "M"
+        let f = CIFilter.qrCodeGenerator(); f.message = Data((server.dalBrowser ? server.codiceWeb : server.codice).utf8); f.correctionLevel = "M"
         guard let o = f.outputImage, let c = CIContext().createCGImage(o, from: o.extent) else { return nil }
         return NSImage(cgImage: c, size: o.extent.size)
     }

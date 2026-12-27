@@ -29,6 +29,8 @@ nonisolated final class Sportello: @unchecked Sendable {
     /// Vero se quella chiave è stata consegnata a un browser.
     func haDato(_ chi: String) -> Bool { fuori.withLock { $0.dati.contains(chi) } }
     private let desiderata: UInt16
+    /// Sempre lo stesso per questo Mac: chi lo ricollega ne trova uno solo nella lista, e due Mac con lo stesso nome restano due.
+    fileprivate let quale = { let k = "questoMac"; if let v = UserDefaults.standard.string(forKey: k) { return v }; let v = caso(9).base64EncodedString(); UserDefaults.standard.set(v, forKey: k); return v }()
     init(portaDiretta: UInt16) { desiderata = portaDiretta }
 
     /// Chi può entrare: le chiavi dei telefoni collegati dal browser e, mentre si vede il codice, quella nuova che gli verrà data.
@@ -148,7 +150,7 @@ nonisolated final class Ospite: @unchecked Sendable {
     /// Ha dimostrato di avere una chiave. Con un codice appena inquadrato riceve la sua, e poi torna con quella.
     fileprivate func riconosciuto(_ sigla: Data) {
         if let c = casa.codici[sigla] {
-            chi = sigla; casa.consegnata(c.per); di(["chiave": c.per.testoURL, "mac": casa.nome].merging(casa.strada) { a, _ in a }); return
+            chi = sigla; casa.consegnata(c.per); di(["chiave": c.per.testoURL, "mac": casa.nome, "id": casa.quale].merging(casa.strada) { a, _ in a }); return
         }
         guard let k = casa.chiavi[sigla] else { fine(); return }
         chi = sigla; chiave = k; di(casa.strada)
