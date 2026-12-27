@@ -2,7 +2,6 @@
 // Gli stessi gesti e le stesse misure dell'app per iPhone (iPhone/Tappeto.swift, Bordi.swift, Freccia.swift).
 import { BIANCO, NERO, colpetto, css, fermo, ic, L, mescola, stringi } from "./base.js";
 
-const ANTICIPO = 20; // millesimi
 const PASSO = 27, LATI = ["luce", "volume"], ORO = [1, 0.84, 0.42];
 const adesso = () => performance.now() / 1000;
 export function zampa(c, x, y, l, gira, colore) {
@@ -21,7 +20,7 @@ export function prepara(t, pezzo) {
 export class Tappeto {
   dita = []; ultimo = null; alzato = -9; impronte = []; zona = [0, 0]; tinta = [0.95, 0.33, 0.18];
   fili = Object.fromEntries(LATI.map((l) => [l, { forza: 0, valore: 0.5, spinta: 0, meta: 0.5, oltre: 0, metaOltre: 0, prova: false }])); lato = null; prova = null;
-  #gira = false; #prima = 0; #fino = 0; #verso = null; #comera = ""; #sporco = [];
+  #gira = false; #dito = false; #prima = 0; #fino = 0; #verso = null; #comera = ""; #sporco = [];
   constructor(tela, livello) { this.tela = tela; this.livello = livello; new ResizeObserver(() => this.sveglia()).observe(tela); }
   colora(c) { this.#verso = { da: this.tinta, a: c, quando: adesso() }; this.sveglia(0.8); }
   sveglia(s = 0.1) { this.#fino = Math.max(this.#fino, adesso() + s); if (!this.#gira && this.tela.clientWidth) { this.#gira = true; this.#prima = adesso(); requestAnimationFrame(() => this.#passo()); } }
@@ -31,10 +30,13 @@ export class Tappeto {
   vai(v, oltre) { const f = this.fili[this.lato]; if (f) { f.meta = v; f.metaOltre = oltre; this.sveglia(2); } }
   #via; lascia() { if (this.lato) this.fili[this.lato].metaOltre = 0; this.#via = setTimeout(() => { this.lato = null; this.sveglia(1.5); }, 700); this.sveglia(2.4); }
   smetti() { this.prova = null; this.sveglia(1.5); }
+  /** Quanti disegni al secondo mentre un dito si muove: appena aperta, e adesso. Se il secondo scende, qualcosa si affatica. */
+  ritmo = { prima: [], ora: [] };
+  #conta(ms) { const { prima, ora } = this.ritmo; if (prima.length < 300) prima.push(ms); ora.push(ms); if (ora.length > 300) ora.shift(); }
   coloreDi(l) { return l === "luce" ? ORO : mescola(this.tinta, BIANCO, 0.45); }
 
   #passo() {
-    const ora = adesso(), dt = stringi(ora - this.#prima, 0, 0.05); this.#prima = ora;
+    const ora = adesso(), dt = stringi(ora - this.#prima, 0, 0.05); if (this.dita.length && this.#dito) this.#conta((ora - this.#prima) * 1000); this.#dito = this.dita.length > 0; this.#prima = ora;
     if (this.#verso) { const k = stringi((ora - this.#verso.quando) / 0.6); this.tinta = mescola(this.#verso.da, this.#verso.a, k * (2 - k)); if (k === 1) this.#verso = null; }
     for (const l of LATI) {
       const f = this.fili[l], su = this.lato === l || this.prova === l;
@@ -182,17 +184,11 @@ export class Zoom {
 
 /** La freccia del Mac, disegnata qui sopra: parte insieme al dito, senza aspettare che il video vada e torni. */
 export class Freccia {
-  #base = null; #area = [0, 0]; #largo = 0; #passo = [0, 0]; #avanti = [0, 0]; #quando = 0; #mosse = 0; #strada = []; #lato = [0, 0]; #punta = [0, 0]; #c = false; #chiesta = false;
+  #base = null; #area = [0, 0]; #largo = 0; #mosse = 0; #strada = []; #lato = [0, 0]; #punta = [0, 0]; #c = false; #chiesta = false;
   constructor(img, box, dove) { Object.assign(this, { img, box, dove }); new ResizeObserver(() => { this.#largo = box.clientWidth; this.#dopo(); }).observe(box); }
   daCapo() { this.#mosse = 0; this.via(); }
-  via() { this.#base = null; this.#strada = []; this.#c = false; this.#passo = [0, 0]; this.#avanti = [0, 0]; this.img.hidden = true; }
-  /** Tra il dito e lo schermo Safari ci mette un paio di fotogrammi: la freccia si porta avanti di quel poco che farà nel frattempo. */
-  #corre(x, y, salto) {
-    const ora = performance.now(), dt = ora - this.#quando; this.#quando = ora;
-    if (salto || dt > 60) { this.#passo = [0, 0]; return; }
-    const k = ANTICIPO / Math.max(dt, 8); this.#passo = [x, y].map((v) => stringi(v * k, -40, 40));
-  }
-  mossa(x, y, salto) { this.#corre(x, y, salto); this.#mosse++; if (this.#base) { this.#strada.push([this.#mosse, x, y, salto]); this.#dopo(); } }
+  via() { this.#base = null; this.#strada = []; this.#c = false; this.img.hidden = true; }
+  mossa(x, y, salto) { this.#mosse++; if (this.#base) { this.#strada.push([this.#mosse, x, y, salto]); this.#dopo(); } }
   vera({ x, y, largo, alto, mosse }) { this.#base = [x, y]; this.#area = [largo, alto]; this.#strada = this.#strada.filter((m) => m[0] > mosse); this.#dopo(); }
   veste({ png, largo, alto, x, y }) { this.#c = !!png; if (png) this.img.src = "data:image/png;base64," + png; this.#lato = [largo, alto]; this.#punta = [x, y]; this.#dopo(); }
   #dopo() { if (this.#chiesta) return; this.#chiesta = true; requestAnimationFrame(() => { this.#chiesta = false; this.posa(); }); }
@@ -200,11 +196,7 @@ export class Freccia {
     const [w, a] = this.#area; if (!this.#base || !w || !this.#c || !this.#largo) { this.img.hidden = true; return; }
     let [x, y] = this.#base; for (const [, mx, my, salto] of this.#strada) { [x, y] = salto ? [mx * w, my * a] : [x + mx, y + my]; x = stringi(x, 0, w - 1); y = stringi(y, 0, a - 1); }
     if (x < -1 || y < -1 || x > w + 1 || y > a + 1) { this.img.hidden = true; return; }
-    // Quando il dito rallenta o si ferma, l'anticipo svanisce da solo.
-    if (performance.now() - this.#quando > 24) this.#passo = [0, 0];
-    this.#avanti = this.#avanti.map((v, i) => { const n = v + (this.#passo[i] - v) * 0.4; return Math.abs(n) < 0.3 && !this.#passo[i] ? 0 : n; }); if (this.#avanti[0] || this.#avanti[1]) this.#dopo();
-    const vx = stringi(x + this.#avanti[0], 0, w - 1), vy = stringi(y + this.#avanti[1], 0, a - 1);
     const k = this.#largo / w, s = Math.max(k, 0.8), veste = this.#lato[0] * s + "px " + this.#lato[1] * s; if (veste !== this.vestita) { this.vestita = veste; this.img.style.width = this.#lato[0] * s + "px"; this.img.style.height = this.#lato[1] * s + "px"; }
-    this.img.hidden = false; this.img.style.transform = `translate(${vx * k - this.#punta[0] * s}px,${vy * k - this.#punta[1] * s}px)`; this.dove(x / w, y / a);
+    this.img.hidden = false; this.img.style.transform = `translate(${x * k - this.#punta[0] * s}px,${y * k - this.#punta[1] * s}px)`; this.dove(x / w, y / a);
   }
 }

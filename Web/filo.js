@@ -117,7 +117,7 @@ class Diretta {
     const gara = d.dove.map((ip) => new Diretta(ip, d, chi, su, giu)); let vince = null;
     try { return vince = await Promise.any(gara.map((g) => g.pronta)); } finally { gara.forEach((g) => { if (g !== vince) g.chiudi(); }); }
   }
-  constructor(ip, d, chi, su, giu) { Object.assign(this, { su, giu }); this.pronta = Promise.race([this.#apri(ip, d, chi), dormi(8000).then(() => { if (!this.#aperta) throw Error("tempo scaduto"); })]).then(() => this); this.pronta.catch(() => this.chiudi()); }
+  constructor(ip, d, chi, su, giu) { Object.assign(this, { su, giu }); this.pronta = Promise.race([this.#apri(ip, d, chi), dormi(4000).then(() => { if (!this.#aperta) throw Error("tempo scaduto"); })]).then(() => this); this.pronta.catch(() => this.chiudi()); }
   async #apri(ip, d, chi) {
     const sigla = da64(d.impronta), wt = this.#wt = new WebTransport(`https://${ip}:${d.porta}/`, { serverCertificateHashes: [{ algorithm: "sha-256", value: sigla }], congestionControl: "low-latency" });
     wt.closed.then(() => this.chiudi(), () => this.chiudi());
@@ -143,7 +143,7 @@ const timbro = async (k, cosa, ...resto) => new Uint8Array(await cripta.sign("HM
 
 /* ---------- Quale strada si usa adesso ---------- */
 
-let chi = null, ponte = "", saluto = null, diretta = null, viva = null, sulPonte = null, gara = null, prove = 0, sveglio = false, riprovo = 0, risposto = 0, giri = 0, volta = 0;
+let chi = null, ponte = "", saluto = null, diretta = null, viva = null, sulPonte = null, gara = null, prove = 0, sveglio = false, riprovo = 0, risposto = 0, giri = 0, volta = 0, toccato = 0, daCasa = false;
 const alla = (m, t) => postMessage(m, t);
 
 function parti() {
@@ -192,7 +192,9 @@ setInterval(() => {
   const ora = performance.now(); if (ora - risposto > 9000) return viva.chiudi();
   const b = new Uint8Array(8); new DataView(b.buffer).setFloat64(0, ora); viva.manda(busta(CI_SEI, b));
   // Tornati a casa mentre si passava dal ponte: si ricontrolla ogni tanto.
-  if (viva.lontana && (++giri % 5 === 0 || giri < 5)) viva.manda(busta(CHIEDE, testo.encode("diretta")));
+  // Sempre più di rado, e mai mentre il dito si muove: cercare casa non deve rubare niente a chi sta usando il Mac.
+  if (viva.lontana && ([1, 6, 20].includes(++giri) || giri % 60 === 0)) daCasa = true;
+  if (viva.lontana && daCasa && ora - toccato > 2500) { daCasa = false; viva.manda(busta(CHIEDE, testo.encode("diretta"))); }
 }, 3000);
 
 /* ---------- Lo schermo ---------- */
@@ -268,6 +270,7 @@ onmessage = async ({ data: m }) => {
   if (m.m) { // un comando per il Mac
     if (m.m.schermo?._0) video.detto = false; // chi riaccende lo schermo vuole sapere quando la prima immagine c'è
     // Le mosse della freccia si contano da tutte e due le parti: una partita prima di un nuovo saluto confonderebbe il conto.
+    if (m.m.muovi || m.m.punta || m.m.scorri) toccato = performance.now();
     if (m.giro !== volta && (m.m.muovi || m.m.punta)) return;
     if (m.m.foto) arrivi.set(m.m.foto.id, { pezzi: [], presi: 0, detto: 0 }); else if (m.m.prendi) arrivi.set(m.m.prendi.id, { pezzi: [], presi: 0, detto: 0 }); else if (m.m.lascia) { arrivi.delete(m.m.lascia._0); invii.delete(m.m.lascia._0); }
     return comando(m.m);

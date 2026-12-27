@@ -493,6 +493,7 @@ function schermataHome() {
 }
 
 const PERCHE = { "assente": "Questo browser sa passare solo da internet: aggiornalo.", "non offerta": "Il Mac non è su una rete di casa.", "tempo scaduto": "Il Mac in casa non risponde: guarda che il Wi-Fi del telefono sia acceso." };
+const alSecondo = (t) => Math.round(1000 * t.length / t.reduce((a, b) => a + b, 0));
 /** Da che strada si passa e quanto ci si mette: quando va a scatti si capisce dove guardare. */
 function comeVa() {
   const righe = h("div.elenco"), sotto = h("div"), d = foglio(L("Collegamento"), h("div", {}, h("h1.meno", {}, L("Collegamento"))), righe, sotto); let giri = 0, tempi = [], prima = 0;
@@ -500,7 +501,7 @@ function comeVa() {
   const uno = (i, t, v) => h("div.riga", {}, ic(i), h("span", {}, h("b", {}, t)), h("em", {}, v)), disegna = () => {
     const passo = [...tempi].sort((a, b) => a - b)[tempi.length >> 1];
     righe.replaceChildren(uno("portatile", L("Strada"), m.stato !== "vivo" ? L("Nessuna") : m.lontano ? L("Da internet") : L("Diretta, in casa")), uno("battito", L("Andata e ritorno"), m.viaggio === null ? "…" : Math.max(1, Math.round(m.viaggio)) + " ms"),
-      uno("schermo", L("Immagini al secondo"), m.schermo && m.conti?.al ? String(Math.round(m.conti.al)) : L("Schermo spento")), uno("scintille", L("Fluidità del telefono"), passo ? Math.round(1000 / passo) + L(" al secondo") : "…"));
+      uno("schermo", L("Immagini al secondo"), m.schermo && m.conti?.al ? String(Math.round(m.conti.al)) : L("Schermo spento")), uno("scintille", L("Fluidità del telefono"), passo ? Math.round(1000 / passo) + L(" al secondo") : "…"), uno("dito", L("Mentre muovi il dito"), tappeto.ritmo.ora.length > 60 ? L("%@, all’inizio %@", alSecondo(tappeto.ritmo.ora), alSecondo(tappeto.ritmo.prima)) : "…"));
     sotto.replaceChildren(...(m.stato === "vivo" && m.lontano ? [h("p.piccolo", {}, L("In casa vado più veloce. Se telefono e Mac sono sullo stesso Wi-Fi, riprova.")), m.motivo && h("p.piccolo.perche", {}, L(PERCHE[m.motivo] ?? m.motivo)), h("button.vetro.largo", { onclick: () => { m.motivo = L("Provo…"); filo.postMessage({ chiedi: "diretta" }); disegna(); } }, L("Riprova la strada di casa"))].filter(Boolean) : []));
   };
   disegna(); const o = setInterval(() => { if (!d.isConnected) return clearInterval(o); disegna(); }, 1000);

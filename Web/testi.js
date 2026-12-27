@@ -15,6 +15,8 @@ export default {
 "Schermo spento": "Screen off",
 "Fluidità del telefono": "Phone smoothness",
 " al secondo": " per second",
+"Mentre muovi il dito": "While you move",
+"%@, all’inizio %@": "%@, at first %@",
 "In casa vado più veloce. Se telefono e Mac sono sullo stesso Wi-Fi, riprova.": "I’m faster at home. If your phone and Mac are on the same Wi-Fi, try again.",
 "Provo…": "Trying…",
 "Questo browser sa passare solo da internet: aggiornalo.": "This browser can only go over the internet: update it.",
