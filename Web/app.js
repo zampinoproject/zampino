@@ -482,7 +482,7 @@ function vedi() {
 /** Sull'iPhone l'icona è un'altra casa, con i suoi cassetti: per un'ora l'indirizzo porta con sé come farsi ridare la chiave. */
 let installa = null; addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installa = e; });
 function schermataHome() {
-  if ($("dialog")) return; if (iphone) filo.postMessage({ chiedi: "trasloco" });
+  if ($("dialog:not(.menu)")) return; if (iphone) filo.postMessage({ chiedi: "trasloco" });
   const passo = (i, t) => h("li", {}, h("span.vetro", {}, ic(i)), h("p", {}, t)), corpo = iphone ? h("ol.passi", {}, passo("condividi", L("Tocca Condividi. Se non lo vedi, è dentro i tre puntini.")), passo("casa", L("Scegli “Aggiungi alla schermata Home”.")), passo("zampa", L("Da adesso aprila da lì."))) : installa ? h("button.pieno", { onclick: () => { installa.prompt(); installa = null; d.chiudi(); } }, L("Aggiungi")) : h("ol.passi", {}, passo("punti", L("Apri il menu del browser.")), passo("casa", L("Scegli “Aggiungi alla schermata Home”.")));
   const d = foglio(L("Schermata Home"), h("div", {}, h("h1.meno", {}, L("Tienila a portata")), h("p", {}, L("Si apre a tutto schermo, come un’app."))), corpo, iphone && h("p.piccolo", {}, L("Se la lasci in Safari e non la apri per una settimana, l’iPhone si dimentica del Mac.")), h("button.vetro.largo", { onclick: () => d.chiudi() }, L("Più tardi")));
   d.addEventListener("close", () => { if (location.hash.startsWith("#t.")) history.replaceState(null, "", location.pathname + location.search); });
