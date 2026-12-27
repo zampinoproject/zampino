@@ -34,12 +34,12 @@ Di solito serve un'app per il mouse, una per lo schermo, una per i file, una che
 
 ## Installarlo
 
-Sul Mac, con macOS 14 o dopo, Zampino si installa sempre. Sul telefono scegli tu:
+Sul Mac, con macOS 14 o dopo, Zampino si installa sempre. Sul telefono scegli tu: **l'app è la versione migliore**, la web app, quella dal browser, va comunque bene ed è la più comoda.
 
-| | App per iPhone | Browser |
+| | App per iPhone, la migliore | Web app, dal browser |
 |---|---|---|
 | **Comodità** | Cavo, Apple ID, e ogni sette giorni si rifà | Inquadri un codice. Non scade |
-| **Prestazioni** | Un po' meglio, e sveglia il Mac in stop | Molto buone in casa, da fuori un po' di ritardo |
+| **Prestazioni** | Le migliori: più pronta, e sveglia il Mac in stop | Buone in casa, da fuori un po' di ritardo |
 | **Serve** | iPhone con iOS 26 o dopo | Un telefono, e internet per trovare il Mac |
 
 Zampino non è sull'App Store: per questo l'app chiede qualche passo in più.
@@ -54,9 +54,9 @@ Aiutami a installare Zampino sul mio Mac e sul mio iPhone. Leggi le istruzioni p
 
 Se può usare il tuo Mac, come Claude Code o Codex, una parte la fa da solo. La password dell'Apple ID si scrive solo in iloader, **mai in chat**.
 
-### Oppure dal browser
+### Oppure la web app, dal browser
 
-Sul telefono non installi niente. L'app va un po' meglio, ma qui bastano tre gesti, dopo aver messo Zampino sul Mac come spiegato [qui sotto](#sul-mac).
+Sul telefono non installi niente. L'app resta la versione migliore, ma anche così va bene e bastano tre gesti, dopo aver messo Zampino sul Mac come spiegato [qui sotto](#sul-mac).
 
 1. Nella finestra di Zampino, sul Mac, premi **Senza app, dal browser**.
 2. Inquadra il codice con la **Fotocamera** del telefono e tocca il link.
@@ -65,6 +65,8 @@ Sul telefono non installi niente. L'app va un po' meglio, ma qui bastano tre ges
 Provato su iPhone con iOS 27. Con Android non ancora.
 
 ### Oppure l'app, da solo
+
+È la versione migliore: serve il cavo e qualche passo in più.
 
 #### Sul Mac
 

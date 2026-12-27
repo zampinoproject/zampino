@@ -32,12 +32,12 @@ Spiegalo con parole tue, in poche righe, prima di toccare qualsiasi cosa. Le fun
 |---|---|---|
 | **Comodità: metterlo** | Più lungo: cavo, iloader, Apple ID, modalità sviluppatore | Si inquadra un codice con la Fotocamera |
 | **Comodità: tenerlo** | Con un Apple ID gratuito scade ogni 7 giorni e si reinstalla con il cavo | Non scade. Conviene aggiungerlo alla schermata Home |
-| **Prestazioni** | Un po' meglio: più pronta nei movimenti | Molto buone in casa, sullo stesso Wi-Fi. Da fuori un po' di ritardo si sente |
+| **Prestazioni** | Le migliori: più pronta nei movimenti | Buone in casa, sullo stesso Wi-Fi. Da fuori un po' di ritardo si sente |
 | **Senza internet, in casa** | Funziona | No: per trovare il Mac passa da internet |
 | **Mac in stop** | Lo sveglia, da casa | Non può svegliarlo |
 | **Telefoni** | iPhone con iOS 26 o successivo | Provato su iPhone con iOS 27. Con Android non ancora |
 
-In una frase: **il browser è più comodo, l'app va un po' meglio.** Se è indecisa, può partire dal browser e mettere l'app dopo: il Mac è lo stesso.
+In una frase: **l'app è la versione migliore; quella dal browser va comunque bene ed è la più comoda.** Diglielo chiaro, poi decide la persona. Se è indecisa, può partire dal browser e mettere l'app dopo: il Mac è lo stesso.
 
 Poi segui **1. Il Mac** e, secondo la scelta, **2. L'iPhone con l'app** oppure **2. Il telefono dal browser**.
 
@@ -131,4 +131,8 @@ Se non basta: https://github.com/zampinoproject/zampino/issues, senza dati perso
 
 ## Toglierlo
 
-Sull'iPhone come qualsiasi app; dal browser si toglie l'icona. Sul Mac: zampa › **Esci da Zampino**, poi l'app nel Cestino.
+Prima chiedi cosa ha sul telefono, l'app o la web app (quella dal browser).
+
+- **Con l'app:** si elimina come qualsiasi altra, e si può spegnere la modalità sviluppatore.
+- **Con la web app:** dentro Zampino **Scollega questo Mac** *(Disconnect this Mac)*, poi si toglie l'icona dalla schermata Home. La modalità sviluppatore non c'entra.
+- **Sul Mac, in tutti e due i casi:** zampa › **Esci da Zampino**, poi l'app nel Cestino.

@@ -34,12 +34,12 @@ Usually you need one app for the mouse, one for the screen, one for files, one t
 
 ## Install it
 
-Zampino always goes on the Mac, with macOS 14 or later. On the phone, you choose:
+Zampino always goes on the Mac, with macOS 14 or later. On the phone, you choose: **the app is the best version**, and the web app, the one in the browser, still works well and is the easiest.
 
-| | iPhone app | Browser |
+| | iPhone app, the best one | Web app, in the browser |
 |---|---|---|
 | **Convenience** | Cable, Apple ID, and again every seven days | Scan a code. Never expires |
-| **Performance** | A little better, and it wakes a sleeping Mac | Very good at home, a slight delay away from it |
+| **Performance** | The best: snappier, and it wakes a sleeping Mac | Good at home, a slight delay away from it |
 | **You need** | An iPhone with iOS 26 or later | A phone, and internet to find the Mac |
 
 Zampino isn't on the App Store: that's why the app takes a few extra steps.
@@ -54,9 +54,9 @@ Help me install Zampino on my Mac and my iPhone. Read the instructions for assis
 
 If it can use your Mac, like Claude Code or Codex, it does part of it by itself. Your Apple ID password goes only into iloader, **never in a chat**.
 
-### Or in the browser
+### Or the web app, in the browser
 
-Nothing to install on your phone. The app works a little better, but this takes three moves, once Zampino is on your Mac as explained [below](#on-the-mac).
+Nothing to install on your phone. The app is still the best version, but this works well too and takes three moves, once Zampino is on your Mac as explained [below](#on-the-mac).
 
 1. In the Zampino window, on the Mac, click **No app, in the browser**.
 2. Point your phone's **Camera** at the code and tap the link.
@@ -65,6 +65,8 @@ Nothing to install on your phone. The app works a little better, but this takes 
 Tested on iPhone with iOS 27. Not yet on Android.
 
 ### Or the app, on your own
+
+It's the best version: you need the cable and a few more steps.
 
 #### On the Mac
 
