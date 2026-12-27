@@ -38,6 +38,9 @@ enum Pagina: Hashable { case plancia, mac, app, file }
         suBuio: { [weak self] in DispatchQueue.main.async { MainActor.assumeIsolated { if let self, self.guardo { self.manda(.schermo(true)) } } } })
     /// La freccia si muove di continuo: chi la segue la riceve così, senza ridisegnare la pagina.
     @ObservationIgnored var suPuntatore: (CGPoint) -> Void = { _ in }
+    /// Da fuori casa la freccia la si disegna qui, sopra lo schermo del Mac.
+    @ObservationIgnored private(set) lazy var freccia = Freccia(su: proiettore.telo) { [weak self] in self?.suPuntatore($0) }
+    @ObservationIgnored private var iconeMie = Icone()
     private(set) var mani = true
     private(set) var occhi = true
     var volume = 0.5
@@ -94,16 +97,27 @@ enum Pagina: Hashable { case plancia, mac, app, file }
 
     @ObservationIgnored private var canale: Canale?
     @ObservationIgnored private var esplora: NWBrowser?
+    @ObservationIgnored private var cercaVicino = false
     @ObservationIgnored private var trovato: NWEndpoint?
     @ObservationIgnored private var primoFuoco = true
     @ObservationIgnored private var inviati = 0
     @ObservationIgnored private var volumeToccato = Date.distantPast
     @ObservationIgnored private var luceToccata = Date.distantPast
     @ObservationIgnored private var rifiuti = 0
+    /// La linea sul ponte, e quando si può riprovare se è caduta.
+    @ObservationIgnored private var ponte: Linea?
+    @ObservationIgnored private var ponteDopo = Date.distantPast
+    @ObservationIgnored private var ponteProve = 0
+    /// Il ponte risponde ma il Mac non c'è: è spento, dorme o non ha internet.
+    private(set) var macAssente = false
+    /// Per oggi è passata troppa roba.
+    private(set) var pontePieno = false
     @ObservationIgnored private var gara: [(Canale, lontana: Bool)] = []
     @ObservationIgnored private var perso = Date.now
     @ObservationIgnored private let sentinella = NWPathMonitor()
     @ObservationIgnored private var giro = 0
+    /// L'ultima volta si passava da fuori: è inutile aspettare prima quella di casa.
+    @ObservationIgnored private var eraLontano = false
     @ObservationIgnored private var guardo = false
     @ObservationIgnored private var ascolto = false
     @ObservationIgnored private var chiave: Data?
@@ -117,20 +131,29 @@ enum Pagina: Hashable { case plancia, mac, app, file }
         let vivi = macs.filter { Portachiavi.leggi("mac." + $0.id)?.count == 32 }; if vivi != macs { macs = vivi }
         if mio == nil { scelto = macs.first?.id }
         chiave = scelto.flatMap { Portachiavi.leggi("mac." + $0) }
+        ripescaIcone()
         if chiave != nil { stato = .cerco }; archivio.manda = { [weak self] in self?.manda($0) }
         archivio.mandaPezzo = { [weak self] i, d in await self?.canale?.mandaPezzo(i, d) ?? false }
-        sentinella.pathUpdateHandler = { [weak self] p in MainActor.assumeIsolated { let s = !p.usesInterfaceType(.wifi) && !p.usesInterfaceType(.wiredEthernet); if let self, self.senzaWifi != s { self.senzaWifi = s } } }
+        sentinella.pathUpdateHandler = { [weak self] p in MainActor.assumeIsolated { let s = !p.usesInterfaceType(.wifi) && !p.usesInterfaceType(.wiredEthernet); if let self, self.senzaWifi != s { self.senzaWifi = s; self.ponteDopo = .distantPast; self.ponteProve = 0 } } }
         sentinella.start(queue: .main)
     }
 
     // MARK: Abbinamento
 
-    /// Accetta solo il codice mostrato da Zampino sul Mac.
-    @discardableResult func abbina(_ u: URL) -> Bool {
+    /// Il codice arrivato da un link o dalla Fotocamera, in attesa di un sì: un link qualsiasi non deve poter collegare questo iPhone al Mac di un estraneo.
+    var proposta: URL?
+    var propostaNome: String { proposta.flatMap(Self.codice)?.nome ?? "Mac" }
+    func proponi(_ u: URL) { if Self.codice(u) != nil { inquadro = false; proposta = u } }
+    private static func codice(_ u: URL) -> (nome: String, id: String, chiave: Data)? {
         guard u.scheme == "zampino", u.host() == "abbina", let q = URLComponents(url: u, resolvingAgainstBaseURL: false)?.queryItems,
               let n = q.first(where: { $0.name == "n" })?.value, !n.isEmpty,
               let i = q.first(where: { $0.name == "m" })?.value, !i.isEmpty, i.count <= 40,
-              let k = q.first(where: { $0.name == "k" })?.value.flatMap({ Data(testoURL: $0) }), k.count == 32 else { return false }
+              let k = q.first(where: { $0.name == "k" })?.value.flatMap({ Data(testoURL: $0) }), k.count == 32 else { return nil }
+        return (String(n.prefix(60)), i, k)
+    }
+    /// Accetta solo il codice mostrato da Zampino sul Mac.
+    @discardableResult func abbina(_ u: URL) -> Bool {
+        guard let (n, i, k) = Self.codice(u) else { return false }
         Portachiavi.scrivi("mac." + i, k)
         if let x = macs.firstIndex(where: { $0.id == i }) { macs[x].nome = n; macs[x].spento = nil } else { macs.append(MacMio(id: i, nome: n)) }
         inquadro = false; scegli(i, sempre: true); return true
@@ -138,12 +161,12 @@ enum Pagina: Hashable { case plancia, mac, app, file }
     /// Passa a un altro Mac: quello di prima resta collegabile con un tocco.
     func scegli(_ i: String, sempre: Bool = false) {
         guard sempre || i != scelto, let k = Portachiavi.leggi("mac." + i) else { return }
-        spegni(); pulito(); scelto = i; chiave = k; stato = .cerco; accendi()
+        spegni(); pulito(); scelto = i; chiave = k; stato = .cerco; eraLontano = false; ripescaIcone(); accendi()
     }
     /// Lascia questo Mac. Se ce n'è un altro si passa a quello.
     func dimentica() {
         spegni(); pulito()
-        if let s = scelto { Portachiavi.scrivi("mac." + s, nil); macs.removeAll { $0.id == s } }
+        if let s = scelto { Portachiavi.scrivi("mac." + s, nil); Icone.butta(s); macs.removeAll { $0.id == s } }
         chiave = nil; scelto = nil; stato = .daAbbinare
         if let x = macs.first { scegli(x.id) }
     }
@@ -154,28 +177,17 @@ enum Pagina: Hashable { case plancia, mac, app, file }
     func accendi() {
         guard let chiave, canale == nil, esplora == nil else { return }
         giro += 1; let mio = giro
-        rifiuti = 0; tolto = nil; stato = .cerco; perso = .now
-        let p = NWParameters(); p.includePeerToPeer = true
-        let b = NWBrowser(for: .bonjourWithTXTRecord(type: servizioBonjour, domain: nil), using: p), mia = scelto
-        b.browseResultsChangedHandler = { [weak self] r, _ in MainActor.assumeIsolated {
-            guard let self, mio == self.giro else { return }
-            let lui = r.first { if case .bonjour(let t) = $0.metadata { t["id"] == mia } else { false } }
-            self.trovato = lui?.endpoint
-            if case .bonjour(let t)? = lui?.metadata, let buone = t["t"] {
-                if !buone.split(separator: ",").contains(where: { $0 == segnetto(chiave) }) { self.tolto = self.tolto ?? .now } else {
-                    self.tolto = nil; if self.stato == .codiceCambiato { self.rifiuti = 0; self.perso = .now; self.stato = .cerco }
-                }
-            }
-            self.prova(chiave, lontane: false)
-        } }
-        b.start(queue: .main); esplora = b
+        rifiuti = 0; tolto = nil; stato = .cerco; perso = .now; ponteDopo = .distantPast; ponteProve = 0; macAssente = false; pontePieno = false
+        cerca(chiave, vicino: true)
         Task { [weak self] in
             // Finché l'app è aperta non molla: ogni secondo guarda se c'è una strada libera. Quella di casa parte per prima.
             var n = 0
             while let self, mio == self.giro {
+                if n == 0, self.senzaWifi || self.eraLontano { self.prova(chiave, lontane: true) } // senza Wi-Fi è inutile aspettare quella di casa
                 if n > 0, self.stato != .codiceCambiato {
                     // Qualche secondo di pazienza: l'annuncio appena cambiato può arrivare in ritardo.
                     if self.canale == nil, let t = self.tolto, Date.now.timeIntervalSince(t) > 3 { self.stato = .codiceCambiato } else if self.canale == nil {
+                        if !self.cercaVicino, Date.now.timeIntervalSince(self.perso) > 5 { self.cerca(chiave, vicino: true) }
                         self.prova(chiave, lontane: false); self.prova(chiave, lontane: true)
                         let da = Date.now.timeIntervalSince(self.perso)
                         if da > 4, self.stato == .collegato { self.riprendo = false; self.stato = .cerco }
@@ -187,36 +199,74 @@ enum Pagina: Hashable { case plancia, mac, app, file }
             }
         }
     }
+    /// Cerca il Mac in casa. `vicino`: anche senza rete, da dispositivo a dispositivo; una volta collegati si smette, perché quella radio disturba il Wi-Fi.
+    private func cerca(_ chiave: Data, vicino: Bool) {
+        let mio = giro, mia = scelto, p = NWParameters(); p.includePeerToPeer = vicino
+        let b = NWBrowser(for: .bonjourWithTXTRecord(type: servizioBonjour, domain: nil), using: p)
+        b.browseResultsChangedHandler = { [weak self, weak b] r, _ in MainActor.assumeIsolated {
+            guard let self, mio == self.giro, b === self.esplora else { return }
+            let lui = r.first { if case .bonjour(let t) = $0.metadata { t["id"] == mia } else { false } }
+            self.trovato = lui?.endpoint
+            if case .bonjour(let t)? = lui?.metadata, let buone = t["t"] {
+                if !buone.split(separator: ",").contains(where: { $0 == segnetto(chiave) }) { self.tolto = self.tolto ?? .now } else {
+                    self.tolto = nil; if self.stato == .codiceCambiato { self.rifiuti = 0; self.perso = .now; self.stato = .cerco }
+                }
+            }
+            self.prova(chiave, lontane: false)
+        } }
+        esplora?.cancel(); esplora = b; cercaVicino = vicino; b.start(queue: .main)
+    }
+
     func spegni() {
         giro += 1; esplora?.cancel(); esplora = nil; canale?.chiudi(); canale = nil; trovato = nil
-        gara.forEach { $0.0.chiudi() }; gara = []; lontano = false; riprendo = false
-        guardo = false; proiettore.spegni(); schermoMac = nil; tastiera = false; fuoco = nil; archivio.interrompi()
+        gara.forEach { $0.0.chiudi() }; gara = []; lontano = false; riprendo = false; giuDalPonte()
+        guardo = false; freccia.via(); proiettore.spegni(); schermoMac = nil; tastiera = false; fuoco = nil; archivio.interrompi()
         if stato == .collegato { stato = .cerco }
     }
 
     /// Fa partire i tentativi verso casa o verso fuori. Corrono insieme e il primo che risponde vince.
     private func prova(_ k: Data, lontane: Bool) {
         // Già collegato: si riprova solo la strada di casa, se adesso si sta passando da fuori e non c'è un file per aria.
+        if lontane { salSulPonte(k) }
         guard canale == nil || (lontano && !lontane && !archivio.occupato), !gara.contains(where: { $0.lontana == lontane }) else { return }
-        for meta in lontane ? strade.compactMap(Self.meta) : [trovato].compactMap({ $0 }) {
-            let c = Canale(NWConnection(to: meta, using: parametri(chiavi: [k])))
-            gara.append((c, lontane))
-            c.suStato = { [weak self, weak c] s in
-                guard let self, let c else { return }
-                switch s {
-                case .ready: self.vinta(c, lontane)
-                case .waiting(let e), .failed(let e):
-                    if self.canale === c { self.caduto(c); return }
-                    // Il codice cambiato lo dice solo il Mac di casa: fuori, a quell'indirizzo potrebbe rispondere chiunque.
-                    if case .tls = e, !lontane { self.rifiuti += 1; if self.rifiuti >= 3, self.canale == nil { self.stato = .codiceCambiato } }
-                    self.scarta(c)
-                case .cancelled: if self.canale === c { self.caduto(c) } else { self.scarta(c) }
-                default: break
-                }
-            }
-            c.avvia()
-        }
+        for meta in lontane ? strade.compactMap(Self.meta) : [trovato].compactMap({ $0 }) { corri(meta, k, lontane) }
     }
+    private func corri(_ meta: NWEndpoint, _ k: Data, _ lontane: Bool) {
+        let c = Canale(NWConnection(to: meta, using: parametri(chiavi: [k], soloNuova: lontane)))
+        gara.append((c, lontane))
+        c.suStato = { [weak self, weak c] s in
+            guard let self, let c else { return }
+            switch s {
+            case .ready: self.vinta(c, lontane)
+            case .waiting(let e), .failed(let e):
+                if self.canale === c { self.caduto(c); return }
+                // Il codice cambiato lo dice solo il Mac di casa: fuori, a quell'indirizzo potrebbe rispondere chiunque.
+                if case .tls = e, !lontane { self.rifiuti += 1; if self.rifiuti >= 3, self.canale == nil { self.stato = .codiceCambiato } }
+                self.scarta(c)
+            case .cancelled: if self.canale === c { self.caduto(c) } else { self.scarta(c) }
+            default: break
+            }
+        }
+        c.avvia()
+    }
+    /// Aspetta il Mac sul ponte: quando arriva, ci si collega come a casa, solo che la strada è più lunga.
+    private func salSulPonte(_ k: Data) {
+        guard canale == nil, ponte == nil, strade.contains(Ponte.strada), !pontePieno, Date.now >= ponteDopo else { return }
+        final class Io: Sendable { nonisolated(unsafe) weak var linea: Linea? }
+        let io = Io()
+        let l = Linea(chiave: k, lato: .iphone) { [weak self] e in DispatchQueue.main.async { MainActor.assumeIsolated {
+            guard let self, let mia = io.linea, mia === self.ponte else { return }
+            switch e {
+            case .aperta, .brutta: break
+            case .solo: self.macAssente = true; self.ponteProve = 0
+            case .pieno: self.pontePieno = true
+            case .pronta(let qui): self.macAssente = false; if self.canale == nil { self.corri(qui, k, true) } else { self.giuDalPonte() }
+            case .finita: self.ponte = nil; self.ponteProve += 1; self.ponteDopo = .now + [0.5, 2, 5, 10, 20][min(self.ponteProve - 1, 4)]
+            }
+        } } }
+        io.linea = l; ponte = l; l.avvia()
+    }
+    private func giuDalPonte() { let l = ponte; ponte = nil; l?.chiudi() }
     private static func meta(_ s: String) -> NWEndpoint? {
         guard let i = s.lastIndex(of: ":"), let p = UInt16(s[s.index(after: i)...]), let porta = NWEndpoint.Port(rawValue: p) else { return nil }
         return .hostPort(host: .init(String(s[..<i])), port: porta)
@@ -225,7 +275,8 @@ enum Pagina: Hashable { case plancia, mac, app, file }
     private func vinta(_ c: Canale, _ lontana: Bool) {
         if canale != nil, lontana || archivio.occupato { scarta(c); return }
         let vecchio = canale
-        canale = c; lontano = lontana; riprendo = false
+        canale = c; lontano = lontana; eraLontano = lontana; freccia.daCapo(); riprendo = false; macAssente = false; ponteProve = 0
+        if !lontana { giuDalPonte() }
         gara.forEach { if $0.0 !== c { $0.0.chiudi() } }; gara = []; vecchio?.chiudi()
         c.suMessaggio = { [weak self, weak c] d in if let self, self.canale === c, let n = try? JSONDecoder().decode(Notizia.self, from: d) { self.ricevi(n) } }
         vecchio?.corsia.withLock { $0 = Canale.Corsia() }
@@ -233,7 +284,8 @@ enum Pagina: Hashable { case plancia, mac, app, file }
         c.suPezzo = { [weak self] i, d in self?.archivio.pezzo(i, d) }
         primoFuoco = true
         if let chiave { c.manda(Comando.ciao(nome: Telefonino.nome, chi: impronta(chiave), sigillo: sigillo(chiave), protocollo: protocollo)) }
-        if lontana { c.manda(Comando.lontano) }
+        if let chiave, cercaVicino { cerca(chiave, vicino: false) }
+        if lontana { c.manda(Comando.lontano); c.manda(Comando.frecciaMia) }
         else if let h = c.rete.currentPath?.remoteEndpoint, case .hostPort(let o, _) = h { segna { $0.ip = "\(o)" } }
     }
     private func caduto(_ c: Canale) {
@@ -250,13 +302,13 @@ enum Pagina: Hashable { case plancia, mac, app, file }
             mani = m; occhi = o; stato = .collegato; spegnendo = false; svegliando = false; sordo = false; rifiuti = 0; inviati = 0; visto = 0; luce = nil
             if p != protocollo { di(p > protocollo ? L("Sul Mac c’è uno Zampino più nuovo: aggiorna anche questo.") : L("Sul Mac c’è uno Zampino vecchio: aggiornalo da getzampino.com."), guarda: false) }
             else if !scadenzaDetta, let f = Scadenza.vicina { scadenzaDetta = true; di(L("Zampino scade \(f.formatted(.relative(presentation: .named))): ricollega il cavo e reinstallalo."), guarda: false) }
-            manda(.elencoApp)
+            manda(.icone(iconeMie.segni)); manda(.elencoApp)
             guardo = false; guardaSchermo(); pulendo = nil
             ascolto = false; ascolta(); if comeSta { pulizie = .cerco; manda(.pulizie) }
         case .davanti(let a): withAnimation(.smooth(duration: 0.6)) { davanti = a }; if pagina == .plancia { chiediMenu() }
         case .menu(let id, let v): withAnimation(.smooth(duration: 0.3)) { menu[id] = v }
         case .app(let a): programmi = a
-        case .icona(let id, let png): if let i = UIImage(data: png) { icone[id] = i; tinte[id] = Self.colore(i) }
+        case .icona(let id, let png, let s): if let i = UIImage(data: png) { icone[id] = i; tinte[id] = Self.colore(i); if let s { iconeMie.tieni(id, s, png) } }
         case .aperte(let a): aperte = Set(a)
         case .cartella(let c): archivio.ricevi(c)
         case .avviso(let t): spegnendo = false; di(t)
@@ -268,6 +320,8 @@ enum Pagina: Hashable { case plancia, mac, app, file }
         case .arriva(let id, let n, let b): archivio.comincia(id, n, b)
         case .arrivato(let id, let p): archivio.finisci(id, p)
         case .puntatore(let x, let y): suPuntatore(CGPoint(x: x, y: y))
+        case .freccia(let x, let y, let l, let a, let n): if guardo { freccia.vera(CGPoint(x: x, y: y), CGSize(width: l, height: a), contate: n) }
+        case .forma(let d, let l, let a, let x, let y): if guardo { freccia.veste(d, CGSize(width: l, height: a), CGPoint(x: x, y: y)) }
         case .occhi(let o): occhi = o
         case .veglia(let v, let g): withAnimation(.smooth(duration: 0.3)) { veglia = v; vegliaFine = v?.restano.map { .now + $0 }; giaSveglio = g }
         case .schermoFermato: withAnimation(.smooth(duration: 0.35)) { schermo = false }; di(L("Lo schermo è stato fermato dal Mac."))
@@ -298,7 +352,7 @@ enum Pagina: Hashable { case plancia, mac, app, file }
     }
 
     /// Il colore che si nota di più nell'icona, un po' scurito perché ci si legga sopra.
-    private static func colore(_ i: UIImage) -> Color {
+    private nonisolated static func colore(_ i: UIImage) -> Color {
         let n = 20; var p = [UInt8](repeating: 0, count: n * n * 4)
         guard let g = i.cgImage, let c = CGContext(data: &p, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return Color(white: 0.22) }
         c.draw(g, in: CGRect(x: 0, y: 0, width: n, height: n))
@@ -325,7 +379,26 @@ enum Pagina: Hashable { case plancia, mac, app, file }
     }
     func leggiAvviso() { withAnimation { avviso = nil }; guard avvisoGuarda else { return }; comeSta = false; pagina = .mac; withAnimation(.smooth(duration: 0.35)) { schermo = true } }
 
-    func manda(_ c: Comando) { canale?.manda(c) }
+    func manda(_ c: Comando) {
+        guard let canale else { return }
+        canale.manda(c)
+        // Il Mac conta gli stessi movimenti: così si sa quali ha già fatto e quali sono ancora per strada.
+        switch c {
+        case .muovi(let x, let y): freccia.mossa(x, y, salto: false)
+        case .punta(let x, let y): freccia.mossa(x, y, salto: true)
+        default: break
+        }
+    }
+    /// Le icone di questo Mac già viste: si vedono subito, e il Mac non le rimanda.
+    private func ripescaIcone() {
+        guard let s = scelto else { return }
+        let mie = Icone(mac: s); iconeMie = mie
+        Task {
+            let t = await Task.detached { mie.tutte().map { ($0, $1, Self.colore($1)) } }.value
+            guard scelto == s else { return }
+            icone.merge(t.map { ($0.0, $0.1) }) { a, _ in a }; tinte.merge(t.map { ($0.0, $0.2) }) { a, _ in a }
+        }
+    }
     /// Dopo ogni modifica: finché il Mac non la conferma, il suo testo è vecchio e non lo mostriamo.
     func scritto() { inviati += 1; manda(.scritto(inviati)) }
     var inPari: Bool { visto >= inviati }
@@ -339,7 +412,7 @@ enum Pagina: Hashable { case plancia, mac, app, file }
     private func guardaSchermo() {
         let voglio = schermo && pagina == .mac
         guard voglio != guardo, canale != nil else { return }
-        guardo = voglio; if voglio { proiettore.accendi() } else { proiettore.spegni(); schermoMac = nil }; manda(.schermo(voglio))
+        guardo = voglio; freccia.via(); if voglio { proiettore.accendi() } else { proiettore.spegni(); schermoMac = nil }; manda(.schermo(voglio))
     }
     /// Il Mac racconta come sta solo finché qualcuno guarda: la plancia o la pagina intera.
     private func ascolta() {

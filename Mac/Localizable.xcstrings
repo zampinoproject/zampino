@@ -86,6 +86,22 @@
         }
       }
     },
+    "%@, da fuori casa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, away from home"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, da fuori casa"
+          }
+        }
+      }
+    },
     "%lld cose che hai già buttato": {
       "extractionState": "manual",
       "localizations": {
@@ -596,6 +612,39 @@
         }
       }
     },
+    "Comandarlo da fuori casa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control it away from home"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comandarlo da fuori casa"
+          }
+        }
+      }
+    },
+    "Continua": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continua"
+          }
+        }
+      }
+    },
     "Creata “%@”": {
       "extractionState": "manual",
       "localizations": {
@@ -694,6 +743,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Documenti"
+          }
+        }
+      }
+    },
+    "Dopo un aggiornamento, per ritrovare il tuo iPhone, macOS ti chiede la password di questo Mac: scrivila e premi “Consenti sempre”.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After an update, macOS asks for this Mac’s password before I can find your iPhone again: type it and click “Always Allow”."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopo un aggiornamento, per ritrovare il tuo iPhone, macOS ti chiede la password di questo Mac: scrivila e premi “Consenti sempre”."
           }
         }
       }
@@ -1055,6 +1121,23 @@
         }
       }
     },
+    "Mi serve un sì": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I need a yes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi serve un sì"
+          }
+        }
+      }
+    },
     "Muovere mouse e tasti": {
       "extractionState": "manual",
       "localizations": {
@@ -1259,6 +1342,16 @@
         }
       }
     },
+    "Privacy e note legali": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy and legal"
+          }
+        }
+      }
+    },
     "Quando guardi lo schermo dall’iPhone, qui attorno c’è un’aura. Dal telefono non si vede.": {
       "extractionState": "manual",
       "localizations": {
@@ -1361,6 +1454,22 @@
         }
       }
     },
+    "Raggiungibile da fuori casa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reachable away from home"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raggiungibile da fuori casa"
+          }
+        }
+      }
+    },
     "Registrazione schermo": {
       "extractionState": "manual",
       "localizations": {
@@ -1374,6 +1483,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Registrazione schermo"
+          }
+        }
+      }
+    },
+    "Riprova": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riprova"
+          }
+        }
+      }
+    },
+    "Rispondi nella finestra di macOS.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer in the macOS window."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rispondi nella finestra di macOS."
+          }
+        }
+      }
+    },
+    "Ritrova il tuo iPhone…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find your iPhone again…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ritrova il tuo iPhone…"
           }
         }
       }
@@ -1459,6 +1619,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se servono, Xcode li rifà da solo"
+          }
+        }
+      }
+    },
+    "Senza il tuo sì l’iPhone non può collegarsi.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without your yes, the iPhone can’t connect."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senza il tuo sì l’iPhone non può collegarsi."
           }
         }
       }
@@ -1646,6 +1823,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sul Mac manca il permesso “Accesso completo al disco”."
+          }
+        }
+      }
+    },
+    "Te lo chiede una volta per aggiornamento.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It asks once per update."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te lo chiede una volta per aggiornamento."
           }
         }
       }
@@ -1884,6 +2078,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS non mi lascia spegnere."
+          }
+        }
+      }
+    },
+    "via internet, cifrato": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "over the internet, encrypted"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "via internet, cifrato"
           }
         }
       }

@@ -7,8 +7,9 @@ set -e
 cd "${0:A:h}/.."; dove=$PWD/docs/scarica; mkdir -p $dove
 t=$(mktemp -d); trap 'rm -rf $t' EXIT
 xcodegen generate --quiet
-xcodebuild -project Zampino.xcodeproj -scheme ZampinoMac -configuration Release -destination 'generic/platform=macOS' ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO DEPLOYMENT_POSTPROCESSING=YES STRIP_INSTALLED_PRODUCT=YES -derivedDataPath build/mac build -quiet &
-xcodebuild -project Zampino.xcodeproj -scheme Zampino -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO DEPLOYMENT_POSTPROCESSING=YES STRIP_INSTALLED_PRODUCT=YES -derivedDataPath build/iphone build -quiet & wait %1; wait %2
+xcodebuild -project Zampino.xcodeproj -scheme ZampinoMac -configuration Release -destination 'generic/platform=macOS' ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO DEPLOYMENT_POSTPROCESSING=YES STRIP_INSTALLED_PRODUCT=YES -derivedDataPath build/mac build -quiet & uno=$!
+xcodebuild -project Zampino.xcodeproj -scheme Zampino -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO DEPLOYMENT_POSTPROCESSING=YES STRIP_INSTALLED_PRODUCT=YES -derivedDataPath build/iphone build -quiet & due=$!
+wait $uno; wait $due
 
 # Le tabelle di debug portano i percorsi di chi costruisce: qui non devono arrivare. Si guarda ogni byte,
 # perché "strings" quelle tabelle le salta.
@@ -34,4 +35,6 @@ rm -f $dove/Zampino.ipa; (cd $t && zip -qry -X $dove/Zampino.ipa Payload)
 
 v=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' $t/Zampino.app/Contents/Info.plist)
 print -r -- "{ \"mac\": \"$v\", \"iphone\": \"$v\" }" > docs/versione.json
-ls -lh $dove; (cd $dove && shasum -a 256 Zampino.dmg Zampino.ipa)
+# Le impronte dei due file: chi scarica può controllare che siano proprio questi.
+(cd $dove && shasum -a 256 Zampino.dmg Zampino.ipa | tee SHA256SUMS); ls -lh $dove
+print "Ora copia docs/versione.json anche nel sito (public/versione.json): è quello che legge l'app del Mac."

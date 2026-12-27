@@ -18,14 +18,14 @@ nonisolated final class Regia: NSObject, SCStreamOutput, SCStreamDelegate, @unch
     private var ritocchi = 0, giro = 0
     // Quanto regge la rete: più il telefono tarda a dire "arrivata", meno si manda.
     private var banda = 0.0, base = Double.infinity, ritardo = 0.0, regolata: UInt64 = 0
-    private var tetto: Double { leggero ? 3e6 : 28e6 }
+    private var tetto: Double { leggero ? 5e6 : 28e6 }
     private var fondo: Double { leggero ? 0.35e6 : 2e6 }
 
     func guardano(_ c: [Canale], leggero l: Bool) {
         coda.async { [self] in
             posti.removeAll { p in !c.contains { $0 === p.canale } }
             for c in c where !posti.contains(where: { $0.canale === c }) { posti.append(Posto(c)); chiave = true }
-            if l != leggero || banda == 0 { leggero = l; banda = l ? 1.5e6 : 16e6; base = .infinity; ritardo = 0; chiudi() }
+            if l != leggero || banda == 0 { leggero = l; banda = l ? 2e6 : 16e6; base = .infinity; ritardo = 0; chiudi() }
             if posti.isEmpty { chiudi(); ultimo = nil; nuovo = false } else { prova() }
         }
     }
@@ -45,14 +45,18 @@ nonisolated final class Regia: NSObject, SCStreamOutput, SCStreamDelegate, @unch
         guard t == .screen else { return }
         if let a = (CMSampleBufferGetSampleAttachmentsArray(b, createIfNecessary: false) as? [[SCStreamFrameInfo: Any]])?.first, let n = a[.status] as? Int, SCFrameStatus(rawValue: n) == .stopped { suFine(ObjectIdentifier(s), false); return }
         guard let p = b.imageBuffer else { return }
-        ultimo = p; preso = b.presentationTimeStamp.seconds; nuovo = true; ritocchi = 0; prova()
+        prendi(p, b.presentationTimeStamp.seconds)
     }
+    /// Sulla coda della regia.
+    func prendi(_ p: CVPixelBuffer, _ quando: Double) { ultimo = p; preso = quando; nuovo = true; ritocchi = 0; prova() }
     func stream(_ s: SCStream, didStopWithError e: any Error) { suFine(ObjectIdentifier(s), (e as? SCStreamError)?.code == .userStopped) }
 
     // MARK: Verso il telefono
 
+    /// Quante immagini possono essere in viaggio insieme. Più la strada è lunga, più ce ne stanno: se no si va a scatti anche con una linea veloce.
+    private var inViaggio: Int { leggero ? min(12, max(4, Int((base.isFinite ? base + 0.05 : 0.1) * 30) + 1)) : 3 }
     private func prova() {
-        guard let p = ultimo, !comprimo, nuovo || chiave || ritocco, !posti.isEmpty, posti.allSatisfy({ $0.partiti.count < (leggero ? 5 : 3) }), let s = pronta(p) else { return }
+        guard let p = ultimo, !comprimo, nuovo || chiave || ritocco, !posti.isEmpty, posti.allSatisfy({ $0.partiti.count < inViaggio }), let s = pronta(p) else { return }
         let intera = chiave
         comprimo = true; nuovo = false; chiave = false; ritocco = false
         let quando = preso
@@ -76,11 +80,13 @@ nonisolated final class Regia: NSObject, SCStreamOutput, SCStreamDelegate, @unch
         prova()
     }
     private func misura(_ r: Double) {
-        base = min(base * 1.002, r); ritardo = ritardo == 0 ? r : ritardo * 0.85 + r * 0.15
+        base = min(base * (leggero ? 1.0003 : 1.002), r); ritardo = ritardo == 0 ? r : ritardo * 0.85 + r * 0.15
         let ora = DispatchTime.now().uptimeNanoseconds
-        guard ora - regolata > 400_000_000 else { return }
+        guard ora - regolata > (leggero ? 250_000_000 : 400_000_000) else { return }
         regolata = ora
-        let b = ritardo > base * 2 + 0.05 ? max(fondo, banda * 0.75) : ritardo < base * 1.6 + 0.02 ? min(tetto, banda * 1.1) : banda
+        // Da fuori conta quanto si aspetta in fila lungo la strada: meglio un'immagine meno fine che una vecchia.
+        let troppo = leggero ? base + 0.06 : base * 2 + 0.05, poco = leggero ? base + 0.03 : base * 1.6 + 0.02
+        let b = ritardo > troppo ? max(fondo, banda * 0.75) : ritardo < poco ? min(tetto, banda * 1.1) : banda
         if b != banda { banda = b; if let sessione { VTSessionSetProperty(sessione, key: kVTCompressionPropertyKey_AverageBitRate, value: b as CFNumber) } }
     }
 
@@ -96,7 +102,7 @@ nonisolated final class Regia: NSObject, SCStreamOutput, SCStreamDelegate, @unch
             VTCompressionSessionCreate(allocator: nil, width: Int32(w), height: Int32(h), codecType: kCMVideoCodecType_HEVC, encoderSpecification: spec, imageBufferAttributes: nil, compressedDataAllocator: nil, outputCallback: nil, refcon: nil, compressionSessionOut: &s)
         }
         guard let s else { return nil }
-        for (k, v) in [kVTCompressionPropertyKey_RealTime: true, kVTCompressionPropertyKey_AllowFrameReordering: false, kVTCompressionPropertyKey_ExpectedFrameRate: leggero ? 24 : 60, kVTCompressionPropertyKey_AverageBitRate: banda,
+        for (k, v) in [kVTCompressionPropertyKey_RealTime: true, kVTCompressionPropertyKey_AllowFrameReordering: false, kVTCompressionPropertyKey_ExpectedFrameRate: leggero ? 30 : 60, kVTCompressionPropertyKey_AverageBitRate: banda,
                        kVTCompressionPropertyKey_MaxKeyFrameInterval: 100_000, kVTCompressionPropertyKey_PrioritizeEncodingSpeedOverQuality: true] as [CFString: Any] { VTSessionSetProperty(s, key: k, value: v as CFTypeRef) }
         VTCompressionSessionPrepareToEncodeFrames(s); sessione = s
         return s

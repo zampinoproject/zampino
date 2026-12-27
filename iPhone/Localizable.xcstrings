@@ -563,7 +563,6 @@
       }
     },
     "Annulla": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1463,6 +1462,38 @@
         }
       }
     },
+    "Collega": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collega"
+          }
+        }
+      }
+    },
+    "Collegare “%@”?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect to “%@”?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collegare “%@”?"
+          }
+        }
+      }
+    },
     "Colore": {
       "extractionState": "manual",
       "localizations": {
@@ -1718,6 +1749,22 @@
         }
       }
     },
+    "Da fuori casa è spento. Si accende dal Mac: zampa nella barra dei menu › Raggiungibile da fuori casa.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Away from home is off. Turn it on from the Mac: paw in the menu bar › Reachable away from home."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da fuori casa è spento. Si accende dal Mac: zampa nella barra dei menu › Raggiungibile da fuori casa."
+          }
+        }
+      }
+    },
     "Da fuori lo raggiungo solo se è acceso, sveglio e collegato a internet.": {
       "extractionState": "manual",
       "localizations": {
@@ -1952,6 +1999,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fallo riposare"
+          }
+        }
+      }
+    },
+    "Fallo solo se è il tuo Mac e il codice è sul suo schermo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only do it if it’s your Mac and the code is on its screen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fallo solo se è il tuo Mac e il codice è sul suo schermo."
           }
         }
       }
@@ -3860,19 +3923,18 @@
         }
       }
     },
-    "Per ora lo raggiungo solo dal Wi-Fi di casa.": {
-      "extractionState": "manual",
+    "Per oggi hai fatto passare tantissima roba da fuori casa. Sul Wi-Fi di casa funziona sempre.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "For now I can only reach it from your home Wi-Fi."
+            "value": "You’ve moved a huge amount from away today. On your home Wi-Fi it always works."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per ora lo raggiungo solo dal Wi-Fi di casa."
+            "value": "Per oggi hai fatto passare tantissima roba da fuori casa. Sul Wi-Fi di casa funziona sempre."
           }
         }
       }

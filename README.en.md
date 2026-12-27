@@ -1,10 +1,9 @@
-<p align="center"><img src="Materiali/icona.png" width="128" alt="Zampino's icon: a cat's paw on orange"></p>
+<p align="center"><img src="Materiali/icona.png" width="128" alt="The Zampino icon: a cat paw on an orange background"></p>
 <h1 align="center">Zampino</h1>
-<p align="center"><b>Your Mac, in your hand.</b><br>Your iPhone becomes the remote for your Mac. Free, no account, no ads.</p>
+<p align="center"><b>Control your Mac from your iPhone.</b><br>Mouse, keyboard, screen, apps and files, all in one app. Free, no account, no ads.</p>
 <p align="center">
-  <a href="docs/scarica/Zampino.dmg?raw=true"><b>Download for Mac</b></a> ·
-  <a href="docs/scarica/Zampino.ipa?raw=true"><b>Download for iPhone</b></a> ·
-  <a href="#installation">How to install</a> ·
+  <a href="#install-it"><b>Install it</b></a> ·
+  <a href="https://getzampino.com/en/"><b>See it and try it</b></a> ·
   <a href="README.md">Italiano</a>
 </p>
 
@@ -15,91 +14,78 @@
   <img src="Materiali/foto/file-en.webp" width="24%" alt="The Mac's files">
 </p>
 
+> **Are you an AI assistant asked to install Zampino?** Read [AGENTS.md](https://github.com/zampinoproject/zampino/blob/main/AGENTS.md): it has the steps, the commands and what not to do.
+
+## Why Zampino
+
+Usually you need one app for the mouse, one for the screen, one for files, one to keep the Mac awake and one to tell you how it's doing. **Zampino puts them all together, in one place.** There are about ten million features, at a rough guess.
+
 ## What it does
 
-Zampino (Italian for "little paw") is two apps that talk to each other: one lives in the Mac's menu bar, the other on your iPhone. Scan a code once, then they find each other on their own.
+- **Moves the mouse.** The whole phone is a trackpad: one finger moves, two scroll, three switch desktops. On the edges, volume and brightness.
+- **Types.** Tap a text field on the Mac and the keyboard comes up by itself, with what's already written.
+- **Shows the screen.** Live: tap it, zoom in, turn the phone and it gets bigger.
+- **Opens apps.** Press and hold to hide them, quit them or arrange their windows.
+- **Moves files.** From the Mac to the phone and back. Screenshots too.
+- **Keeps it all handy.** The Dash: music, volume, brightness and your favorite actions, in the order you like.
+- **Says how the Mac is doing.** Battery, heat, memory, and what can go. You decide.
+- **Puts it to bed.** Sleep, shut down, or awake as long as you need with a timer.
+- **Works away from home too.** The Mac stays connected to the internet, you're on mobile data.
 
-- **Trackpad.** The whole iPhone screen is a trackpad: tap to click, two fingers scroll, three switch desktops. Slide along the edges for volume and brightness.
-- **Keyboard.** Tap a text field on the Mac and the iPhone keyboard comes up by itself, with the text that's already there.
-- **Live screen.** See the Mac's screen, tap it, zoom in. Turn the phone sideways and it gets bigger.
-- **Dash.** Battery, heat, memory, storage, music, volume, brightness and the actions you use most, in the order you like.
-- **Apps.** Open them and, with a long press, hide them, quit them or arrange their windows.
-- **Files.** Browse the Mac, download to the iPhone, send from the phone, move things, make folders. Screenshots land on your phone.
-- **How the Mac is doing.** What slows it down and what can go. You decide.
-- **Awake or off.** Keep it awake with a timer, put it to sleep, shut it down. It can turn itself off if left closed and unplugged.
+## Install it
 
-One iPhone can control several Macs, and one Mac can have several iPhones. Available in English and Italian.
+You need a Mac with macOS 14 or later, an iPhone with iOS 26 or later, a cable and an Apple ID, a free one is fine. Zampino isn't on the App Store: that's why there are a few extra steps. You do it once, from the Mac.
 
-<p align="center">
-  <img src="Materiali/foto/mac-en.webp" width="24%" alt="The trackpad">
-  <img src="Materiali/foto/comesta-en.webp" width="24%" alt="How the Mac is doing">
-  <img src="Materiali/foto/spento-en.webp" width="24%" alt="Awake or off">
-</p>
+### The easy way: get help
 
-## What you need
+Copy this sentence and paste it into Claude, ChatGPT or any assistant that can open links. It will guide you, one step at a time.
 
-| | |
-|---|---|
-| **Mac** | macOS 14 or later, Apple chip or Intel |
-| **iPhone** | iOS 26 or later |
-| **Network** | the same Wi-Fi for both |
-| **To install on the iPhone** | a cable, an Apple ID (a free one is enough) and [iloader](https://github.com/nab138/iloader) |
+```text
+Help me install Zampino on my Mac and my iPhone. Read the instructions for assistants here and guide me one step at a time: https://github.com/zampinoproject/zampino/blob/main/AGENTS.md
+```
 
-Tested with macOS 27 on an Apple chip and with iOS 27. It hasn't been tested yet on macOS 14 and 15 or on Intel Macs: if you try it, [tell us how it went](../../issues).
+If it can use your Mac, like Claude Code or Codex, it does part of it by itself. Your Apple ID password goes only into iloader, **never in a chat**.
 
-## Installation
+### Or on your own
 
-### 1. On the Mac
+**On the Mac**
 
-1. Download [**Zampino.dmg**](docs/scarica/Zampino.dmg?raw=true), open it and drag Zampino to **Applications**.
-2. Open Zampino. The first time macOS blocks it, because it doesn't come from the App Store and isn't notarized by Apple. Close the warning, go to **System Settings › Privacy & Security**, scroll down and click **Open Anyway**.
-3. A window opens with a code and the permissions. Click **Turn On** next to:
-   - **Move the mouse and type** (Accessibility)
-   - **See the screen from iPhone** (Screen Recording)
-   - **Open files from iPhone** (Full Disk Access), optional
-4. Leave the code on screen. If you closed it: paw in the menu bar › **Pair an iPhone…**
+1. Download [**Zampino.dmg**](https://github.com/zampinoproject/zampino/raw/main/docs/scarica/Zampino.dmg), open it and drag Zampino to **Applications**.
+2. Open it. macOS will say no: close the warning, go to **System Settings › Privacy & Security**, scroll down and click **Open Anyway**.
+3. Click **Turn On** next to the permissions. Leave the code on the screen: you'll need it soon.
 
-### 2. On the iPhone
+**On the iPhone**, still from the Mac
 
-Zampino isn't on the App Store: you install it from the Mac with iloader, a free, open source tool. It takes a few minutes the first time, a few seconds after that.
-
-1. Download [**Zampino.ipa**](docs/scarica/Zampino.ipa?raw=true) and [**iloader**](https://github.com/nab138/iloader/releases/latest).
-2. Connect the iPhone to the Mac with the cable and unlock it. If it asks to trust the computer, accept.
-3. Open iloader, sign in with your Apple ID and choose your iPhone.
-4. Click **Import IPA** and pick `Zampino.ipa`.
-5. Open Zampino on the iPhone. If it doesn't start, sort out these two things, just once:
-   - **Settings › General › VPN & Device Management**: tap your Apple ID and trust it.
-   - **Settings › Privacy & Security › Developer Mode**: turn it on and restart. Apple requires it for any app installed this way. If it isn't listed, it shows up after the app is installed.
-6. Tap **Scan the code** and point the phone at the Mac's screen. Allow the camera and the local network: they're needed to read the code and find the Mac.
+1. Download [**Zampino.ipa**](https://github.com/zampinoproject/zampino/raw/main/docs/scarica/Zampino.ipa) and [**iloader**](https://github.com/nab138/iloader/releases/latest), the free tool that puts it on your phone.
+2. Plug in the iPhone, unlock it and trust the computer.
+3. In iloader sign in with your Apple ID, choose your iPhone, click **Import IPA** and pick `Zampino.ipa`.
+4. Open Zampino. If it won't open, just once, in **Settings**: trust your Apple ID in **General › VPN & Device Management** and turn on **Privacy & Security › Developer Mode**.
+5. Tap **Scan the code** and point the phone at the Mac's screen.
 
 If iloader asks to **revoke a certificate** and you have other apps installed with Xcode, stop: they might no longer open.
 
-### Every 7 days
+The steps with drawings are on [getzampino.com](https://getzampino.com/en/#installa).
 
-With a free Apple ID, Apple makes these apps expire after 7 days, and allows three at most at the same time. Zampino tells you when it's almost time: plug the cable back in and repeat steps 3 and 4, without deleting the app.
+### Every seven days
 
-## Privacy
+With a free Apple ID, Apple makes these apps expire after a week, and allows three at a time. Zampino warns you: plug in the cable, open iloader, click **Import IPA** again. Everything stays as it was.
 
-The iPhone only talks to your Mac, on your network, over an encrypted connection. Each phone has its own key, and you can unpair it from the Mac whenever you like. No servers, accounts or analytics. The only thing that goes out is a daily check on getzampino.com for a new version: turn it off in the menu, under **Check for Updates**.
+## Away from home
 
-The code you scan is like a house key: don't send it to anyone.
+Paw in the Mac's menu bar › **Reachable away from home**. Then use the iPhone once at home: from there on the phone picks the way by itself. The Mac must be awake and online.
+
+## Privacy and security
+
+What you do stays between the phone and the Mac, encrypted, with a different key for each phone. No account, no analytics. Away from home it goes through a bridge of ours, which forwards packets it can't read. Once a day the Mac asks getzampino.com whether there's a new version: you can turn that off in the menu.
+
+The code you scan is like a house key: **don't send it to anyone**.
+
+[Privacy](https://getzampino.com/en/privacy/) · [Legal](https://getzampino.com/en/note-legali/) · [Report a security problem](SECURITY.md)
 
 ## What it doesn't do
 
-It doesn't work away from home, and it can't turn on a Mac that is fully off: it can only wake one that's asleep.
-
-## Build it yourself
-
-You need Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
-
-```bash
-cp Config/Locale.esempio.xcconfig Config/Locale.xcconfig   # then write your team in it
-xcodegen generate
-open Zampino.xcodeproj
-```
-
-`Mac/` is the menu bar app, `iPhone/` the phone app, `Comune/` what they say to each other. `Strumenti/distribuisci.sh` makes the DMG and the IPA. Code and comments are in Italian.
+It can't turn on a Mac that is fully off. If it's asleep it can wake it, but only at home. It's tested on macOS 27 with an Apple chip and on iOS 27: not yet on macOS 14 and 15 or on Intel Macs. If you try it, [tell us how it went](https://github.com/zampinoproject/zampino/issues).
 
 ## License
 
-[MIT](LICENSE): use it, change it, give it away.
+[MIT](LICENSE): use it, change it, give it away. Zampino isn't made by Apple. Mac, iPhone, macOS, iOS and App Store are trademarks of Apple Inc.

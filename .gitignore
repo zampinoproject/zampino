@@ -15,3 +15,7 @@ xcuserdata/
 /Video/
 /Da installare/
 /File dal vecchio Zampino/
+
+# Il ponte provato in locale
+.wrangler/
+node_modules/

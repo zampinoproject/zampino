@@ -8,7 +8,11 @@ import VisionKit
     @Environment(\.scenePhase) private var fase
     var body: some Scene {
         WindowGroup {
-            Radice(m: m).preferredColorScheme(.dark).onOpenURL { m.abbina($0) }
+            Radice(m: m).preferredColorScheme(.dark).onOpenURL { m.proponi($0) }
+                .alert("Collegare “\(m.propostaNome)”?", isPresented: Binding { m.proposta != nil } set: { if !$0 { m.proposta = nil } }, presenting: m.proposta) { u in
+                    Button("Collega") { m.abbina(u) }
+                    Button("Annulla", role: .cancel) {}
+                } message: { _ in Text("Fallo solo se è il tuo Mac e il codice è sul suo schermo.") }
                 .onChange(of: fase, initial: true) { _, f in
                     if f == .active { if !Modello.recita { m.accendi() }; UIApplication.shared.isIdleTimerDisabled = true } else if f == .background { m.vaiDietro() }
                 }
@@ -162,7 +166,8 @@ struct Attesa: View {
             let ora = giorno + (c.component(.hour, from: s.quando) == 1 ? L("all’") : L("alle ")) + s.quando.formatted(.dateTime.hour().minute())
             return (s.daSolo ? L("Si è spento da solo \(ora): era chiuso e senza corrente.") : L("L’hai spento tu \(ora).")) + L(" Riaccendilo dal Mac e mi ricollego da solo.")
         }
-        if m.senzaWifi { return m.strade.isEmpty ? L("Per ora lo raggiungo solo dal Wi-Fi di casa.") : L("Da fuori lo raggiungo solo se è acceso, sveglio e collegato a internet.") }
+        if m.pontePieno { return L("Per oggi hai fatto passare tantissima roba da fuori casa. Sul Wi-Fi di casa funziona sempre.") }
+        if m.senzaWifi { return m.strade.isEmpty ? L("Da fuori casa è spento. Si accende dal Mac: zampa nella barra dei menu › Raggiungibile da fuori casa.") : L("Da fuori lo raggiungo solo se è acceso, sveglio e collegato a internet.") }
         let forse = m.spegneDaSolo ? L(" Se l’hai lasciato chiuso senza corrente, si è spento da solo.") : ""
         return m.sordo ? L("L’ho chiamato ma niente: è spento o lontano da qui. Riaccendilo dal Mac e mi ricollego da solo.") : L("Se è in stop posso provare a svegliarlo. Se è spento devi riaccenderlo tu.\(forse)")
     }

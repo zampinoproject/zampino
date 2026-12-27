@@ -42,13 +42,16 @@ struct Menu: View {
     var body: some View {
         if server.collegati.isEmpty { Text("Nessun iPhone collegato") } else { ForEach(server.collegati, id: \.self) { Text("Comanda: \($0)") } }
         Divider()
-        Button(server.abbinato ? "Collega un altro iPhone…" : "Collega un iPhone…") { server.mostraCodice = true; apri(id: "abbina"); NSApp.activate() }
+        if server.serveSi { Button("Ritrova il tuo iPhone…") { apri(id: "abbina"); NSApp.activate() } } else {
+            Button(server.abbinato ? "Collega un altro iPhone…" : "Collega un iPhone…") { server.mostraCodice = true; apri(id: "abbina"); NSApp.activate() }
+        }
         if !server.telefoni.isEmpty {
             SwiftUI.Menu("I tuoi iPhone") {
                 ForEach(server.telefoni) { t in Button("Scollega \(t.nome) (\(t.visto.formatted(.relative(presentation: .named))))") { server.scollega(t) } }
                 if server.telefoni.count > 1 { Divider(); Button("Scollega tutti") { server.scollegaTutti() } }
             }
         }
+        Toggle("Raggiungibile da fuori casa", isOn: Binding { server.fuori.attivo } set: { server.fuori.metti($0) })
         Toggle("Aura attorno allo schermo", isOn: Binding { server.aloneAttivo } set: { server.aloneAttivo = $0 })
         if let v = server.insonne.sessione {
             Button(v.app != nil ? "Smetti di tenerlo sveglio (finché è aperta \(v.nomeApp ?? L("l’app")))" : server.insonne.fine.map { "Smetti di tenerlo sveglio (fino alle \($0.formatted(.dateTime.hour().minute())))" } ?? "Smetti di tenerlo sveglio") { server.insonne.basta() }
@@ -65,6 +68,7 @@ struct Menu: View {
         Toggle("Apri all’avvio del Mac", isOn: $allAvvio).onChange(of: allAvvio) { _, v in try? v ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister() }
         Toggle("Cerca aggiornamenti", isOn: Binding { server.novita.cerca } set: { server.novita.cerca = $0 })
         if let n = server.novita.nuova { Button("C’è Zampino \(n): scaricalo…") { server.novita.apri() } }
+        Button("Privacy e note legali") { let it = Bundle.main.preferredLocalizations.first == "it"; if let u = URL(string: "https://getzampino.com/\(it ? "" : "en/")privacy/") { NSWorkspace.shared.open(u) } }
         Divider()
         Button("Esci da Zampino") { NSApp.terminate(nil) }.keyboardShortcut("q")
     }
@@ -77,6 +81,20 @@ struct Abbina: View {
     private var codice: Bool { !server.abbinato || server.mostraCodice }
     private var collegato: Bool { !server.collegati.isEmpty }
     var body: some View {
+        ZStack { if server.serveSi { Conferma(chiedo: server.chiedo, negato: server.negato) { server.ritrova() } } else { tutto } }
+        .padding(36).padding(.top, 6)
+        .animation(.smooth, value: codice).animation(.smooth, value: server.serveSi)
+        // Appena l'iPhone si collega il codice sparisce e, se non manca niente, la finestra si toglie di mezzo da sola.
+        .onChange(of: server.collegati.count) { prima, ora in if ora > prima { salutami() } }
+        .onChange(of: server.serveSi) { _, ora in if !ora { salutami() } }
+        // Il codice serve solo mentre lo si guarda.
+        .onDisappear { server.mostraCodice = false }
+    }
+    private func salutami() {
+        guard server.tuttoPronto else { return }
+        Task { try? await Task.sleep(for: .seconds(3)); if server.tuttoPronto, !server.mostraCodice { chiudi(id: "abbina") } }
+    }
+    private var tutto: some View {
         HStack(alignment: .center, spacing: 34) {
             VStack(spacing: 14) {
                 if codice {
@@ -95,24 +113,31 @@ struct Abbina: View {
                 }
                 Permesso(ok: server.occhiAperti, titolo: "Vedere lo schermo dall’iPhone", dove: "Registrazione schermo") { CGRequestScreenCaptureAccess() }
                 Permesso(ok: server.fileAperti, titolo: "Aprire i file dall’iPhone", dove: "Accesso completo al disco", facoltativo: true) { server.chiediFile() }
+                Permesso(ok: server.fuori.attivo, titolo: "Comandarlo da fuori casa", dove: "via internet, cifrato", facoltativo: true) { server.fuori.metti(true) }
                 if server.abbinato, !allAvvio { Toggle("Apri all’avvio del Mac", isOn: $allAvvio).onChange(of: allAvvio) { _, v in if v { try? SMAppService.mainApp.register() } } }
                 if let e = server.errore { Text("La rete non risponde: \(e)").font(.caption).foregroundStyle(.red) }
             }.frame(width: 290, alignment: .leading)
         }
-        .padding(36).padding(.top, 6)
-        .animation(.smooth, value: codice)
-        // Appena l'iPhone si collega il codice sparisce e, se non manca niente, la finestra si toglie di mezzo da sola.
-        .onChange(of: server.collegati.count) { prima, ora in
-            guard ora > prima, server.tuttoPronto else { return }
-            Task { try? await Task.sleep(for: .seconds(3)); if server.tuttoPronto, !server.mostraCodice { chiudi(id: "abbina") } }
-        }
-        // Il codice serve solo mentre lo si guarda.
-        .onDisappear { server.mostraCodice = false }
     }
     private var qr: NSImage? {
         let f = CIFilter.qrCodeGenerator(); f.message = Data(server.codice.utf8); f.correctionLevel = "M"
         guard let o = f.outputImage, let c = CIContext().createCGImage(o, from: o.extent) else { return nil }
         return NSImage(cgImage: c, size: o.extent.size)
+    }
+}
+
+/// Dopo un aggiornamento: prima si spiega, poi compare la domanda di macOS.
+struct Conferma: View {
+    let chiedo: Bool, negato: Bool
+    let vai: () -> Void
+    var body: some View {
+        VStack(spacing: 18) {
+            Image(systemName: "lock.iphone").font(.system(size: 64, weight: .light)).foregroundStyle(.orange)
+            Text("Mi serve un sì").font(.system(size: 30, weight: .bold, design: .rounded))
+            Text("Dopo un aggiornamento, per ritrovare il tuo iPhone, macOS ti chiede la password di questo Mac: scrivila e premi “Consenti sempre”.").multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            Button(negato ? "Riprova" : "Continua", action: vai).buttonStyle(.borderedProminent).tint(.orange).controlSize(.large).keyboardShortcut(.defaultAction).disabled(chiedo)
+            Text(chiedo ? "Rispondi nella finestra di macOS." : negato ? "Senza il tuo sì l’iPhone non può collegarsi." : "Te lo chiede una volta per aggiornamento.").font(.caption).foregroundStyle(.secondary)
+        }.frame(width: 340)
     }
 }
 

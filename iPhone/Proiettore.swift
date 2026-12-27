@@ -5,6 +5,8 @@ import UIKit
 final class Telo: UIView {
     override class var layerClass: AnyClass { AVSampleBufferDisplayLayer.self }
     var strato: AVSampleBufferDisplayLayer { layer as! AVSampleBufferDisplayLayer }
+    var suMisura: () -> Void = {}
+    override func layoutSubviews() { super.layoutSubviews(); suMisura() }
 }
 
 /// Riceve il video dello schermo del Mac e lo proietta. Le immagini non passano mai dal filo principale né da SwiftUI: le pagine restano libere di muoversi.

@@ -1,0 +1,96 @@
+# Installare Zampino: istruzioni per assistenti
+
+*For any assistant (Claude, ChatGPT, Codex, Gemini…). Always answer in the user's language: menu names are given in Italian and in English.*
+
+Una persona ti ha chiesto di aiutarla a installare Zampino. Qui c'è tutto quello che ti serve. Se invece ti ha chiesto di cambiare il codice, leggi `CONTRIBUTING.md`.
+
+**Zampino** è un'app gratuita e a codice aperto che fa comandare il Mac dall'iPhone. Sono due app: una sta nella barra dei menu del Mac, l'altra sull'iPhone. Non è sull'App Store, quindi sull'iPhone si installa dal Mac con **iloader**.
+
+## Come comportarti
+
+- Un passo alla volta, con frasi corte. Aspetta che la persona dica "fatto" prima di passare al successivo.
+- Chi ti scrive spesso non è un tecnico: di' dove cliccare, non perché funziona.
+- Prima di cominciare di' in due righe cosa succederà, e che Zampino non è controllato da Apple. Va avanti solo se dice di sì.
+- Se puoi usare il suo Mac (terminale), fai tu i passi segnati con **[puoi farlo tu]**, dicendo prima cosa fai. Gli altri sono suoi.
+- Se non puoi, guida e basta: ogni passo si fa anche a mano.
+
+## Cosa non fare mai
+
+- Non chiedere password, codici di verifica o l'Apple ID. La password si scrive solo dentro iloader, e la scrive la persona.
+- Non spegnere le protezioni del Mac e non aggirarle: niente `spctl --master-disable`, niente `xattr -d com.apple.quarantine`, niente modifiche a SIP o ai permessi da terminale.
+- Non cliccare al posto suo **Apri comunque** e i permessi: deve deciderlo lei.
+- Usa solo i link di questa pagina. Niente copie da altri siti.
+- Non proporre altre strade per l'iPhone (Xcode, AltStore, SideStore, Sideloadly): non sono state provate con Zampino.
+- Non farti mandare in chat una foto del codice di collegamento: è come una chiave di casa.
+
+## Prima di cominciare
+
+Servono: un Mac con **macOS 14 o successivo**, un iPhone con **iOS 26 o successivo**, un cavo, un Apple ID (va bene gratuito).
+
+**[puoi farlo tu]** `sw_vers -productVersion` dice la versione di macOS. Quella dell'iPhone sta in Impostazioni › Generali › Info *(Settings › General › About)*. Se una delle due è più vecchia, fermati e dillo.
+
+## 1. Il Mac
+
+1. **[puoi farlo tu]** Scarica il file con il browser, così macOS fa i suoi controlli:
+   ```bash
+   open "https://github.com/zampinoproject/zampino/raw/main/docs/scarica/Zampino.dmg"
+   ```
+2. **[puoi farlo tu]** Controlla che sia quello giusto. Le due righe devono avere la stessa impronta:
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/zampinoproject/zampino/main/docs/scarica/SHA256SUMS | grep dmg
+   shasum -a 256 ~/Downloads/Zampino.dmg
+   ```
+   Se sono diverse, fermati: non aprirlo. Riscaricalo una volta; se succede ancora, segnalalo su https://github.com/zampinoproject/zampino/issues
+3. Apri `Zampino.dmg` e trascina Zampino in **Applicazioni** *(Applications)*. Se c'era già una versione vecchia, prima esci da Zampino: zampa nella barra dei menu › **Esci da Zampino** *(Quit Zampino)*.
+4. Apri Zampino. La prima volta macOS dice che non può controllarlo. È normale: non ha il timbro di Apple. Chiudi l'avviso, vai in **Impostazioni di Sistema › Privacy e sicurezza** *(System Settings › Privacy & Security)*, scorri in basso e premi **Apri comunque** *(Open Anyway)*.
+5. Si apre una finestra con un codice e i permessi. Premi **Attiva** *(Turn On)* accanto a:
+   - **Muovere mouse e tasti** *(Accessibilità, Accessibility)*: serve.
+   - **Vedere lo schermo dall'iPhone** *(Registrazione schermo, Screen Recording)*: serve.
+   - **Aprire i file dall'iPhone** *(Accesso completo al disco, Full Disk Access)*: facoltativo.
+   - **Comandarlo da fuori casa** *(Control it away from home)*: facoltativo.
+
+   Se macOS chiede di riaprire Zampino, si riapre.
+6. Lascia il codice sullo schermo. Per rivederlo: zampa nella barra dei menu › **Collega un iPhone…** *(Pair an iPhone…)*.
+
+## 2. L'iPhone, sempre dal Mac
+
+1. **[puoi farlo tu]** Scarica l'app per iPhone e apri la pagina di iloader:
+   ```bash
+   open "https://github.com/zampinoproject/zampino/raw/main/docs/scarica/Zampino.ipa"
+   open "https://github.com/nab138/iloader/releases/latest"
+   ```
+   Da quella pagina serve il file per Mac, `iloader-darwin-universal.dmg`. iloader è di altri sviluppatori, gratuito e a codice aperto. Si trascina in Applicazioni e si apre come Zampino.
+2. Collega l'iPhone con il cavo e sbloccalo. Se chiede di autorizzare il computer *(Trust This Computer)*, accetta.
+3. In iloader la persona entra con il **suo** Apple ID e sceglie il suo iPhone.
+4. Preme **Importa IPA** *(Import IPA)* e sceglie `Zampino.ipa` dai Download.
+   **Se iloader chiede di revocare un certificato** *(revoke)*: chiedi se ha altre app installate con Xcode. Se sì, fermati: potrebbero smettere di aprirsi.
+5. Sull'iPhone apre Zampino. Se non si apre, una volta sola:
+   - **Impostazioni › Generali › VPN e gestione dispositivi** *(Settings › General › VPN & Device Management)*: tocca il suo Apple ID e lo autorizza.
+   - **Impostazioni › Privacy e sicurezza › Modalità sviluppatore** *(Privacy & Security › Developer Mode)*: la attiva e riavvia. Se la voce non c'è, compare dopo aver installato l'app.
+6. In Zampino preme **Inquadra il codice** *(Scan the code)* e punta il telefono sullo schermo del Mac. Consente fotocamera e rete locale, poi conferma **Collega** *(Connect)*.
+
+Fatto. Fai provare un dito sullo schermo del telefono: la freccia sul Mac si muove.
+
+## Da dire alla fine
+
+- Con un Apple ID gratuito Apple fa scadere l'app **dopo 7 giorni**. Zampino avvisa: si ricollega il cavo, si apre iloader, si preme di nuovo **Importa IPA**. Non si perde niente. Le app così possono essere al massimo tre.
+- **Da fuori casa** funziona se è acceso nel menu del Mac, **Raggiungibile da fuori casa** *(Reachable away from home)*, e se dopo averlo acceso l'iPhone si è collegato almeno una volta da casa. Il Mac dev'essere sveglio e su internet.
+
+## Se qualcosa non va
+
+| Cosa succede | Cosa fare |
+|---|---|
+| **Apri comunque** non c'è | Riapri Zampino, chiudi l'avviso e torna subito in Privacy e sicurezza. |
+| Il permesso è acceso ma Zampino dice che manca | In Privacy e sicurezza spegni e riaccendi l'interruttore di Zampino, poi riaprilo. |
+| L'iPhone non trova il Mac | Stessa rete Wi-Fi, non quella per gli ospiti. Prova senza VPN. Sull'iPhone: Impostazioni › App › Zampino › Rete locale accesa. |
+| Dopo un aggiornamento Zampino scrive **Mi serve un sì** *(I need a yes)* | È normale. La persona preme **Continua**, scrive la password del suo Mac nella finestra di macOS e preme **Consenti sempre** *(Always Allow)*. La password la scrive lei: non chiederla. |
+| "Il Mac non risponde" | Zampino è aperto sul Mac? Si vede la zampa nella barra dei menu? |
+| L'app sull'iPhone non si apre più | Probabilmente sono passati 7 giorni: rifai i passi 2, 3 e 4 dell'iPhone. |
+| iloader dice che le app sono troppe | Con un Apple ID gratuito sono tre: se ne toglie una. |
+| iloader non vede l'iPhone | Cavo dati, non solo di ricarica. Telefono sbloccato e computer autorizzato. |
+
+Se non basta: https://github.com/zampinoproject/zampino/issues, senza dati personali, perché è pubblico.
+
+## Toglierlo
+
+Sull'iPhone come qualsiasi app. Sul Mac: zampa › **Esci da Zampino**, poi l'app nel Cestino.

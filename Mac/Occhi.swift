@@ -1,7 +1,9 @@
 import AppKit
 import ApplicationServices
+import CryptoKit
 import os
 import ScreenCaptureKit
+import UniformTypeIdentifiers
 
 /// Guarda quale programma è davanti e se c'è un campo dove scrivere.
 nonisolated enum Occhi {
@@ -55,7 +57,7 @@ nonisolated enum Occhi {
 }
 
 enum Programmi {
-    static func tutti() -> [(AppMac, URL)] {
+    nonisolated static func tutti() -> [(AppMac, URL)] {
         let casa = FileManager.default.homeDirectoryForCurrentUser.path
         var v: [(AppMac, URL)] = [], visti = Set<String>()
         for d in ["/Applications", "/System/Applications", "/System/Applications/Utilities", "/Applications/Utilities", casa + "/Applications"] {
@@ -69,7 +71,7 @@ enum Programmi {
         v.append((AppMac(id: "com.apple.finder", nome: "Finder"), URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app")))
         return v.sorted { $0.0.nome.localizedCaseInsensitiveCompare($1.0.nome) == .orderedAscending }
     }
-    static func nome(_ u: URL) -> String { FileManager.default.displayName(atPath: u.path).replacingOccurrences(of: ".app", with: "") }
+    nonisolated static func nome(_ u: URL) -> String { FileManager.default.displayName(atPath: u.path).replacingOccurrences(of: ".app", with: "") }
 
     static func disegna(_ i: NSImage, _ lato: Int) -> NSBitmapImageRep {
         let b = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: lato, pixelsHigh: lato, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
@@ -79,7 +81,23 @@ enum Programmi {
         NSGraphicsContext.restoreGraphicsState()
         return b
     }
-    static func png(_ u: URL) -> Data? { disegna(NSWorkspace.shared.icon(forFile: u.path), 128).representation(using: .png, properties: [:]) }
+    /// L'icona, piccola piccola, e una sigla che cambia solo se cambia il disegno. Niente se l'iPhone ha già proprio quella.
+    nonisolated static func icona(_ u: URL, tranne: String?) -> (Data, String)? {
+        guard let g = CGContext(data: nil, width: 128, height: 128, bitsPerComponent: 8, bytesPerRow: 512, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        NSGraphicsContext.saveGraphicsState(); NSGraphicsContext.current = NSGraphicsContext(cgContext: g, flipped: false)
+        NSWorkspace.shared.icon(forFile: u.path).draw(in: NSRect(x: 0, y: 0, width: 128, height: 128))
+        NSGraphicsContext.restoreGraphicsState()
+        guard let i = g.makeImage(), let p = g.data else { return nil }
+        let segno = SHA256.hash(data: Data(bytesNoCopy: p, count: 512 * 128, deallocator: .none)).prefix(6).map { String(format: "%02x", $0) }.joined()
+        guard segno != tranne, let d = immagine(i, .heic) ?? immagine(i, .png) else { return nil }
+        return (d, segno)
+    }
+    nonisolated static func immagine(_ i: CGImage, _ t: UTType) -> Data? {
+        let d = NSMutableData()
+        guard let a = CGImageDestinationCreateWithData(d, t.identifier as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(a, i, [kCGImageDestinationLossyCompressionQuality: 0.8] as CFDictionary)
+        return CGImageDestinationFinalize(a) ? d as Data : nil
+    }
 
     /// Il colore che si nota di più nell'icona.
     static func colore(_ i: NSImage) -> [Double] {
@@ -107,19 +125,20 @@ final class Schermo {
         try? await flusso.updateContentFilter(Self.filtro(d, c, nascoste()))
     }
 
-    private var leggero = false, voluto = false, parte = false, riprova: Task<Void, Never>?, tentativi = 0
+    private var leggero = false, freccia = true, voluto = false, parte = false, riprova: Task<Void, Never>?, tentativi = 0
     init() {
         regia.suFine = { [weak self] quale, apposta in Task { @MainActor in self?.caduto(quale, apposta) } }
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.cambiato() } }
     }
     /// Leggero: da fuori casa, con i dati del telefono. Più piccolo e meno fitto, ma si legge ancora.
-    func parti(leggero l: Bool) async {
-        if l != leggero { leggero = l; stacca() }
+    /// `freccia`: se deve vedersi nel video. Non serve quando la disegna l'iPhone.
+    func parti(leggero l: Bool, freccia c: Bool) async {
+        if l != leggero || c != freccia { leggero = l; freccia = c; stacca() }
         voluto = true
         guard flusso == nil, !parte else { return }
-        parte = true; let f = await cattura(l); parte = false
+        parte = true; let f = await cattura(l, c); parte = false
         // Mentre partiva può essere cambiato tutto: chi guardava è andato via, o adesso è lontano.
-        guard voluto, l == leggero else { if let f { try? await f.stopCapture() }; if voluto { await parti(leggero: leggero) }; return }
+        guard voluto, l == leggero, c == freccia else { if let f { try? await f.stopCapture() }; if voluto { await parti(leggero: leggero, freccia: freccia) }; return }
         guard let f else { ritenta(); return }
         flusso = f; await rifaiFiltro()
         #if DEBUG
@@ -128,7 +147,7 @@ final class Schermo {
         #endif
         try? await Task.sleep(for: .seconds(5)); if flusso === f { tentativi = 0 }
     }
-    private func cattura(_ l: Bool) async -> SCStream? {
+    private func cattura(_ l: Bool, _ mostra: Bool) async -> SCStream? {
         // Senza permesso non si chiede niente a macOS: farebbe comparire una domanda sul Mac.
         guard CGPreflightScreenCaptureAccess(), let c = try? await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false) else { return nil }
         let m = CGEvent(source: nil)?.location ?? .zero
@@ -136,7 +155,7 @@ final class Schermo {
         area = d.frame
         let f = Self.filtro(d, c, nascoste()), k = SCStreamConfiguration(), veri = Double(d.width) * Double(f.pointPixelScale), w = min(veri, l ? 1100 : 1920)
         k.width = Int(w / 2) * 2; k.height = Int((w * Double(d.height) / Double(d.width) / 2).rounded()) * 2
-        k.minimumFrameInterval = CMTime(value: 1, timescale: l ? 24 : 60); k.showsCursor = true; k.queueDepth = 5
+        k.minimumFrameInterval = CMTime(value: 1, timescale: l ? 30 : 60); k.showsCursor = mostra; k.queueDepth = 5
         k.pixelFormat = kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange; k.colorSpaceName = CGColorSpace.sRGB; k.colorMatrix = CGDisplayStream.yCbCrMatrix_ITU_R_709_2
         let s = SCStream(filter: f, configuration: k, delegate: regia)
         do { try s.addStreamOutput(regia, type: .screen, sampleHandlerQueue: regia.coda); try await s.startCapture() } catch { return nil }
@@ -154,7 +173,7 @@ final class Schermo {
     private func ritenta() {
         guard voluto, riprova == nil else { return }
         tentativi += 1; let attesa = min(3, 0.3 * Double(tentativi))
-        riprova = Task { [weak self] in try? await Task.sleep(for: .seconds(attesa)); guard let self, !Task.isCancelled else { return }; self.riprova = nil; if self.voluto { await self.parti(leggero: self.leggero) } }
+        riprova = Task { [weak self] in try? await Task.sleep(for: .seconds(attesa)); guard let self, !Task.isCancelled else { return }; self.riprova = nil; if self.voluto { await self.parti(leggero: self.leggero, freccia: self.freccia) } }
     }
     /// Attaccato un monitor, cambiata la risoluzione, riaperto il coperchio.
     private func cambiato() { guard voluto, flusso != nil else { return }; stacca(); tentativi = 0; ritenta() }

@@ -75,6 +75,10 @@ nonisolated enum Comando: Codable, Sendable, Equatable {
     case pulisci(String)
     /// L'iPhone è fuori casa e passa da internet: lo schermo va mandato leggero.
     case lontano
+    /// La freccia la disegna l'iPhone, senza aspettare il video: nel video non serve.
+    case frecciaMia
+    /// Le icone che l'iPhone ha già, con la loro sigla. Va detto prima di `elencoApp`: arrivano solo quelle che mancano.
+    case icone([String: String])
     case creaCartella(String, dentro: String)
     case sposta([String], dentro: String)
     /// Annulla l'ultimo spostamento.
@@ -169,12 +173,17 @@ nonisolated enum Notizia: Codable, Sendable {
     case davanti(AppMac)
     case fuoco(Fuoco?, visto: Int)
     case app([AppMac])
-    case icona(id: String, png: Data)
+    /// `segno` cambia quando cambia il disegno.
+    case icona(id: String, png: Data, segno: String?)
     case aperte([String])
     case volume(Double)
     /// Quanto è luminoso lo schermo. Non arriva mai se quel Mac non lo può regolare.
     case luce(Double)
     case puntatore(x: Double, y: Double)
+    /// Dov'è la freccia, in punti, su uno schermo grande così, contati i primi `mosse` movimenti arrivati da questo iPhone.
+    case freccia(x: Double, y: Double, largo: Double, alto: Double, mosse: Int)
+    /// Com'è fatta adesso (freccia, manina, cursore del testo) e quale suo punto indica. Senza disegno: non si vede.
+    case forma(png: Data?, largo: Double, alto: Double, x: Double, y: Double)
     case cartella(Cartella)
     case avviso(String)
     case menu(id: String, [VoceMenu])
@@ -203,11 +212,15 @@ nonisolated enum Notizia: Codable, Sendable {
 }
 
 /// Sul Mac ci sono le chiavi di tutti gli iPhone collegati, sull'iPhone solo la sua.
-nonisolated func parametri(chiavi: [Data]) -> NWParameters {
+/// La prima cifratura fa nascere un segreto nuovo a ogni collegamento: chi registrasse tutto oggi e rubasse la chiave domani non leggerebbe niente.
+/// La seconda resta per gli Zampino 1.0 in casa; da fuori (`soloNuova`) non si usa.
+/// `vicino`: anche senza rete, da dispositivo a dispositivo. Tiene accesa una radio che ogni secondo fa inciampare il Wi-Fi: solo quando serve.
+nonisolated func parametri(chiavi: [Data], soloNuova: Bool = false, vicino: Bool = true) -> NWParameters {
     func dd(_ d: Data) -> __DispatchData { d.withUnsafeBytes { DispatchData(bytes: $0) } as __DispatchData }
     let tls = NWProtocolTLS.Options(), o = tls.securityProtocolOptions
     for k in chiavi { sec_protocol_options_add_pre_shared_key(o, dd(k), dd(Data(impronta(k).utf8))) }
-    sec_protocol_options_append_tls_ciphersuite(o, tls_ciphersuite_t(rawValue: UInt16(TLS_PSK_WITH_AES_128_GCM_SHA256))!)
+    sec_protocol_options_append_tls_ciphersuite(o, tls_ciphersuite_t(rawValue: 0xCCAC)!) // ECDHE_PSK_WITH_CHACHA20_POLY1305_SHA256
+    if !soloNuova { sec_protocol_options_append_tls_ciphersuite(o, tls_ciphersuite_t(rawValue: UInt16(TLS_PSK_WITH_AES_128_GCM_SHA256))!) }
     sec_protocol_options_set_min_tls_protocol_version(o, .TLSv12)
     sec_protocol_options_set_max_tls_protocol_version(o, .TLSv12)
     // Niente scorciatoie da una volta all'altra: chi viene scollegato non deve poter rientrare.
@@ -218,7 +231,7 @@ nonisolated func parametri(chiavi: [Data]) -> NWParameters {
     tcp.keepaliveIdle = 3; tcp.keepaliveInterval = 2; tcp.keepaliveCount = 3
     tcp.connectionTimeout = 6
     let p = NWParameters(tls: tls, tcp: tcp)
-    p.includePeerToPeer = true
+    p.includePeerToPeer = vicino
     p.serviceClass = .interactiveVideo
     return p
 }

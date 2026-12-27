@@ -10,6 +10,20 @@ final class Cliente {
     var chi = ""
     var vuoleSchermo = false
     var vuoleSalute = false
+    /// La freccia se la disegna da sé: ha bisogno di sapere dov'è, e quanti dei suoi movimenti sono già contati.
+    var frecciaSua = false, passi = 0
+    /// Le icone che ha già.
+    var icone: [String: String] = [:], elenco: Task<Void, Never>?
+    private var detta: (CGPoint, CGRect, Int)?, disegno: Data??
+    func indica(_ p: CGPoint, _ a: CGRect) {
+        if let detta, detta == (p, a, passi) { return }
+        detta = (p, a, passi); canale.manda(Notizia.freccia(x: p.x - a.minX, y: p.y - a.minY, largo: a.width, alto: a.height, mosse: passi))
+    }
+    func veste(_ f: Freccia.Forma) {
+        if let disegno, disegno == f.png { return }
+        disegno = .some(f.png); canale.manda(Notizia.forma(png: f.png, largo: f.lato.width, alto: f.lato.height, x: f.punta.x, y: f.punta.y))
+    }
+    func scordaFreccia() { detta = nil; disegno = nil }
     /// Sta passando da internet.
     var lontano = false
     var scritti = 0, scrittoQuando = Date.distantPast, puntatoreQuando = Date.distantPast
@@ -40,6 +54,12 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
     /// Chiesto apposta, per collegarne un altro.
     var mostraCodice = false { didSet { if mostraCodice != oldValue { sistemaCodice() } } }
     @ObservationIgnored private var chiavi: [String: Data] = [:]
+    @ObservationIgnored private var cassa = Chiavi()
+    /// Dopo un aggiornamento macOS ridà le chiavi solo con un sì di chi sta al Mac. Finché non arriva, nessun iPhone può entrare.
+    private(set) var serveSi = false { didSet { Self.aspettaSi = serveSi } }
+    private(set) var chiedo = false
+    private(set) var negato = false
+    private static var aspettaSi = false
     @ObservationIgnored private var idMac = ""
     @ObservationIgnored private var riapro = false
     var aloneAttivo = UserDefaults.standard.object(forKey: "alone") as? Bool ?? true { didSet { UserDefaults.standard.set(aloneAttivo, forKey: "alone"); aggiornaAlone() } }
@@ -49,26 +69,34 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
     @ObservationIgnored private var fileQuando = Date.distantPast
     @ObservationIgnored private var strade: [String] = []
     @ObservationIgnored private var porta = portaFissa
+    /// Quella su cui si sta ascoltando davvero.
+    @ObservationIgnored private var portaVera: UInt16 = 0
     func chiediFile() { if let u = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") { NSWorkspace.shared.open(u) } }
     let nome = Host.current().localizedName ?? "Mac"
     /// Abbinato e con i permessi che servono: non c'è niente da far vedere. Quello per i file è facoltativo.
-    var tuttoPronto: Bool { abbinato && maniLibere && occhiAperti }
+    var tuttoPronto: Bool { abbinato && !serveSi && maniLibere && occhiAperti }
     /// Mancano dei permessi che c'erano già e il Mac è appena acceso: si sistema da solo, non serve chiedere niente.
     var aspettaPermessi: Bool { Ripresa.serve(ora: .init(mani: maniLibere, occhi: occhiAperti, file: fileAperti)) }
     static var aspetta: Bool { Ripresa.serve(ora: .init(mani: AXIsProcessTrusted(), occhi: CGPreflightScreenCaptureAccess(), file: Cartelle.tutto)) }
-    static var pronto: Bool { (UserDefaults.standard.data(forKey: "telefoni").flatMap { try? JSONDecoder().decode([Telefono].self, from: $0) } ?? []).isEmpty == false && AXIsProcessTrusted() && CGPreflightScreenCaptureAccess() }
+    static var pronto: Bool { !aspettaSi && (UserDefaults.standard.data(forKey: "telefoni").flatMap { try? JSONDecoder().decode([Telefono].self, from: $0) } ?? []).isEmpty == false && AXIsProcessTrusted() && CGPreflightScreenCaptureAccess() }
 
     @ObservationIgnored private var ascolto: NWListener?
-    @ObservationIgnored private var clienti: [Cliente] = []
+    @ObservationIgnored private var clienti: [Cliente] = [] { didSet { restaSveglia(); quietaRadio() } }
+    @ObservationIgnored private var impegno: (any NSObjectProtocol)?
     @ObservationIgnored private var allaPorta: [Cliente] = [] // collegati ma non ancora presentati
     let custode = Custode()
     let insonne = Insonne()
     let novita = Novita()
+    let fuori = FuoriCasa()
     @ObservationIgnored private let schermo = Schermo()
     @ObservationIgnored private let medico = Medico()
     @ObservationIgnored private let alone = Alone()
     @ObservationIgnored private let scopa = Scopa()
     @ObservationIgnored private var visita: Task<Void, Never>?
+    @ObservationIgnored private var segue: Task<Void, Never>?
+    /// Se ci si annuncia anche da dispositivo a dispositivo.
+    @ObservationIgnored private var vicino = true
+    @ObservationIgnored private var radio: Task<Void, Never>?
     @ObservationIgnored private var programmi: [(AppMac, URL)] = []
     @ObservationIgnored private var davanti: AppMac?
     @ObservationIgnored private var fuoco: Fuoco?
@@ -84,15 +112,48 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
             // Con una chiave il telefono di prova è già collegato; con "nuovo" si parte dal codice, scritto in un file.
             idMac = ProcessInfo.processInfo.environment["ZAMPINO_ID_PROVA"] ?? "prova"
             if let d = Data(testoURL: p), d.count == 32 { chiavi[impronta(d)] = d; telefoni = [Telefono(id: impronta(d), nome: "iPhone di prova", visto: .now)] }
+            // Un portachiavi finto, per provare che cosa succede dopo un aggiornamento.
+            if let s = ProcessInfo.processInfo.environment["ZAMPINO_CASSA_PROVA"] { cassa.servizio = s; cassa.finestre = false; chiavi = [:]; apriCassa() }
             parti(); return
         }
         #endif
         let d = UserDefaults.standard
         idMac = d.string(forKey: "idMac") ?? { let n = Self.caso(8).map { String(format: "%02x", $0) }.joined(); d.set(n, forKey: "idMac"); return n }()
         telefoni = d.data(forKey: "telefoni").flatMap { try? JSONDecoder().decode([Telefono].self, from: $0) } ?? []
-        for t in telefoni { if let k = Portachiavi.leggi("telefono." + t.id), k.count == 32 { chiavi[t.id] = k } }
+        apriCassa(); parti()
+    }
+    private func apriCassa() {
+        if case .ecco(let c) = cassa.guarda(telefoni.map(\.id)) { tieni(c); return }
+        serveSi = true; Self.aspettaSi = true
+        // Appena acceso il Mac il portachiavi può essere solo in ritardo: si riprova in silenzio, senza finestre.
+        Task { [weak self] in
+            for _ in 0..<12 {
+                try? await Task.sleep(for: .seconds(5))
+                guard let self, self.serveSi else { return }
+                if !self.chiedo, case .ecco(let c) = self.cassa.guarda(self.telefoni.map(\.id)) { self.ritrovate(c); return }
+            }
+        }
+    }
+    private func tieni(_ c: [String: Data]) {
+        chiavi = c.filter { k in telefoni.contains { $0.id == k.key } }
         telefoni.removeAll { chiavi[$0.id] == nil }
-        parti()
+    }
+    /// Fa comparire la domanda di macOS. Intanto Zampino resta viva: la risposta può arrivare anche fra un'ora.
+    func ritrova() {
+        guard serveSi, !chiedo else { return }
+        chiedo = true
+        Task {
+            let c = cassa, chi = telefoni.map(\.id)
+            let e = await withCheckedContinuation { r in DispatchQueue.global(qos: .userInitiated).async { r.resume(returning: c.chiedi(chi)) } }
+            chiedo = false
+            guard serveSi else { return }
+            if case .ecco(let k) = e { ritrovate(k) } else { negato = true }
+        }
+    }
+    private func ritrovate(_ c: [String: Data]) {
+        serveSi = false; negato = false; tieni(c); segna()
+        if chiavi.count != c.count { cassa.salva(chiavi) }
+        sistemaCodice(); riascolta()
     }
     private static func caso(_ n: Int) -> Data { var b = [UInt8](repeating: 0, count: n); _ = SecRandomCopyBytes(kSecRandomDefault, n, &b); return Data(b) }
 
@@ -106,7 +167,7 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
 
     /// Il codice vale solo mentre lo si vede: chi lo fotografa e ci riprova dopo resta fuori.
     private func sistemaCodice() {
-        let serve = mostraCodice || !abbinato
+        let serve = !serveSi && (mostraCodice || !abbinato)
         guard serve != (nuova != nil) else { return }
         nuova = serve ? Self.caso(32) : nil
         #if DEBUG
@@ -117,8 +178,9 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
     private func segna() { if !inProva { UserDefaults.standard.set(try? JSONEncoder().encode(telefoni), forKey: "telefoni") } }
     /// Riconosce chi bussa. Se ha usato il codice appena inquadrato, da qui in poi quella chiave è la sua.
     private func riconosci(_ chi: String, _ s: Data, _ nome: String) -> Bool {
+        defer { fuori.aggiorna(chiavi: chiavi, porta: portaVera) }
         if let k = chiavi[chi] { guard sigillo(k) == s else { return false } } else if let n = nuova, impronta(n) == chi, sigillo(n) == s {
-            chiavi[chi] = n; if !inProva { Portachiavi.scrivi("telefono." + chi, n) }
+            chiavi[chi] = n; if !inProva { cassa.salva(chiavi) }
             telefoni.append(Telefono(id: chi, nome: nome, visto: .now)); nuova = nil; mostraCodice = false
         } else { return false }
         if let i = telefoni.firstIndex(where: { $0.id == chi }) { telefoni[i].nome = nome; telefoni[i].visto = .now }
@@ -126,8 +188,14 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
     }
     /// Ne toglie uno solo: gli altri restano collegati.
     func scollega(_ t: Telefono) {
-        telefoni.removeAll { $0.id == t.id }; chiavi[t.id] = nil; if !inProva { Portachiavi.scrivi("telefono." + t.id, nil) }; segna()
+        telefoni.removeAll { $0.id == t.id }; chiavi[t.id] = nil; segna()
+        if !inProva {
+            cassa.scorda(t.id)
+            // Finché serve un sì non si sa quali sono le altre chiavi: le mette a posto ritrovate().
+            if serveSi, telefoni.isEmpty { ritrovate([:]); cassa.salva([:]) } else if !serveSi { cassa.salva(chiavi) }
+        }
         clienti.filter { $0.chi == t.id }.forEach { $0.canale.chiudi(); via($0) }
+        fuori.aggiorna(chiavi: chiavi, porta: portaVera)
         if !abbinato, nuova == nil { sistemaCodice() } else { riascolta() }
     }
     func scollegaTutti() { telefoni.forEach(scollega) }
@@ -148,16 +216,25 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
             while let self {
                 if let c = try? String(contentsOfFile: f, encoding: .utf8), !c.isEmpty {
                     try? "".write(toFile: f, atomically: true, encoding: .utf8)
-                    if c.hasPrefix("codice") { self.mostraCodice = true } else if c.hasPrefix("nascondi") { self.mostraCodice = false } else if c.hasPrefix("scollega"), let t = self.telefoni.last { self.scollega(t) }
-                    print("telefoni:", self.telefoni.map(\.nome), "codice:", self.nuova != nil); fflush(stdout)
+                    if c.hasPrefix("codice") { self.mostraCodice = true } else if c.hasPrefix("nascondi") { self.mostraCodice = false } else if c.hasPrefix("scollega"), let t = self.telefoni.last { self.scollega(t) } else if c.hasPrefix("si "), let k = Data(testoURL: c.dropFirst(3).trimmingCharacters(in: .whitespacesAndNewlines)) {
+                        self.cassa.salva([impronta(k): k]); self.ritrova() // come dopo il sì, senza la finestra
+                    }
+                    print("telefoni:", self.telefoni.map(\.nome), "codice:", self.nuova != nil, "serve un sì:", self.serveSi); fflush(stdout)
                 }
                 try? await Task.sleep(for: .milliseconds(200))
             }
         } }
         #endif
         Logger(subsystem: firma, category: "permessi").notice("accesso completo al disco: \(self.fileAperti, privacy: .public)")
+        diStrade()
         ascolta()
         Task { [weak self] in while let self { self.guarda(); try? await Task.sleep(for: .milliseconds(self.clienti.isEmpty ? 1000 : 150)) } }
+        fuori.occupato = { [weak self] in self?.clienti.contains { !$0.spedizioni.isEmpty || !$0.arrivi.isEmpty } ?? false }
+        fuori.suCambio = { [weak self] in
+            guard let self else { return }
+            self.diStrade()
+            if !self.fuori.attivo { self.clienti.filter(\.lontano).forEach { $0.canale.chiudi(); self.via($0) } }
+        }
         custode.suAvviso = { [weak self] in self?.atutti(.avviso($0)) }
         custode.suSpengo = { [weak self] in self?.atutti(.spengo(daSolo: $0)) }
         custode.suResta = { [weak self] in self?.atutti(.nonSpengo($0)) }
@@ -178,10 +255,11 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
     }
     /// Se la porta fissa è occupata da altri, in casa si va avanti lo stesso con una qualsiasi.
     private func ascolta(fissa: Bool = true) {
+        guard !serveSi else { return }
         porta = inProva ? portaFissa + 1 : portaFissa
         do {
             let buone = Array(chiavi.values) + [nuova].compactMap { $0 }
-            let p = parametri(chiavi: buone); p.allowLocalEndpointReuse = true
+            let p = parametri(chiavi: buone, vicino: vicino); p.allowLocalEndpointReuse = true
             let l = try NWListener(using: p, on: fissa ? NWEndpoint.Port(rawValue: porta)! : .any)
             var annuncia = true
             #if DEBUG
@@ -190,7 +268,10 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
             if annuncia { l.service = .init(name: nome, type: servizioBonjour, txtRecord: NWTXTRecord(["id": idMac, "t": buone.map(segnetto).sorted().joined(separator: ",")])) }
             l.stateUpdateHandler = { [weak self] s in MainActor.assumeIsolated {
                 switch s {
-                case .ready: self?.acceso = true; self?.errore = nil
+                case .ready:
+                    guard let self else { return }
+                    self.acceso = true; self.errore = nil
+                    if let p = self.ascolto?.port?.rawValue { self.portaVera = p; self.fuori.aggiorna(chiavi: self.chiavi, porta: p) }
                 case .waiting(.posix(.EADDRINUSE)) where fissa, .failed(.posix(.EADDRINUSE)) where fissa:
                     self?.ascolto?.stateUpdateHandler = nil; self?.ascolto?.cancel(); self?.ascolta(fissa: false)
                 case .waiting(let e), .failed(let e): self?.acceso = false; self?.errore = e.localizedDescription
@@ -203,6 +284,7 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
     }
 
     private func accogli(_ c: NWConnection) {
+        guard allaPorta.count < 24 else { c.cancel(); return } // chi bussa a raffica senza presentarsi resta fuori
         let u = Cliente(Canale(c)), regia = schermo.regia
         let canale = u.canale, avvisa: @Sendable () -> Void = { [weak canale] in if let canale { regia.arrivata(canale) } }
         canale.corsia.withLock { $0.arrivata = avvisa }
@@ -226,19 +308,47 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         }
     }
     private func via(_ u: Cliente) {
-        u.spedizioni.values.forEach { $0.cancel() }; Array(u.arrivi.keys).forEach(u.butta)
+        u.elenco?.cancel(); u.spedizioni.values.forEach { $0.cancel() }; Array(u.arrivi.keys).forEach(u.butta)
         allaPorta.removeAll { $0 === u }
         guard clienti.contains(where: { $0 === u }) else { return }
         clienti.removeAll { $0 === u }
         Mani.tieni(false) // mai lasciare il tasto premuto se cade la linea
         aggiorna()
     }
+    /// Con un iPhone collegato macOS non deve mettere l'app a sonnecchiare: ogni attesa si allungherebbe, e i file andrebbero a passo di lumaca.
+    /// Riguarda solo Zampino: il Mac può andare in stop come sempre.
+    private func restaSveglia() {
+        if clienti.isEmpty { impegno.map(ProcessInfo.processInfo.endActivity); impegno = nil }
+        else if impegno == nil { impegno = ProcessInfo.processInfo.beginActivity(options: [.userInitiatedAllowingIdleSystemSleep, .latencyCritical], reason: "iPhone collegato") }
+    }
+    /// Chi non è ancora collegato può trovarci anche senza rete. Mentre qualcuno ci comanda, invece, quella radio spezzerebbe il Wi-Fi ogni secondo.
+    private func quietaRadio() {
+        let serve = clienti.isEmpty
+        radio?.cancel(); radio = nil
+        guard serve != vicino else { return }
+        radio = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(serve ? 10 : 1))
+            guard !Task.isCancelled, let self else { return }
+            self.radio = nil; self.vicino = serve; self.riascolta()
+        }
+    }
     private func aggiorna() {
-        collegati = clienti.map(\.nome)
+        collegati = clienti.map { $0.lontano ? L("\($0.nome), da fuori casa") : $0.nome }
         aggiornaAlone()
         let guardano = clienti.filter(\.vuoleSchermo), leggero = guardano.allSatisfy(\.lontano)
         schermo.regia.guardano(guardano.map(\.canale), leggero: leggero)
-        if guardano.isEmpty { schermo.ferma() } else { Task { await schermo.parti(leggero: leggero) } }
+        let nelVideo = !guardano.allSatisfy(\.frecciaSua)
+        if guardano.isEmpty { schermo.ferma() } else { Task { await schermo.parti(leggero: leggero, freccia: nelVideo) } }
+        if !guardano.contains(where: \.frecciaSua) { segue?.cancel(); segue = nil } else if segue == nil {
+            segue = Task { [weak self] in
+                var n = 0
+                while !Task.isCancelled, let self {
+                    let a = self.schermo.area, p = Mani.punto, loro = self.clienti.filter { $0.vuoleSchermo && $0.frecciaSua }
+                    if a.width > 0 { loro.forEach { $0.indica(p, a) }; if n % 4 == 0 { let f = Freccia.adesso(); loro.forEach { $0.veste(f) } } }
+                    n += 1; try? await Task.sleep(for: .milliseconds(33))
+                }
+            }
+        }
         if !clienti.contains(where: \.vuoleSalute) { visita?.cancel(); visita = nil } else if visita == nil {
             visita = Task { [weak self] in
                 var attesa = 0.35 // la prima volta servono due sguardi ravvicinati, poi con calma
@@ -255,7 +365,8 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         #endif
         if let davanti { alone.tingi(davanti.colore) }
         // Solo quando qualcuno sta guardando lo schermo: comandare e basta non accende niente.
-        alone.accendi(aloneAttivo && clienti.contains(where: \.vuoleSchermo))
+        // Da fuori casa si accende sempre, anche se l'hai spenta: chi è davanti al Mac deve saperlo.
+        alone.accendi(clienti.contains { $0.vuoleSchermo && (aloneAttivo || $0.lontano) })
     }
     private func atutti(_ n: Notizia) { clienti.forEach { $0.canale.manda(n) } }
 
@@ -270,19 +381,19 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
             Mani.svegliaSchermo(); permessi()
             u.canale.manda(Notizia.benvenuto(nome: nome, indirizzi: Strade.fisici(), mani: maniLibere, occhi: occhiAperti, protocollo: protocollo))
             u.canale.manda(Notizia.veglia(insonne.adesso, gia: insonne.giaSveglio))
-            if !strade.isEmpty { u.canale.manda(Notizia.strade(strade)) }
+            u.canale.manda(Notizia.strade(strade))
             if let davanti { u.canale.manda(Notizia.davanti(davanti)) }
             if let v = Mani.volume { volume = v; u.canale.manda(Notizia.volume(v)) }
             if let v = Mani.luce { luce = v; u.canale.manda(Notizia.luce(v)) }
             u.racconta(fuoco, letto: .now)
         case .muovi(let x, let y):
-            Mani.muovi(x, y)
-            if u.vuoleSchermo, schermo.area.width > 0, Date.now.timeIntervalSince(u.puntatoreQuando) > 0.03 {
+            Mani.muovi(x, y); u.passi += 1
+            if u.vuoleSchermo, !u.frecciaSua, schermo.area.width > 0, Date.now.timeIntervalSince(u.puntatoreQuando) > 0.03 {
                 u.puntatoreQuando = .now
                 let p = Mani.punto, a = schermo.area
                 u.canale.manda(Notizia.puntatore(x: (p.x - a.minX) / a.width, y: (p.y - a.minY) / a.height))
             }
-        case .punta(let x, let y): Mani.vai(CGPoint(x: schermo.area.minX + x * schermo.area.width, y: schermo.area.minY + y * schermo.area.height))
+        case .punta(let x, let y): u.passi += 1; Mani.vai(CGPoint(x: schermo.area.minX + x * schermo.area.width, y: schermo.area.minY + y * schermo.area.height))
         case .clic(let d, let n): Mani.clic(destro: d, volte: n)
         case .tieni(let g): Mani.tieni(g)
         case .scorri(let x, let y): Mani.scorri(x, y)
@@ -298,8 +409,10 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         case .azione(.spegni): custode.subito()
         case .spegniComunque: custode.subito(comunque: true)
         case .azione(let a): Mani.fai(a)
-        case .schermo(let s): u.vuoleSchermo = s; aggiorna(); if s { schermo.regia.daCapo() }
-        case .lontano: u.lontano = true
+        case .schermo(let s): u.vuoleSchermo = s; u.scordaFreccia(); aggiorna(); if s { schermo.regia.daCapo() }
+        case .lontano: u.lontano = true; aggiorna()
+        case .frecciaMia: u.frecciaSua = true; aggiorna()
+        case .icone(let i): u.icone = i
         case .foto(let id): u.spedisci(id) { [alone] in try await Scatto.fai(senza: alone.numeri) }
         case .prendi(let p, let id): u.spedisci(id) { try await Task.detached { try Cartelle.pronto(p) }.value }
         case .mostraPermesso: chiediFile()
@@ -320,11 +433,21 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         case .veglia(let v): insonne.metti(v)
         case .cartella(let p): Task { let c = await Task.detached { p.isEmpty ? Cartelle.luoghi() : Cartelle.elenco(p) }.value; u.canale.manda(Notizia.cartella(c)) }
         case .elencoApp:
-            programmi = Programmi.tutti()
-            u.canale.manda(Notizia.app(programmi.map(\.0)))
-            aperte = []
-            let p = programmi
-            Task { for (a, f) in p { if let d = Programmi.png(f) { u.canale.manda(Notizia.icona(id: a.id, png: d)) }; try? await Task.sleep(for: .milliseconds(4)) } }
+            u.elenco?.cancel()
+            // Lontano dal filo principale: mentre si preparano le icone il Mac deve già obbedire.
+            u.elenco = Task { [weak self, weak u] in
+                let p = await Task.detached { Programmi.tutti() }.value
+                guard let self, let u, !Task.isCancelled else { return }
+                self.programmi = p; u.canale.manda(Notizia.app(p.map(\.0))); self.aperte = []
+                let vive = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier)), gia = u.icone, lontano = u.lontano
+                for (a, f) in p.filter({ vive.contains($0.0.id) }) + p.filter({ !vive.contains($0.0.id) }) {
+                    let i = await Task.detached(priority: .utility) { Programmi.icona(f, tranne: gia[a.id]) }.value
+                    if Task.isCancelled { return }
+                    guard let i else { continue }
+                    u.canale.manda(Notizia.icona(id: a.id, png: i.0, segno: i.1))
+                    if lontano { try? await Task.sleep(for: .milliseconds(25)) } // una alla volta: la strada serve allo schermo
+                }
+            }
         case .suApp(let a, let id): esegui(a, su: id, u)
         case .menu(let id): menu(id, u)
         case .premi(let id, let strada, let segno): premi(id, strada, segno, u)
@@ -335,14 +458,18 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         }
     }
 
+    /// Da dove l'iPhone può raggiungere questo Mac. Se si spegne il fuori casa, l'iPhone deve dimenticarselo.
+    private func diStrade() {
+        let s = Strade.adesso(porta: porta) + (fuori.attivo ? [Ponte.strada] : [])
+        if s != strade { strade = s; atutti(.strade(s)) }
+    }
     func permessi() {
         let m = AXIsProcessTrusted(), o = CGPreflightScreenCaptureAccess()
         if m != maniLibere { maniLibere = m }
         if o != occhiAperti { occhiAperti = o; atutti(.occhi(o)) }
         guard Date.now.timeIntervalSince(fileQuando) > 2 else { return }
         fileQuando = .now
-        let s = Strade.adesso(porta: porta)
-        if s != strade { strade = s; if !s.isEmpty { atutti(.strade(s)) } }
+        diStrade()
         let f = Cartelle.tutto
         if f != fileAperti { fileAperti = f; atutti(.cartella(Cartelle.luoghi())) }
         if !inProva { Ripresa.ricorda(.init(mani: m, occhi: o, file: f)) }
