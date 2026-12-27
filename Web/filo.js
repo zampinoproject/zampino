@@ -198,7 +198,7 @@ setInterval(() => {
 /* ---------- Lo schermo ---------- */
 
 const video = {
-  hevc: true, tela: null, c: null, d: null, codice: "", aspetta: true, conti: { n: 0, ms: 0, quando: 0 }, partiti: new Map(),
+  hevc: true, tela: null, c: null, d: null, codice: "", aspetta: true, detto: false, conti: { n: 0, ms: 0, quando: 0 }, partiti: new Map(),
   async prova() { try { this.hevc = typeof VideoDecoder !== "undefined" && (await VideoDecoder.isConfigSupported({ codec: "hvc1.1.6.L153.B0", codedWidth: 1920, codedHeight: 1200, optimizeForLatency: true })).supported; } catch { this.hevc = false; } },
   daCapo() { this.aspetta = true; this.partiti.clear(); if (this.d?.state === "configured") try { this.d.close(); } catch {} this.d = null; this.codice = ""; },
   presa() { viva?.manda(busta(3, new Uint8Array([1]))); },
@@ -228,7 +228,7 @@ const video = {
   mostra(f) {
     const p = this.partiti.get(f.timestamp), t = this.tela;
     if (p) { this.partiti.delete(f.timestamp); this.conti.ms += performance.now() - p[0]; if (p[1]) this.presa(); }
-    if (t) { if (t.width !== f.displayWidth || t.height !== f.displayHeight) { t.width = f.displayWidth; t.height = f.displayHeight; alla({ misura: [t.width, t.height] }); } this.c.drawImage(f, 0, 0); }
+    if (t) { const w = f.displayWidth, a = f.displayHeight; if (t.width !== w || t.height !== a) { t.width = w; t.height = a; this.detto = false; } this.c.drawImage(f, 0, 0); if (!this.detto) { this.detto = true; alla({ misura: [w, a] }); } }
     f.close(); const c = this.conti; if (++c.n === 1) alla({ prima: true });
     const ora = performance.now(); if (ora - c.quando > 1000) { alla({ conti: { al: c.quando ? c.n * 1000 / (ora - c.quando) : 0, apre: c.ms / c.n } }); this.conti = { n: 1, ms: 0, quando: ora }; }
   },
@@ -266,6 +266,7 @@ async function spedisci(id, f, dentro) {
 let pronto = video.prova();
 onmessage = async ({ data: m }) => {
   if (m.m) { // un comando per il Mac
+    if (m.m.schermo?._0) video.detto = false; // chi riaccende lo schermo vuole sapere quando la prima immagine c'è
     // Le mosse della freccia si contano da tutte e due le parti: una partita prima di un nuovo saluto confonderebbe il conto.
     if (m.giro !== volta && (m.m.muovi || m.m.punta)) return;
     if (m.m.foto) arrivi.set(m.m.foto.id, { pezzi: [], presi: 0, detto: 0 }); else if (m.m.prendi) arrivi.set(m.m.prendi.id, { pezzi: [], presi: 0, detto: 0 }); else if (m.m.lascia) { arrivi.delete(m.m.lascia._0); invii.delete(m.m.lascia._0); }
