@@ -54,9 +54,9 @@ Servono: un Mac con **macOS 14 o successivo**, un iPhone con **iOS 26 o successi
 
 ## 2. L'iPhone, sempre dal Mac
 
-1. **[puoi farlo tu]** Scarica l'app per iPhone e apri la pagina di iloader:
+1. **[puoi farlo tu]** Scarica l'app per iPhone e apri la pagina di iloader. Usa proprio questo link: è il file per chi si fa aiutare, e il giorno prima della scadenza il telefono dirà alla persona di scrivere a te.
    ```bash
-   open "https://github.com/zampinoproject/zampino/raw/main/docs/scarica/Zampino.ipa"
+   open "https://github.com/zampinoproject/zampino/raw/main/docs/scarica/assistente/Zampino.ipa"
    open "https://github.com/nab138/iloader/releases/latest"
    ```
    Da quella pagina serve il file per Mac, `iloader-darwin-universal.dmg`. iloader è di altri sviluppatori, gratuito e a codice aperto. Si trascina in Applicazioni e si apre come Zampino.
@@ -67,14 +67,21 @@ Servono: un Mac con **macOS 14 o successivo**, un iPhone con **iOS 26 o successi
 5. Sull'iPhone apre Zampino. Se non si apre, una volta sola:
    - **Impostazioni › Generali › VPN e gestione dispositivi** *(Settings › General › VPN & Device Management)*: tocca il suo Apple ID e lo autorizza.
    - **Impostazioni › Privacy e sicurezza › Modalità sviluppatore** *(Privacy & Security › Developer Mode)*: la attiva e riavvia. Se la voce non c'è, compare dopo aver installato l'app.
-6. In Zampino preme **Inquadra il codice** *(Scan the code)* e punta il telefono sullo schermo del Mac. Consente fotocamera e rete locale, poi conferma **Collega** *(Connect)*.
+6. In Zampino preme **Inquadra il codice** *(Scan the code)* e punta il telefono sullo schermo del Mac. Consente fotocamera e rete locale, poi conferma **Collega** *(Connect)*. Appena collegato, consente anche le notifiche: servono solo a ricordarle la scadenza.
 
 Fatto. Fai provare un dito sullo schermo del telefono: la freccia sul Mac si muove.
 
 ## Da dire alla fine
 
-- Con un Apple ID gratuito Apple fa scadere l'app **dopo 7 giorni**. Zampino avvisa: si ricollega il cavo, si apre iloader, si preme di nuovo **Importa IPA**. Non si perde niente. Le app così possono essere al massimo tre.
+- Con un Apple ID gratuito Apple fa scadere l'app **dopo 7 giorni**. Se si consentono le notifiche, il giorno prima arriva un avviso sul telefono: si ricollega il cavo e ti si chiede di reinstallarlo. Non si perde niente. Le app così possono essere al massimo tre.
 - **Da fuori casa** funziona se è acceso nel menu del Mac, **Raggiungibile da fuori casa** *(Reachable away from home)*, e se dopo averlo acceso l'iPhone si è collegato almeno una volta da casa. Il Mac dev'essere sveglio e su internet.
+
+## Se ti chiede di reinstallarlo
+
+Succede ogni sette giorni, o quando l'app sull'iPhone non si apre più. Il Mac è già a posto: non toccarlo.
+
+1. Rifai i passi 1, 2 e 4 di **L'iPhone, sempre dal Mac**. iloader c'è già: basta aprirlo, e di solito l'Apple ID è ancora dentro.
+2. La persona apre Zampino sull'iPhone. Il codice non serve di nuovo: si ritrovano da soli.
 
 ## Se qualcosa non va
 
@@ -85,7 +92,7 @@ Fatto. Fai provare un dito sullo schermo del telefono: la freccia sul Mac si muo
 | L'iPhone non trova il Mac | Stessa rete Wi-Fi, non quella per gli ospiti. Prova senza VPN. Sull'iPhone: Impostazioni › App › Zampino › Rete locale accesa. |
 | Dopo un aggiornamento Zampino scrive **Mi serve un sì** *(I need a yes)* | È normale. La persona preme **Continua**, scrive la password del suo Mac nella finestra di macOS e preme **Consenti sempre** *(Always Allow)*. La password la scrive lei: non chiederla. |
 | "Il Mac non risponde" | Zampino è aperto sul Mac? Si vede la zampa nella barra dei menu? |
-| L'app sull'iPhone non si apre più | Probabilmente sono passati 7 giorni: rifai i passi 2, 3 e 4 dell'iPhone. |
+| L'app sull'iPhone non si apre più | Probabilmente sono passati 7 giorni: vedi **Se ti chiede di reinstallarlo**. |
 | iloader dice che le app sono troppe | Con un Apple ID gratuito sono tre: se ne toglie una. |
 | iloader non vede l'iPhone | Cavo dati, non solo di ricarica. Telefono sbloccato e computer autorizzato. |
 

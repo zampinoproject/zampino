@@ -122,6 +122,7 @@ enum Pagina: Hashable { case plancia, mac, app, file }
     @ObservationIgnored private var ascolto = false
     @ObservationIgnored private var chiave: Data?
     @ObservationIgnored private var scadenzaDetta = false
+    @ObservationIgnored private var promemoriaChiesto = false
     /// Da quando il Mac annuncia che la nostra chiave non vale più.
     @ObservationIgnored private var tolto: Date?
 
@@ -302,6 +303,7 @@ enum Pagina: Hashable { case plancia, mac, app, file }
             mani = m; occhi = o; stato = .collegato; spegnendo = false; svegliando = false; sordo = false; rifiuti = 0; inviati = 0; visto = 0; luce = nil
             if p != protocollo { di(p > protocollo ? L("Sul Mac c’è uno Zampino più nuovo: aggiorna anche questo.") : L("Sul Mac c’è uno Zampino vecchio: aggiornalo da getzampino.com."), guarda: false) }
             else if !scadenzaDetta, let f = Scadenza.vicina { scadenzaDetta = true; di(L("Zampino scade \(f.formatted(.relative(presentation: .named))): ricollega il cavo e reinstallalo."), guarda: false) }
+            else { ricorda() }
             manda(.icone(iconeMie.segni)); manda(.elencoApp)
             guardo = false; guardaSchermo(); pulendo = nil
             ascolto = false; ascolta(); if comeSta { pulizie = .cerco; manda(.pulizie) }
@@ -371,6 +373,15 @@ enum Pagina: Hashable { case plancia, mac, app, file }
     private(set) var avviso: String?
     /// Toccandolo si va a vedere lo schermo del Mac; per certe cose non c'è niente da vedere.
     @ObservationIgnored private var avvisoGuarda = true
+    /// La prima volta che si collega chiede di poter mandare il promemoria della scadenza, e dice perché.
+    private func ricorda() {
+        guard !promemoriaChiesto else { return }; promemoriaChiesto = true
+        Task {
+            guard await Promemoria.uno.daChiedere() else { return }
+            di(L("Ti avviso io il giorno prima che scada: consenti le notifiche."), guarda: false)
+            try? await Task.sleep(for: .seconds(1.5)); await Promemoria.uno.chiedi()
+        }
+    }
     private func di(_ t: String, guarda: Bool = true) {
         avvisoGuarda = guarda
         withAnimation(.spring(duration: 0.4, bounce: 0.3)) { avviso = t }
@@ -485,6 +496,7 @@ extension Modello {
     static var iniziale: Modello {
         guard let p = ProcessInfo.processInfo.environment["ZAMPINO_FINTO"] else { return Modello() }
         let m = finto; m.riempi()
+        if ProcessInfo.processInfo.environment["ZAMPINO_SCADE"] != nil { m.ricorda() }
         UserDefaults.standard.set(false, forKey: "istruzioni"); m.schermo = false
         switch p {
         case "mac": m.pagina = .mac; m.usa("com.apple.Safari")

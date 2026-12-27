@@ -68,7 +68,7 @@ The steps with drawings are on [getzampino.com](https://getzampino.com/en/#insta
 
 ### Every seven days
 
-With a free Apple ID, Apple makes these apps expire after a week, and allows three at a time. Zampino warns you: plug in the cable, open iloader, click **Import IPA** again. Everything stays as it was.
+With a free Apple ID, Apple makes these apps expire after a week, and allows three at a time. The day before, a notification on your phone reminds you: plug in the cable, open iloader, click **Import IPA** again. Everything stays as it was.
 
 ## Away from home
 

@@ -1,11 +1,13 @@
 import AVFoundation
 import QuickLook
 import SwiftUI
+import UserNotifications
 import VisionKit
 
 @main struct Zampino: App {
     @State private var m = Modello.iniziale
     @Environment(\.scenePhase) private var fase
+    init() { UNUserNotificationCenter.current().delegate = Promemoria.uno }
     var body: some Scene {
         WindowGroup {
             Radice(m: m).preferredColorScheme(.dark).onOpenURL { m.proponi($0) }
@@ -14,7 +16,7 @@ import VisionKit
                     Button("Annulla", role: .cancel) {}
                 } message: { _ in Text("Fallo solo se è il tuo Mac e il codice è sul suo schermo.") }
                 .onChange(of: fase, initial: true) { _, f in
-                    if f == .active { if !Modello.recita { m.accendi() }; UIApplication.shared.isIdleTimerDisabled = true } else if f == .background { m.vaiDietro() }
+                    if f == .active { if !Modello.recita { m.accendi() }; Task { await Promemoria.uno.rimetti() }; UIApplication.shared.isIdleTimerDisabled = true } else if f == .background { m.vaiDietro() }
                 }
         }
     }

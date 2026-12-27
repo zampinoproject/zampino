@@ -1478,6 +1478,40 @@
         }
       }
     },
+    "Collega il cavo al Mac e chiedi al tuo assistente di reinstallarlo.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plug the cable into your Mac and ask your assistant to reinstall it."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collega il cavo al Mac e chiedi al tuo assistente di reinstallarlo."
+          }
+        }
+      }
+    },
+    "Collega il cavo al Mac, apri iloader e premi Importa IPA.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plug the cable into your Mac, open iloader and click Import IPA."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collega il cavo al Mac, apri iloader e premi Importa IPA."
+          }
+        }
+      }
+    },
     "Collegare “%@”?": {
       "localizations": {
         "en": {
@@ -5707,6 +5741,23 @@
         }
       }
     },
+    "Ti avviso io il giorno prima che scada: consenti le notifiche.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I’ll remind you the day before it expires: allow notifications."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ti avviso io il giorno prima che scada: consenti le notifiche."
+          }
+        }
+      }
+    },
     "Tieni premuta un’azione per metterla nella plancia.": {
       "extractionState": "manual",
       "localizations": {
@@ -6281,6 +6332,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zampino scade %@: ricollega il cavo e reinstallalo."
+          }
+        }
+      }
+    },
+    "Zampino scade domani": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zampino expires tomorrow"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zampino scade domani"
           }
         }
       }

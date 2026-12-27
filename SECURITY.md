@@ -5,7 +5,7 @@
 Hai trovato un punto debole? **Non aprire una segnalazione pubblica.** Raccontacelo in privato:
 
 - da GitHub, con [**Report a vulnerability**](https://github.com/zampinoproject/zampino/security/advisories/new)
-- oppure scrivi a [ciao@getzampino.com](mailto:ciao@getzampino.com)
+- oppure scrivi a [app.zampino@gmail.com](mailto:app.zampino@gmail.com)
 
 Di' cosa succede, come rifarlo e con quale versione. Non mandare password, chiavi o foto del tuo codice di collegamento. Zampino è un progetto personale: rispondiamo appena possiamo, e diciamo chi ha trovato il problema, se lo desidera. Chi cerca in buona fede, sui propri dispositivi, non ha niente da temere da noi.
 
@@ -34,7 +34,7 @@ shasum -a 256 ~/Downloads/Zampino.dmg
 
 # Security
 
-Found a weak spot? **Please don't open a public issue.** Tell us privately, through [**Report a vulnerability**](https://github.com/zampinoproject/zampino/security/advisories/new) or at [ciao@getzampino.com](mailto:ciao@getzampino.com). Say what happens, how to reproduce it and which version you used. Never send passwords, keys or pictures of your pairing code. This is a personal project: we answer as soon as we can and credit whoever found the problem, if they wish. Good-faith research on your own devices is welcome. Only the latest version gets fixes.
+Found a weak spot? **Please don't open a public issue.** Tell us privately, through [**Report a vulnerability**](https://github.com/zampinoproject/zampino/security/advisories/new) or at [app.zampino@gmail.com](mailto:app.zampino@gmail.com). Say what happens, how to reproduce it and which version you used. Never send passwords, keys or pictures of your pairing code. This is a personal project: we answer as soon as we can and credit whoever found the problem, if they wish. Good-faith research on your own devices is welcome. Only the latest version gets fixes.
 
 **How it works.** The pairing code holds a random 32-byte key, different for each phone, kept in the keychain of both devices. iPhone and Mac talk over TLS 1.2 with that key; from version 1.1 each connection also uses throwaway keys, so a key stolen tomorrow can't open what went through yesterday. Without the key the Mac doesn't answer. The connection from outside is off until you turn it on, and goes through a [bridge](Ponte/ponte.js) that forwards packets already encrypted and doesn't hold the key. A link can't pair your phone with a Mac by itself: the app always asks. No third-party libraries in the apps.
 

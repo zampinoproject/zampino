@@ -68,7 +68,7 @@ I passi con i disegni sono su [getzampino.com](https://getzampino.com/#installa)
 
 ### Ogni sette giorni
 
-Con un Apple ID gratuito Apple fa scadere queste app dopo una settimana, e ne permette tre insieme. Zampino ti avvisa: riattacchi il cavo, apri iloader, premi di nuovo **Importa IPA**. Resta tutto com'era.
+Con un Apple ID gratuito Apple fa scadere queste app dopo una settimana, e ne permette tre insieme. Il giorno prima te lo ricorda una notifica sul telefono: riattacchi il cavo, apri iloader, premi di nuovo **Importa IPA**. Resta tutto com'era.
 
 ## Da fuori casa
 

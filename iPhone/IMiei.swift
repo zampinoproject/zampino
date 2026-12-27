@@ -46,6 +46,9 @@ enum Telefonino {
 /// Con un Apple ID gratuito le app installate così durano 7 giorni. Meglio saperlo prima che smetta di aprirsi.
 enum Scadenza {
     static let quando: Date? = {
+        #if DEBUG
+        if let s = ProcessInfo.processInfo.environment["ZAMPINO_SCADE"].flatMap(Double.init) { return .now + s }
+        #endif
         guard let u = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"), let d = try? Data(contentsOf: u),
               let a = d.range(of: Data("<?xml".utf8)), let z = d.range(of: Data("</plist>".utf8), in: a.lowerBound..<d.endIndex),
               let p = try? PropertyListSerialization.propertyList(from: d[a.lowerBound..<z.upperBound], format: nil) as? [String: Any] else { return nil }

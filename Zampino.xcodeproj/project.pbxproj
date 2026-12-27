@@ -10,6 +10,7 @@
 		00C91EACC3A1E280D45F48C9 /* Rotaia.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA56B2021C97B42CBE5B2EA5 /* Rotaia.swift */; };
 		0810F6297206511AF11630A9 /* Luce.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA64649813C56D048C2E7A2F /* Luce.swift */; };
 		16079B39EF387ACB5010BB2F /* Freccia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5622943176C42A955CF55BA1 /* Freccia.swift */; };
+		176E3719774E196CC6B4330B /* Promemoria.swift in Sources */ = {isa = PBXBuildFile; fileRef = 329400301C126F04DDA06030 /* Promemoria.swift */; };
 		1E65E06FA20E50945A5B33C1 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 59A5B618FCE2184BADC96DD5 /* InfoPlist.xcstrings */; };
 		1FCBDF076E9D0332B69D6EAA /* Anteprime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C2B8287A36E29F12B85673F /* Anteprime.swift */; };
 		2CC4370E83DC696306C33D3E /* Finestre.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF3AB191BD4E768FBF39AE60 /* Finestre.swift */; };
@@ -79,6 +80,7 @@
 		27FD4DD72F6B1941F2AC74C8 /* Strade.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Strade.swift; sourceTree = "<group>"; };
 		2E877B8C85D1CB766BD7F66A /* ZampinoMac.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZampinoMac.swift; sourceTree = "<group>"; };
 		3267C029BF3E4100C0BF2D4E /* Modello.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Modello.swift; sourceTree = "<group>"; };
+		329400301C126F04DDA06030 /* Promemoria.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Promemoria.swift; sourceTree = "<group>"; };
 		33FCA48A036331E1A8A77F9D /* Occhi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Occhi.swift; sourceTree = "<group>"; };
 		36D8B7C67DE485C1B1D6A771 /* Tasti.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tasti.swift; sourceTree = "<group>"; };
 		3AE092F0F47DEEE5E9DC3280 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
@@ -203,6 +205,7 @@
 				460C24EEFCE5B13FA71196C3 /* Pagine.swift */,
 				C32A328AB6D22714DEDB4501 /* Plancia.swift */,
 				1299A44871BE62421B449262 /* Proiettore.swift */,
+				329400301C126F04DDA06030 /* Promemoria.swift */,
 				CA56B2021C97B42CBE5B2EA5 /* Rotaia.swift */,
 				FDD1B27F0EC0464035DA84AB /* Spegnimento.swift */,
 				A143DC0D79F06858A549304D /* SulMac.swift */,
@@ -344,6 +347,7 @@
 				E0467E7D2BFB07F9DC3032AE /* Plancia.swift in Sources */,
 				62843862FC81654A4B3F97A4 /* Ponte.swift in Sources */,
 				6DC7F796EDB0DB258CF9992E /* Proiettore.swift in Sources */,
+				176E3719774E196CC6B4330B /* Promemoria.swift in Sources */,
 				6920AD2EB6BAB7D077DB43AA /* Protocollo.swift in Sources */,
 				00C91EACC3A1E280D45F48C9 /* Rotaia.swift in Sources */,
 				C225B1485FA56BE0F23A7433 /* Spegnimento.swift in Sources */,
@@ -472,11 +476,13 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 5;
 				INFOPLIST_FILE = iPhone/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 1.1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.getzampino.app;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -488,11 +494,13 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 5;
 				INFOPLIST_FILE = iPhone/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 1.1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.getzampino.app;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
