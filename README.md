@@ -70,13 +70,13 @@ Provato su iPhone con iOS 27. Con Android non ancora.
 
 #### Sul Mac
 
-1. Scarica [**Zampino.dmg**](https://github.com/zampinoproject/zampino/raw/main/docs/scarica/Zampino.dmg), aprilo e trascina Zampino in **Applicazioni**.
+1. Scarica [**Zampino.dmg**](https://github.com/zampinoproject/zampino/releases/latest/download/Zampino.dmg), aprilo e trascina Zampino in **Applicazioni**.
 2. Aprilo. macOS dirà di no: chiudi l'avviso, vai in **Impostazioni di Sistema › Privacy e sicurezza**, scorri in basso e premi **Apri comunque**.
 3. Premi **Attiva** accanto ai permessi. Lascia il codice sullo schermo: ti serve tra poco.
 
 #### Sull'iPhone, sempre dal Mac
 
-1. Scarica [**Zampino.ipa**](https://github.com/zampinoproject/zampino/raw/main/docs/scarica/Zampino.ipa) e [**iloader**](https://github.com/nab138/iloader/releases/latest), il programma gratuito che lo mette sul telefono.
+1. Scarica [**Zampino.ipa**](https://github.com/zampinoproject/zampino/releases/latest/download/Zampino.ipa) e [**iloader**](https://github.com/nab138/iloader/releases/latest), il programma gratuito che lo mette sul telefono.
 2. Attacca l'iPhone con il cavo, sbloccalo e autorizza il computer.
 3. In iloader entra con il tuo Apple ID, scegli il tuo iPhone, premi **Importa IPA** e scegli `Zampino.ipa`.
 4. Apri Zampino. Se non parte, una volta sola, in **Impostazioni**: autorizza il tuo Apple ID in **Generali › VPN e gestione dispositivi** e attiva **Privacy e sicurezza › Modalità sviluppatore**.
@@ -96,7 +96,7 @@ Dal browser funziona già. Con l'app: zampa nella barra dei menu del Mac › **R
 
 ## Privacy e sicurezza
 
-Quello che fai resta tra il telefono e il Mac, cifrato, con una chiave diversa per ogni telefono. Niente account, niente statistiche. Il codice è tutto qui, così chiunque può controllare. Da fuori casa si passa da un nostro ponte, che inoltra pacchetti che non può leggere. Una volta al giorno il Mac chiede a getzampino.com se c'è una versione nuova: si spegne dal menu.
+Quello che fai resta tra il telefono e il Mac, cifrato, con una chiave diversa per ogni telefono. Niente account, niente pubblicità, niente che ti segua. Il codice è tutto qui, così chiunque può controllare. Da fuori casa si passa da un nostro ponte, che inoltra pacchetti che non può leggere. Una volta al giorno il Mac chiede a getzampino.com se c'è una versione nuova: si spegne dalla finestra di Zampino.
 
 Il codice che inquadri è come una chiave di casa: **non mandarlo a nessuno**.
 

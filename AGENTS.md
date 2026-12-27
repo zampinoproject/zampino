@@ -51,7 +51,7 @@ Serve un Mac con **macOS 14 o successivo**. Per l'app anche un iPhone con **iOS 
 
 1. **[puoi farlo tu]** Scarica il file con il browser, così macOS fa i suoi controlli:
    ```bash
-   open "https://github.com/zampinoproject/zampino/raw/main/docs/scarica/Zampino.dmg"
+   open "https://github.com/zampinoproject/zampino/releases/latest/download/Zampino.dmg"
    ```
 2. **[puoi farlo tu]** Controlla che sia quello giusto. Le due righe devono avere la stessa impronta:
    ```bash
@@ -86,13 +86,13 @@ Fatto. Fai provare un dito sullo schermo del telefono: la freccia sul Mac si muo
 
 1. **[puoi farlo tu]** Scarica l'app per iPhone e apri la pagina di iloader. Usa proprio questo link: è il file per chi si fa aiutare, e il giorno prima della scadenza il telefono dirà alla persona di scrivere a te.
    ```bash
-   open "https://github.com/zampinoproject/zampino/raw/main/docs/scarica/assistente/Zampino.ipa"
+   open "https://github.com/zampinoproject/zampino/releases/latest/download/Zampino-assistente.ipa"
    open "https://github.com/nab138/iloader/releases/latest"
    ```
    Da quella pagina serve il file per Mac, `iloader-darwin-universal.dmg`. iloader è di altri sviluppatori, gratuito e a codice aperto. Si trascina in Applicazioni e si apre come Zampino.
 2. Collega l'iPhone con il cavo e sbloccalo. Se chiede di autorizzare il computer *(Trust This Computer)*, accetta.
 3. In iloader la persona entra con il **suo** Apple ID e sceglie il suo iPhone.
-4. Preme **Importa IPA** *(Import IPA)* e sceglie `Zampino.ipa` dai Download.
+4. Preme **Importa IPA** *(Import IPA)* e sceglie `Zampino-assistente.ipa` dai Download.
    **Se iloader chiede di revocare un certificato** *(revoke)*: chiedi se ha altre app installate con Xcode. Se sì, fermati: potrebbero smettere di aprirsi.
 5. Sull'iPhone apre Zampino. Se non si apre, una volta sola:
    - **Impostazioni › Generali › VPN e gestione dispositivi** *(Settings › General › VPN & Device Management)*: tocca il suo Apple ID e lo autorizza.
