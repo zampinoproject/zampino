@@ -39,8 +39,8 @@ struct PaginaMac: View {
         .safeAreaInset(edge: .bottom) { if m.tastiera { StrisciaTastiera(m: m).transition(.move(edge: .bottom).combined(with: .opacity)) } }
         .animation(.smooth(duration: 0.28), value: m.tastiera)
     }
-    /// iPhone di lato con lo schermo del Mac: uno accanto all'altro, e in alto niente.
-    private var affianca: Bool { altezza == .compact && m.schermo }
+    /// iPhone di lato: in alto niente, i pulsanti piccoli stanno a destra insieme al menu raccolto.
+    private var affianca: Bool { altezza == .compact }
     private var impara: Bool { istruzioni && !m.schermo && !m.tastiera && altezza != .compact }
     private var lezione: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -67,7 +67,7 @@ struct PaginaMac: View {
 /// In alto: il programma davanti, e i gesti che servono sempre.
 struct Testata: View {
     @Bindable var m: Modello
-    /// Accanto allo schermo del Mac: solo pulsanti tondi, piccoli, sopra il trackpad. Il terzo è il menu, che sta nella Rotaia.
+    /// Con l'iPhone di lato: solo pulsanti tondi, piccoli, sopra il trackpad. Il terzo è il menu, che sta nella Rotaia.
     var stretta = false
     static let tondo = 44.0, aria = 8.0, cima = 12.0
     static let stretta = tondo * 3 + aria * 2

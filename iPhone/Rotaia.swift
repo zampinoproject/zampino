@@ -6,7 +6,7 @@ extension Pagina {
     var simbolo: String { switch self { case .plancia: "gauge.with.dots.needle.50percent"; case .mac: "pawprint.fill"; case .app: "square.grid.2x2.fill"; case .file: "folder.fill" } }
 }
 
-/// Con l'iPhone di lato le pagine si scelgono da qui, a destra. Quando c'è lo schermo del Mac si raccoglie in un pulsante, per lasciare libero il trackpad.
+/// Con l'iPhone di lato le pagine si scelgono da qui, a destra. Sulla pagina del Mac si raccoglie in un pulsante, per lasciare libero il trackpad.
 struct Rotaia: View {
     /// Lo spazio che occupa, aria compresa.
     static let largo = 76.0
@@ -25,7 +25,7 @@ struct Rotaia: View {
                     ForEach(Pagina.tutte, id: \.self) { voce($0) }
                     if raccolta {
                         Capsule().fill(.white.opacity(0.18)).frame(width: 30, height: 1).padding(.vertical, 3)
-                        Button { withAnimation(.smooth(duration: 0.35)) { m.schermo = false; m.menuPagine = false } } label: { etichetta(L("Schermo"), "display").foregroundStyle(m.tinta.mix(with: .white, by: 0.35)) }.buttonStyle(.plain).accessibilityLabel("Schermo del Mac").accessibilityAddTraits(.isSelected)
+                        Button { withAnimation(.smooth(duration: 0.35)) { m.schermo.toggle(); m.menuPagine = false } } label: { etichetta(L("Schermo"), "display").foregroundStyle(m.schermo ? m.tinta.mix(with: .white, by: 0.35) : .white) }.buttonStyle(.plain).accessibilityLabel("Schermo del Mac").accessibilityAddTraits(m.schermo ? .isSelected : [])
                     }
                 }
                     .padding(4).glassEffect(.regular.interactive(), in: .rect(cornerRadius: 30, style: .continuous)).glassEffectID("menu", in: spazio)

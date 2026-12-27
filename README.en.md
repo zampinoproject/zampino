@@ -70,13 +70,13 @@ It's the best version: you need the cable and a few more steps.
 
 #### On the Mac
 
-1. Download [**Zampino.dmg**](https://github.com/zampinoproject/zampino/raw/main/docs/scarica/Zampino.dmg), open it and drag Zampino to **Applications**.
+1. Download [**Zampino.dmg**](https://github.com/zampinoproject/zampino/releases/latest/download/Zampino.dmg), open it and drag Zampino to **Applications**.
 2. Open it. macOS will say no: close the warning, go to **System Settings › Privacy & Security**, scroll down and click **Open Anyway**.
 3. Click **Turn On** next to the permissions. Leave the code on the screen: you'll need it soon.
 
 #### On the iPhone, still from the Mac
 
-1. Download [**Zampino.ipa**](https://github.com/zampinoproject/zampino/raw/main/docs/scarica/Zampino.ipa) and [**iloader**](https://github.com/nab138/iloader/releases/latest), the free tool that puts it on your phone.
+1. Download [**Zampino.ipa**](https://github.com/zampinoproject/zampino/releases/latest/download/Zampino.ipa) and [**iloader**](https://github.com/nab138/iloader/releases/latest), the free tool that puts it on your phone.
 2. Plug in the iPhone, unlock it and trust the computer.
 3. In iloader sign in with your Apple ID, choose your iPhone, click **Import IPA** and pick `Zampino.ipa`.
 4. Open Zampino. If it won't open, just once, in **Settings**: trust your Apple ID in **General › VPN & Device Management** and turn on **Privacy & Security › Developer Mode**.
@@ -96,7 +96,7 @@ In the browser it already works. With the app: paw in the Mac's menu bar › **R
 
 ## Privacy and security
 
-What you do stays between the phone and the Mac, encrypted, with a different key for each phone. No account, no analytics. The code is all here, so anyone can check. Away from home it goes through a bridge of ours, which forwards packets it can't read. Once a day the Mac asks getzampino.com whether there's a new version: you can turn that off in the menu.
+What you do stays between the phone and the Mac, encrypted, with a different key for each phone. No account, no ads, nothing tracking you. The code is all here, so anyone can check. Away from home it goes through a bridge of ours, which forwards packets it can't read. Once a day the Mac asks getzampino.com whether there's a new version: you can turn that off in Zampino's window.
 
 The code you scan is like a house key: **don't send it to anyone**.
 

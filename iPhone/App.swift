@@ -49,7 +49,7 @@ struct Radice: View {
             }
             .tint(m.tinta.mix(with: .white, by: 0.35))
             .background { Giro(tinta: m.tinta).ignoresSafeArea() }
-            .overlay { if fianco { Rotaia(m: m, raccolta: m.pagina == .mac && m.schermo).transition(.move(edge: .trailing).combined(with: .opacity)) } }
+            .overlay { if fianco { Rotaia(m: m, raccolta: m.pagina == .mac).transition(.move(edge: .trailing).combined(with: .opacity)) } }
             .animation(.smooth(duration: 0.28), value: fianco)
             .overlay(alignment: .top) { if m.riprendo, m.pagina != .plancia { Riprendo() } else if !m.comeSta { Avviso(m: m).padding(.top, 60) } }
             .animation(.smooth(duration: 0.3), value: m.riprendo)

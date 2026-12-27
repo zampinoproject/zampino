@@ -363,7 +363,11 @@ const striscia = h("div.striscia", { hidden: true }, h("div.vetro.campo", {}, h(
 // Toccare i tasti speciali non deve far scendere la tastiera.
 $(".tasti", striscia).addEventListener("mousedown", (e) => e.preventDefault());
 const lezione = h("div.vetro.lezione", { hidden: true }, [["dito", "Un dito muove, un tocco è un clic"], ["due-dita", "Due dita scorrono, un tocco con due è il clic destro"], ["trascina", "Tocca e poi trascina per spostare le cose"], ["finestre", "Tre dita cambiano scrivania"], ["su-giu", "Su e giù sui bordi: a destra il volume, a sinistra la luminosità"], ["schermo", "In alto a destra fai comparire lo schermo del Mac"]].map(([i, t]) => h("p", {}, ic(i), h("span", {}, L(t)))), h("button.pieno", { onclick: () => { nota.scrivi("istruzioni", false); disponi(); } }, L("Ho capito")));
-const mac = h("section.pagina", { id: "mac", hidden: true }, tela, h("div.cima", {}, chip, h("i"), schermoTasto, tastieraTasto), schermo, lezione, striscia);
+/** Di lato, sulla pagina del Mac, le pagine stanno raccolte in questo tasto: il resto è trackpad. */
+const pagineTasto = h("button.tondo.vetro.pagine", { "aria-label": L("Pagine"), "aria-expanded": "false", onclick: () => { colpetto(); raccogli($("#app").classList.contains("aperta")); } }, ic("righe"));
+let richiudi = 0; function raccogli(si = true) { clearTimeout(richiudi); $("#app").classList.toggle("aperta", !si); pagineTasto.setAttribute("aria-expanded", String(!si)); if (!si) richiudi = setTimeout(raccogli, 5000); }
+document.addEventListener("pointerdown", (e) => { if ($("#app").classList.contains("aperta") && !e.target.closest("nav, .pagine")) raccogli(); }, true);
+const mac = h("section.pagina", { id: "mac", hidden: true }, tela, h("div.cima", {}, chip, h("i"), schermoTasto, tastieraTasto, pagineTasto), schermo, lezione, striscia);
 
 const tappeto = new Tappeto(tela, livello), specchio = new Specchio(area, segreta, { manda, scritto, inPari: () => m.visto >= m.inviati, tasti: () => [...m.tasti], usati });
 const dita = new Dita(tela, tappeto, { manda, livello, regola });
@@ -376,11 +380,11 @@ const isola = () => parseFloat(getComputedStyle(mac).scrollPaddingLeft) || 0;
 const sdraiato = () => innerWidth > innerHeight && innerHeight < 520;
 /** Lo schermo del Mac sopra il trackpad; accanto, se il telefono è sdraiato. */
 function disponi() {
-  $("#app").classList.toggle("dalvivo", m.schermo && m.pagina === "mac");
+  $("#app").classList.toggle("dalvivo", m.schermo && m.pagina === "mac"); $("#app").classList.toggle("raccolta", m.pagina === "mac");
   if (m.pagina !== "mac") return; const W = mac.clientWidth, H = mac.clientHeight, cima = $(".cima", mac).getBoundingClientRect(), su = mac.getBoundingClientRect(), f = m.misura ? m.misura[0] / m.misura[1] : 1.54, barra = $("nav").getBoundingClientRect(), largo = sdraiato();
   schermo.hidden = !m.schermo; lezione.hidden = m.schermo || m.tastiera || largo || !nota.leggi("istruzioni", true);
   const y0 = cima.bottom - su.top + 8, fine = m.tastiera ? striscia.getBoundingClientRect().top - su.top : largo ? H : barra.top - su.top;
-  if (m.schermo) { let w, a, x, y; if (largo) { x = Math.max(12, isola() - 8); a = Math.min(fine - 16, ((barra.width ? barra.left - su.left : W) - x - 132) / f); w = a * f; y = (fine - a) / 2; } else { w = Math.min(W - 20, Math.max(80, fine - y0 - (m.tastiera ? 8 : 90)) * f); a = w / f; x = (W - w) / 2; y = y0 + 2; } Object.assign(schermo.style, { width: w + "px", height: a + "px", left: x + "px", top: y + "px" }); schermo.style.opacity = w < 60 ? 0 : 1; zoom.posa(); freccia.posa(); mac.style.setProperty("--dopo", x + w + 12 + "px"); }
+  if (m.schermo) { let w, a, x, y; if (largo) { x = Math.max(12, isola() - 8); a = Math.min(fine - 16, ((cima.width ? cima.left - su.left : W) - x - 12) / f); w = a * f; y = (fine - a) / 2; } else { w = Math.min(W - 20, Math.max(80, fine - y0 - (m.tastiera ? 8 : 90)) * f); a = w / f; x = (W - w) / 2; y = y0 + 2; } Object.assign(schermo.style, { width: w + "px", height: a + "px", left: x + "px", top: y + "px" }); schermo.style.opacity = w < 60 ? 0 : 1; zoom.posa(); freccia.posa(); mac.style.setProperty("--dopo", x + w + 12 + "px"); }
   tappeto.zona = largo || m.tastiera ? [0, 0] : [(m.schermo ? schermo.offsetTop + schermo.offsetHeight : y0) + 12, fine - 14]; tappeto.sveglia();
 }
 /** Apre o chiude la riga per scrivere. Se è il Mac ad aprirla, Safari non fa salire la tastiera finché non si tocca la riga. */
@@ -512,7 +516,7 @@ function comeVa() {
 const PAGINE = { plancia, mac, app, file }, NOMI = { plancia: ["Plancia", "quadrante"], mac: ["Mac", "zampa"], app: ["App", "app"], file: ["File", "file"] };
 const barra = h("nav.vetro", { "aria-label": L("Pagine") }, h("i"), Object.entries(NOMI).map(([k, [n, i]]) => h("button", { "data-p": k, onclick: () => { if (m.pagina === k && k === "file" && m.strada.length) { m.strada = []; disegnaFile(); } else vai(k); } }, ic(i), h("span", {}, L(n)))));
 function vai(p) {
-  if (p !== m.pagina) { dita.molla(); if (p !== "mac" && m.tastiera) scrivi(false); m.pagina = p; } nota.scrivi("pagina", p); const n = Object.keys(PAGINE).indexOf(p); barra.style.setProperty("--n", n); for (const b of $$("button", barra)) b.setAttribute("aria-current", b.dataset.p === p ? "page" : "false");
+  if (p !== m.pagina) { dita.molla(); if (p !== "mac" && m.tastiera) scrivi(false); m.pagina = p; } raccogli(); $("#app").classList.toggle("raccolta", p === "mac"); nota.scrivi("pagina", p); const n = Object.keys(PAGINE).indexOf(p); barra.style.setProperty("--n", n); for (const b of $$("button", barra)) b.setAttribute("aria-current", b.dataset.p === p ? "page" : "false");
   vedi(); guarda(); ascolta(); if (p === "plancia") { chiediMenu(); livelli(); } if (p === "app") disegnaApp(); if (p === "file") { disegnaFile(); if (m.stato === "vivo") apriQui(); } if (p === "mac") { disponi(); mostraSchermo(); }
 }
 function tutto() { disegnaStato(); disegnaDavanti(); disegnaAzioni(); disegnaApp(); disegnaFile(); lum.hidden = m.luce === null; livelli(); disponi(); mostraSchermo(); }
@@ -521,7 +525,11 @@ $("#app").append(plancia, mac, app, file, barra, h("div.riprendo.vetro", { hidde
 /* La tastiera del telefono copre la pagina senza dirlo: ci si stringe nello spazio che resta. */
 const vv = visualViewport, adatta = () => { const a = $("#app"), copre = vv && innerHeight - vv.height > 120 && vv.scale < 1.02; a.style.height = copre ? vv.height + "px" : ""; a.style.bottom = copre ? "auto" : ""; a.style.transform = copre && vv.offsetTop ? `translateY(${vv.offsetTop}px)` : ""; a.classList.toggle("stretta", !!copre); if (!copre && scrollY) scrollTo(0, 0); disponi(); livelli(); };
 let altezza = 0; setInterval(() => { if (vv && m.tastiera && !document.hidden && vv.height !== altezza) { altezza = vv.height; adatta(); } }, 200); // a volte la tastiera sale senza avvisare
-vv?.addEventListener("resize", adatta); vv?.addEventListener("scroll", adatta); addEventListener("resize", () => { adatta(); respira(); });
+vv?.addEventListener("resize", adatta); vv?.addEventListener("scroll", adatta); addEventListener("resize", () => { adatta(); respira(); assesta(); });
+// Girando il telefono Safari avvisa quando ha già l'altezza nuova ma ancora la larghezza vecchia: si rifà ogni volta che la pagina cambia davvero misura.
+new ResizeObserver(() => { if (mac.clientWidth) disponi(); }).observe(mac);
+let girato = []; const assesta = () => { girato.forEach(clearTimeout); girato = [120, 400, 900].map((t) => setTimeout(adatta, t)); };
+addEventListener("orientationchange", assesta); matchMedia("(orientation: landscape)").addEventListener("change", assesta);
 document.addEventListener("visibilitychange", () => { if (document.hidden) { dita.molla(); const lavora = () => m.invii.length || m.scattando || Object.keys(m.corso).length; const via = () => { if (!document.hidden) return; if (lavora()) setTimeout(via, 500); else { filo.postMessage({ sveglia: false }); } }; via(); } else if (m.mac && !m.entro) { if (m.stato !== "vivo") { m.stato = "cerco"; aspetta(); } else aspetta(); filo.postMessage({ sveglia: true }); respira(); vedi(); } });
 document.addEventListener("touchstart", () => {}, { passive: true }); document.addEventListener("gesturestart", (e) => e.preventDefault());
 

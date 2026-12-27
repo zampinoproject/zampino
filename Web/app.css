@@ -98,6 +98,7 @@ nav button[aria-current="page"] { color: var(--l); }
 .cima i { flex: 1; }
 .chip { height: 48px; border-radius: 24px; padding: 0 18px 0 11px; display: flex; align-items: center; gap: 10px; font-weight: 600; min-width: 0; max-width: 62%; }
 .chip img { width: 26px; height: 26px; } .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#mac .pagine { display: none; }
 .tondo.acceso { background: color-mix(in srgb, var(--l), transparent 45%); }
 .schermo { position: absolute; border-radius: 14px; overflow: hidden; background: #0b0b0d; box-shadow: 0 0 0 .5px rgba(255,255,255,.22), 0 14px 40px rgba(0,0,0,.45); touch-action: none; transition: opacity .25s; }
 .dentro, .dentro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -222,6 +223,11 @@ ol { list-style: none; padding: 0; counter-reset: n; display: grid; gap: 13px; t
   #plancia { display: grid; grid-template: minmax(0, 1fr) auto / 48% 1fr; gap: 10px 16px; padding: 14px 8px 12px 14px; } .testa { max-height: none; min-height: 60px; } .basso { grid-area: 1 / 2 / 3 / 3; align-content: start; padding: 0; } .sopra { gap: 9px; } .cruscotto { padding: 9px 4px 8px; } .davanti, .musica { height: 54px; } .regola { height: 50px; } .mattonella, .posto { min-height: 92px; } .titolo h1 { font-size: 30px; }
   .scorre { padding: 14px 10px 24px 18px; } .scorre h1 { margin: 4px 0 12px; }
   #mac .cima { left: auto; right: calc(max(var(--dx), 10px) + 82px); top: 12px; flex-direction: row; } #mac .chip { display: none; } #mac .cima i { display: none; }
+  /* Sulla pagina del Mac la barra si raccoglie in una pallina, accanto alle altre due: si apre da lì. */
+  #mac .pagine { display: grid; } #mac .cima { right: max(var(--dx), 10px); } .scrive #mac .pagine { display: none; }
+  .raccolta > nav { top: 12px; right: calc(max(var(--dx), 10px) - 8px); translate: 0 0; transform-origin: 50% 24px; transition: scale .34s var(--molla), opacity .2s, visibility .34s; }
+  .raccolta:not(.aperta) > nav { scale: .2; opacity: 0; visibility: hidden; pointer-events: none; }
+  .aperta #mac .pagine { opacity: 0; }
   .striscia { right: calc(max(var(--dx), 10px) + 6px); } .avviso { top: 10px; } #mani { bottom: 12px; right: calc(var(--dx) + 90px); } .nota { bottom: 14px; }
   #attesa { flex-direction: row; } .parole { padding: 20px 24px 20px calc(var(--sx) + 30px); max-width: none; flex: 1.5; } .zampona { flex: 1; align-self: end; height: 52vh; } .foglio { max-height: calc(100dvh - 12px); }
 }
