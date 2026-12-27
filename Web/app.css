@@ -2,6 +2,8 @@
 :root { --t: #f2542d; --l: color-mix(in srgb, var(--t), #fff 35%); --su: env(safe-area-inset-top, 0px); --giu: env(safe-area-inset-bottom, 0px); --sx: env(safe-area-inset-left, 0px); --dx: env(safe-area-inset-right, 0px); --barra: calc(max(var(--giu) - 8px, 12px) + 64px); --tondo: ui-rounded, system-ui, sans-serif; --vetro: rgba(255,255,255,.105); --bordo: inset 0 0 0 .5px rgba(255,255,255,.16), inset 0 1px .5px rgba(255,255,255,.12); --molla: cubic-bezier(.32,.72,0,1); transition: --t .6s ease; }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
+/* Dalla schermata Home l'iPhone conta la pagina più corta di quanto è, e lascia un vuoto sotto. */
+.casa { --manca: calc(100lvh - 100dvh); } .casa.casa, .casa body { height: 100lvh; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #000; }
 body { position: fixed; inset: 0; color: #fff; font: 400 16px/1.35 system-ui, sans-serif; -webkit-text-size-adjust: 100%; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 button, input, textarea { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; border-radius: 0; -webkit-appearance: none; appearance: none; outline: none; }
@@ -143,10 +145,10 @@ img { -webkit-user-drag: none; }
 
 /* Fogli, menu, domande */
 dialog { border: 0; padding: 0; color: #fff; background: none; max-width: none; max-height: none; outline: none; }
-dialog::backdrop { background: rgba(0,0,0,.42); animation: appare .22s; }
+dialog::backdrop { bottom: calc(-1 * var(--manca, 0px)); height: auto; background: rgba(0,0,0,.42); animation: appare .22s; }
 dialog.via::backdrop { opacity: 0; transition: opacity .2s; }
 @keyframes appare { from { opacity: 0; } }
-.foglio { position: fixed; inset: auto 0 0; width: 100%; max-width: 560px; margin: 0 auto; max-height: calc(100dvh - var(--su) - 34px); display: flex; flex-direction: column; border-radius: 34px 34px 0 0; background: linear-gradient(color-mix(in srgb, var(--t), #0f0f10 82%), #0c0c0d 60%); box-shadow: inset 0 .5px 0 rgba(255,255,255,.2); animation: sale .44s var(--molla); transition: translate .32s var(--molla); }
+.foglio { position: fixed; inset: auto 0 calc(-1 * var(--manca, 0px)); width: 100%; max-width: 560px; margin: 0 auto; max-height: calc(100dvh - var(--su) - 34px); display: flex; flex-direction: column; border-radius: 34px 34px 0 0; background: linear-gradient(color-mix(in srgb, var(--t), #0f0f10 82%), #0c0c0d 60%); box-shadow: inset 0 .5px 0 rgba(255,255,255,.2); animation: sale .44s var(--molla); transition: translate .32s var(--molla); }
 .foglio:not([open]) { display: none; }
 .foglio.via { translate: 0 100% !important; }
 @keyframes sale { from { translate: 0 100%; } }
@@ -194,7 +196,7 @@ dialog.via::backdrop { opacity: 0; transition: opacity .2s; }
 .gruppo { margin-bottom: 20px; } .gruppo h2 { margin: 0 4px 10px; } .gruppo .mattonella { min-height: 100px; }
 
 /* Foto */
-.foto { position: fixed; inset: 0; width: 100%; height: 100%; background: #000; animation: appare .22s; } .foto .cima { position: absolute; left: 16px; right: 16px; top: calc(var(--su) + 8px); display: flex; } .foto .cima i { flex: 1; }
+.foto { position: fixed; inset: 0; width: 100%; height: calc(100% + var(--manca, 0px)); background: #000; animation: appare .22s; } .foto .cima { position: absolute; left: 16px; right: 16px; top: calc(var(--su) + 8px); display: flex; } .foto .cima i { flex: 1; }
 .lente { position: absolute; inset: 0; overflow: hidden; touch-action: none; } .lente > div { width: 100%; height: 100%; } .lente img { width: 100%; height: 100%; object-fit: contain; }
 .cartolina { position: absolute; z-index: 7; left: 18px; bottom: calc(var(--barra) + 16px); width: 128px; border-radius: 16px; padding: 4px; background: #fff; box-shadow: 0 12px 40px rgba(0,0,0,.55); rotate: -3deg; animation: spunta .5s var(--molla); transition: opacity .35s, translate .35s; } .cartolina img { width: 100%; display: block; border-radius: 12px; } .cartolina i { position: absolute; right: -9px; top: -9px; width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(#ff9a5a, #f2542d); display: grid; place-items: center; font-size: 12px; } .cartolina.via { opacity: 0; translate: -40px 0; }
 
