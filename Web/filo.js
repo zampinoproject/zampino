@@ -113,11 +113,11 @@ class Diretta {
   lontana = false; #wt; #w; #finita = false; #aperta = false;
   /** Prova tutti gli indirizzi di casa insieme: vince il primo che risponde ed è davvero lui. */
   static async cerca(d, chi, su, giu) {
-    if (typeof WebTransport === "undefined" || !d?.dove?.length) throw Error("niente diretta");
+    if (typeof WebTransport === "undefined") throw Error("assente"); if (!d?.dove?.length) throw Error("non offerta");
     const gara = d.dove.map((ip) => new Diretta(ip, d, chi, su, giu)); let vince = null;
     try { return vince = await Promise.any(gara.map((g) => g.pronta)); } finally { gara.forEach((g) => { if (g !== vince) g.chiudi(); }); }
   }
-  constructor(ip, d, chi, su, giu) { Object.assign(this, { su, giu }); this.pronta = Promise.race([this.#apri(ip, d, chi), dormi(3500).then(() => { if (!this.#aperta) throw Error("tempo scaduto"); })]).then(() => this); this.pronta.catch(() => this.chiudi()); }
+  constructor(ip, d, chi, su, giu) { Object.assign(this, { su, giu }); this.pronta = Promise.race([this.#apri(ip, d, chi), dormi(8000).then(() => { if (!this.#aperta) throw Error("tempo scaduto"); })]).then(() => this); this.pronta.catch(() => this.chiudi()); }
   async #apri(ip, d, chi) {
     const sigla = da64(d.impronta), wt = this.#wt = new WebTransport(`https://${ip}:${d.porta}/`, { serverCertificateHashes: [{ algorithm: "sha-256", value: sigla }], congestionControl: "low-latency" });
     wt.closed.then(() => this.chiudi(), () => this.chiudi());
@@ -158,10 +158,10 @@ function salSulPonte() {
 function provaDiretta() {
   if (gara || (viva && !viva.lontana) || !sveglio) return;
   const mia = gara = Diretta.cerca(diretta, chi, riceve, caduta);
-  mia.then((l) => { if (gara === mia) gara = null; if (!sveglio || (viva && !viva.lontana) || inViaggio()) l.chiudi(); else adotta(l); }, () => { if (gara === mia) gara = null; });
+  mia.then((l) => { if (gara === mia) gara = null; if (!sveglio || (viva && !viva.lontana) || inViaggio()) l.chiudi(); else adotta(l); alla({ motivo: null }); }, (e) => { if (gara === mia) gara = null; alla({ motivo: [...new Set((e.errors ?? [e]).map((x) => x.name === "Error" ? x.message : `${x.name}: ${x.message}`))].join(" | ") }); });
 }
 function adotta(l) {
-  const vecchia = viva; viva = l; prove = 0; volta++; risposto = performance.now(); clearTimeout(riprovo); video.daCapo();
+  const vecchia = viva; viva = l; prove = 0; giri = 0; volta++; risposto = performance.now(); clearTimeout(riprovo); video.daCapo();
   if (!l.lontana && sulPonte && sulPonte !== l) { const p = sulPonte; sulPonte = null; p.chiudi(); } else if (vecchia && vecchia !== l) vecchia.chiudi();
   if (saluto) { comando(saluto); comando({ browser: { avc: !video.hevc, png: chi.png } }); if (l.lontana) comando({ lontano: {} }); comando({ frecciaMia: {} }); }
   alla({ stato: "vivo", lontano: l.lontana, giro: volta });
@@ -192,7 +192,7 @@ setInterval(() => {
   const ora = performance.now(); if (ora - risposto > 9000) return viva.chiudi();
   const b = new Uint8Array(8); new DataView(b.buffer).setFloat64(0, ora); viva.manda(busta(CI_SEI, b));
   // Tornati a casa mentre si passava dal ponte: si ricontrolla ogni tanto.
-  if (viva.lontana && ++giri % 5 === 0) viva.manda(busta(CHIEDE, testo.encode("diretta")));
+  if (viva.lontana && (++giri % 5 === 0 || giri < 5)) viva.manda(busta(CHIEDE, testo.encode("diretta")));
 }, 3000);
 
 /* ---------- Lo schermo ---------- */

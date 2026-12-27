@@ -49,6 +49,7 @@ filo.onmessage = ({ data: d }) => {
   else if (d.chiave) consegna(d);
   else if (d.trasloco) { m.trasloco = d.trasloco; history.replaceState(null, "", `#t.${m.mac.stanza}.${d.trasloco}`); }
   else if (d.viaggio !== undefined) m.viaggio = d.viaggio;
+  else if ("motivo" in d) m.motivo = d.motivo;
   else if (d.conti) m.conti = d.conti;
   if (d.diretta !== undefined && m.mac && !d.chiave) { m.mac.diretta = d.diretta; tieni(m.mac); }
 };
@@ -102,7 +103,7 @@ async function dimentica() {
   const id = m.mac.id; filo.postMessage({ basta: true }); await nel("mac", "readwrite", (s) => s.delete(id)); await nel("icone", "readwrite", (s) => s.delete(IDBKeyRange.bound(id + "/", id + "/\uffff"))); m.macs = m.macs.filter((x) => x.id !== id);
   if (m.macs.length) scegli(m.macs[0].id); else { m.stato = "nuovo"; m.mac = null; vedi(); }
 }
-const sceltaMac = () => [{ titolo: m.mac?.nome ?? "Mac" }, ...m.macs.filter((x) => x.id !== m.mac?.id).map((x) => ({ t: L("Passa a %@", x.nome), i: "schermo", fai: () => scegli(x.id) })), { t: L("Collega un altro Mac"), i: "piu", fai: comeSiCollega }, !daCasa && (iphone || android) && { t: L("Metti nella schermata Home"), i: "casa", fai: schermataHome }, "-", { t: L("Scollega questo Mac"), i: "ics", rosso: true, fai: dimentica }];
+const sceltaMac = () => [{ titolo: m.mac?.nome ?? "Mac" }, ...m.macs.filter((x) => x.id !== m.mac?.id).map((x) => ({ t: L("Passa a %@", x.nome), i: "schermo", fai: () => scegli(x.id) })), { t: L("Come va il collegamento"), i: "onde", fai: comeVa }, { t: L("Collega un altro Mac"), i: "piu", fai: comeSiCollega }, !daCasa && (iphone || android) && { t: L("Metti nella schermata Home"), i: "casa", fai: schermataHome }, "-", { t: L("Scollega questo Mac"), i: "ics", rosso: true, fai: dimentica }];
 
 /* ---------- Le notizie dal Mac ---------- */
 
@@ -375,6 +376,7 @@ const isola = () => parseFloat(getComputedStyle(mac).scrollPaddingLeft) || 0;
 const sdraiato = () => innerWidth > innerHeight && innerHeight < 520;
 /** Lo schermo del Mac sopra il trackpad; accanto, se il telefono è sdraiato. */
 function disponi() {
+  $("#app").classList.toggle("dalvivo", m.schermo && m.pagina === "mac");
   if (m.pagina !== "mac") return; const W = mac.clientWidth, H = mac.clientHeight, cima = $(".cima", mac).getBoundingClientRect(), su = mac.getBoundingClientRect(), f = m.misura ? m.misura[0] / m.misura[1] : 1.54, barra = $("nav").getBoundingClientRect(), largo = sdraiato();
   schermo.hidden = !m.schermo; lezione.hidden = m.schermo || m.tastiera || largo || !nota.leggi("istruzioni", true);
   const y0 = cima.bottom - su.top + 8, fine = m.tastiera ? striscia.getBoundingClientRect().top - su.top : largo ? H : barra.top - su.top;
@@ -488,6 +490,20 @@ function schermataHome() {
   const passo = (i, t) => h("li", {}, h("span.vetro", {}, ic(i)), h("p", {}, t)), corpo = iphone ? h("ol.passi", {}, passo("condividi", L("Tocca Condividi. Se non lo vedi, è nel menu accanto all’indirizzo.")), passo("casa", L("Scegli “Aggiungi alla schermata Home”. A volte è dentro “Visualizza altro”.")), passo("zampa", L("Da adesso aprila da lì."))) : installa ? h("button.pieno", { onclick: () => { installa.prompt(); installa = null; d.chiudi(); } }, L("Aggiungi")) : h("ol.passi", {}, passo("punti", L("Apri il menu del browser.")), passo("casa", L("Scegli “Aggiungi alla schermata Home”.")));
   const d = foglio(L("Schermata Home"), h("div", {}, h("h1.meno", {}, L("Tienila a portata")), h("p", {}, L("Si apre a tutto schermo, come un’app."))), corpo, iphone && h("p.piccolo", {}, L("Se la lasci in Safari e non la apri per una settimana, l’iPhone si dimentica del Mac.")), h("button.vetro.largo", { onclick: () => d.chiudi() }, L("Più tardi")));
   d.addEventListener("close", () => { if (location.hash.startsWith("#t.")) history.replaceState(null, "", location.pathname + location.search); });
+}
+
+const PERCHE = { "assente": "Questo browser sa passare solo da internet: aggiornalo.", "non offerta": "Il Mac non è su una rete di casa.", "tempo scaduto": "Il Mac in casa non risponde: guarda che il Wi-Fi del telefono sia acceso." };
+/** Da che strada si passa e quanto ci si mette: quando va a scatti si capisce dove guardare. */
+function comeVa() {
+  const righe = h("div.elenco"), sotto = h("div"), d = foglio(L("Collegamento"), h("div", {}, h("h1.meno", {}, L("Collegamento"))), righe, sotto); let giri = 0, tempi = [], prima = 0;
+  const conta = (t) => { if (!d.isConnected) return; if (prima) tempi.push(t - prima); prima = t; if (tempi.length > 90) tempi.shift(); requestAnimationFrame(conta); }; requestAnimationFrame(conta);
+  const uno = (i, t, v) => h("div.riga", {}, ic(i), h("span", {}, h("b", {}, t)), h("em", {}, v)), disegna = () => {
+    const passo = [...tempi].sort((a, b) => a - b)[tempi.length >> 1];
+    righe.replaceChildren(uno("portatile", L("Strada"), m.stato !== "vivo" ? L("Nessuna") : m.lontano ? L("Da internet") : L("Diretta, in casa")), uno("battito", L("Andata e ritorno"), m.viaggio === null ? "…" : Math.max(1, Math.round(m.viaggio)) + " ms"),
+      uno("schermo", L("Immagini al secondo"), m.schermo && m.conti?.al ? String(Math.round(m.conti.al)) : L("Schermo spento")), uno("scintille", L("Fluidità del telefono"), passo ? Math.round(1000 / passo) + L(" al secondo") : "…"));
+    sotto.replaceChildren(...(m.stato === "vivo" && m.lontano ? [h("p.piccolo", {}, L("In casa vado più veloce. Se telefono e Mac sono sullo stesso Wi-Fi, riprova.")), m.motivo && h("p.piccolo.perche", {}, L(PERCHE[m.motivo] ?? m.motivo)), h("button.vetro.largo", { onclick: () => { m.motivo = L("Provo…"); filo.postMessage({ chiedi: "diretta" }); disegna(); } }, L("Riprova la strada di casa"))].filter(Boolean) : []));
+  };
+  disegna(); const o = setInterval(() => { if (!d.isConnected) return clearInterval(o); disegna(); }, 1000);
 }
 
 /* ---------- Le pagine ---------- */
