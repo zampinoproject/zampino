@@ -59,6 +59,10 @@ enum Pagina: Hashable { case plancia, mac, app, file }
     /// Lo schermo dal vivo sopra al trackpad. Si ricorda com'era l'ultima volta.
     var schermo = UserDefaults.standard.bool(forKey: "schermo") { didSet { UserDefaults.standard.set(schermo, forKey: "schermo"); guardaSchermo() } }
     private(set) var menu: [String: [VoceMenu]] = [:]
+    /// Se il monitor del Mac è troppo largo per leggerlo da qui, e se adesso è adattato al telefono.
+    private(set) var largoTroppo = false
+    private(set) var adattato = false
+    var levaServe: Bool { schermo && largoTroppo && !tastiera && schermoMac != nil }
 
     /// La pagina "Come sta il Mac".
     var comeSta = false { didSet { if comeSta, !oldValue { tastiera = false; esito = nil; pulizie = .cerco; manda(.pulizie) }; ascolta() } }
@@ -296,7 +300,7 @@ enum Pagina: Hashable { case plancia, mac, app, file }
         else if let h = c.rete.currentPath?.remoteEndpoint, case .hostPort(let o, _) = h { segna { $0.ip = "\(o)" } }
     }
     private func caduto(_ c: Canale) {
-        c.chiudi(); canale = nil; lontano = false; domanda = nil; rispondo = nil; perso = .now; tastiera = false; fuoco = nil; archivio.interrompi()
+        c.chiudi(); canale = nil; lontano = false; domanda = nil; rispondo = nil; largoTroppo = false; adattato = false; perso = .now; tastiera = false; fuoco = nil; archivio.interrompi()
         guard stato == .collegato, let k = chiave else { return }
         if spento != nil { stato = .nonTrovato; return }
         riprendo = true; prova(k, lontane: false); prova(k, lontane: true)
@@ -332,6 +336,7 @@ enum Pagina: Hashable { case plancia, mac, app, file }
         case .forma(let d, let l, let a, let x, let y): if guardo { freccia.veste(d, CGSize(width: l, height: a), CGPoint(x: x, y: y)) }
         case .occhi(let o): occhi = o
         case .domanda(let d): chiede(d)
+        case .formato(let s, let a): withAnimation(.smooth(duration: 0.35)) { largoTroppo = s; adattato = a }
         case .veglia(let v, let g): withAnimation(.smooth(duration: 0.3)) { veglia = v; vegliaFine = v?.restano.map { .now + $0 }; giaSveglio = g }
         case .schermoFermato: withAnimation(.smooth(duration: 0.35)) { schermo = false }; di(L("Lo schermo è stato fermato dal Mac."))
         case .salute(var s):
@@ -444,6 +449,11 @@ enum Pagina: Hashable { case plancia, mac, app, file }
         case .luce: luceToccata = .now; luce = v; manda(.luce(v))
         }
     }
+    /// La levetta sotto lo schermo del Mac.
+    func adatta() {
+        adattato.toggle(); UIImpactFeedbackGenerator(style: .light).impactOccurred(); manda(.formato(adattato))
+        if adattato, !UserDefaults.standard.bool(forKey: "buio") { UserDefaults.standard.set(true, forKey: "buio"); di(L("Il monitor del Mac resta nero. Appena qualcuno tocca il mouse, torna com’era."), guarda: false) }
+    }
     private func guardaSchermo() {
         let voglio = schermo && pagina == .mac
         guard voglio != guardo, canale != nil else { return }
@@ -525,6 +535,7 @@ extension Modello {
         switch p {
         case "mac": m.pagina = .mac; m.usa("com.apple.Safari")
         case "schermo": m.pagina = .mac; m.usa("com.apple.Photos"); m.schermoMac = scrivania?.size; m.schermo = true
+        case "largo": m.pagina = .mac; m.usa("com.apple.Photos"); m.adattato = ProcessInfo.processInfo.environment["ZAMPINO_ADATTO"] != nil; m.largoTroppo = true; m.schermoMac = m.adattato ? CGSize(width: 1280, height: 720) : CGSize(width: 3440, height: 1440); m.schermo = true
         case "app": m.pagina = .app; m.usa("com.apple.Safari")
         case "file": m.pagina = .file; m.usa("com.apple.podcasts")
         case "comesta": m.usa("com.apple.Maps"); Task { try? await Task.sleep(for: .seconds(1)); let p = m.pulizie; m.comeSta = true; m.pulizie = p }

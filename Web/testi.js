@@ -345,5 +345,7 @@ export default {
 "È già qui": "Already here",
 "È quasi pieno": "Almost full",
 "È spento, dorme o non ha internet. Appena torna mi ricollego da solo.": "It’s off, asleep or offline. As soon as it’s back I’ll reconnect by myself.",
-"“%@” non è arrivato intero. Riprova.": "“%@” didn’t arrive in one piece. Try again."
+"“%@” non è arrivato intero. Riprova.": "“%@” didn’t arrive in one piece. Try again.",
+"Adatta al telefono": "Fit to phone",
+"Il monitor del Mac resta nero. Appena qualcuno tocca il mouse, torna com’era.": "The Mac’s monitor stays black. As soon as someone touches the mouse, it goes right back."
 };

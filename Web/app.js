@@ -12,7 +12,7 @@ const nota = { leggi: (k, se) => { try { return JSON.parse(localStorage[k] ?? nu
 
 /* ---------- Quello che si sa del Mac ---------- */
 
-const vuoto = () => ({ davanti: { id: "", nome: "Mac", colore: [0.95, 0.33, 0.18] }, programmi: [], icone: {}, segni: {}, aperte: new Set(), fuoco: null, visto: 0, inviati: 0, volume: 0.5, luce: null, menu: {}, salute: null, storia: [], pulizie: null, pulendo: null, esito: null, veglia: null, vegliaFine: null, gia: false, custode: null, spegnendo: false, mani: true, occhi: true, misura: null, cartelle: {} });
+const vuoto = () => ({ davanti: { id: "", nome: "Mac", colore: [0.95, 0.33, 0.18] }, programmi: [], icone: {}, segni: {}, aperte: new Set(), fuoco: null, visto: 0, inviati: 0, volume: 0.5, luce: null, formato: { serve: false, acceso: false }, menu: {}, salute: null, storia: [], pulizie: null, pulendo: null, esito: null, veglia: null, vegliaFine: null, gia: false, custode: null, spegnendo: false, mani: true, occhi: true, misura: null, cartelle: {} });
 const m = { ...vuoto(), stato: "inizio", mac: null, macs: [], lontano: false, riprendo: false, spento: null, giro: 0, viaggio: null, pagina: "plancia", tastiera: false, tasti: new Set(), schermo: nota.leggi("schermo", false), foto: [], presi: [], corso: {}, invii: [], strada: [], scelte: null, scattando: false };
 const COLORI = [[0.95, 0.42, 0.2], [0.4, 0.42, 0.48], [0.16, 0.42, 0.95], [0.5, 0.3, 0.9], [0.9, 0.27, 0.55], [0.13, 0.6, 0.36], [0.78, 0.53, 0.08], [0.08, 0.08, 0.1]];
 const azione = (a) => ({ azione: { _0: a } }), media = (n) => ({ media: { _0: n } }), scorc = (t, ...k) => ({ scorciatoia: { _0: t, _1: k } });
@@ -56,7 +56,7 @@ filo.onmessage = ({ data: d }) => {
 let orologi = [];
 function stato(d) {
   if (d.stato === "vivo") { orologi.forEach(clearTimeout); m.giro = d.giro; m.lontano = d.lontano; m.stato = "vivo"; m.riprendo = false; m.spento = null; freccia.daCapo(); if (m.entro) m.stato = "entro"; }
-  else if (d.stato === "giu") { if (m.entro) return; m.riprendo = m.stato === "vivo"; m.tastiera = false; m.fuoco = null; m.domanda = null; mostraDomanda(); interrompi(); aspetta(); }
+  else if (d.stato === "giu") { if (m.entro) return; m.riprendo = m.stato === "vivo"; m.tastiera = false; m.fuoco = null; m.domanda = null; mostraDomanda(); m.formato = { serve: false, acceso: false }; mostraLeva(); interrompi(); aspetta(); }
   else if (d.stato === "solo") { m.solo = true; if (m.entro) scaduto(); else if (m.stato === "cerco") orologi.push(setTimeout(() => { if (m.stato === "cerco") { m.stato = "assente"; vedi(); } }, 1200)); }
   else if (d.stato === "pieno") { m.pieno = true; if (m.stato === "cerco") m.stato = "assente"; }
   else if (d.stato === "su") m.solo = false;
@@ -147,6 +147,7 @@ const notizie = {
   nonSpengo({ _0: a }) { m.spegnendo = false; m.suSpegni?.(); chiedi({ titolo: L("%@ ha qualcosa da salvare", a[0] ?? L("Un’app")), testo: L("Se lo spegni adesso, quello che non è salvato si perde."), si: L("Spegni comunque"), no: L("Lascialo acceso"), rosso: true }).then((si) => { if (si) { m.spegnendo = true; manda({ spegniComunque: {} }); m.suSpegni?.(); } }); },
   veglia({ _0: v = null, gia }) { m.veglia = v; m.vegliaFine = v?.restano ? Date.now() + v.restano * 1000 : null; m.gia = gia; disegnaStato(); m.suSpegni?.(); },
   domanda({ _0: d = null }) { if (d && d.id !== m.domanda?.id && d.id !== m.ignorata) { colpetto(); scrivi(false); } m.domanda = d; if (!d) m.ignorata = null; mostraDomanda(); },
+  formato({ serve, acceso }) { m.formato = { serve, acceso }; mostraLeva(); },
   schermoFermato() { m.schermo = false; nota.scrivi("schermo", false); guarda(); disponi(); di(L("Lo schermo è stato fermato dal Mac.")); },
 };
 /** Una domanda del Mac: la sua finestra, o un tasto per riprenderla se la si è messa da parte. */
@@ -378,12 +379,21 @@ const usati = () => { if (m.tasti.size) { m.tasti.clear(); accendi(); } }, batti
 const striscia = h("div.striscia", { hidden: true }, h("div.vetro.campo", {}, h("div", {}, h("small", { id: "dove" }), h("small.tocca", {}, L("Tocca qui per scrivere")), area, segreta), h("button", { "aria-label": L("Chiudi la tastiera"), onclick: () => scrivi(false) }, ic("giu"))), h("div.tasti", {}, h("button.vetro", { onclick: () => { batti(53); usati(); } }, "esc"), h("button.vetro", { onclick: () => { batti(48); usati(); } }, "tab"), modi, freccina("sinistra", 123, L("Sinistra")), freccina("giu", 125, L("Giù")), freccina("su-freccia", 126, L("Su")), freccina("destra", 124, L("Destra"))));
 // Toccare i tasti speciali non deve far scendere la tastiera.
 $(".tasti", striscia).addEventListener("mousedown", (e) => e.preventDefault());
+/** Con un monitor larghissimo, sotto al suo schermo compare questa levetta: lo adatta al telefono. Dopo un po' si raccoglie, per non stare in mezzo. */
+const leva = h("button.leva.vetro", { hidden: true, role: "switch", "aria-checked": "false", "aria-label": L("Adatta al telefono"), onclick: () => {
+  const si = !m.formato.acceso; colpetto(); m.formato.acceso = si; manda({ formato: { _0: si } }); mostraLeva(); distendi(); if (si && !nota.leggi("buio", false)) { nota.scrivi("buio", true); di(L("Il monitor del Mac resta nero. Appena qualcuno tocca il mouse, torna com’era.")); }
+} }, h("span", {}, L("Adatta al telefono")), h("i"));
+let tLeva = 0; function distendi() { clearTimeout(tLeva); leva.classList.remove("corta"); tLeva = setTimeout(() => leva.classList.add("corta"), 5000); }
+function mostraLeva() {
+  const si = m.schermo && m.formato.serve && !m.tastiera && !!m.misura; leva.setAttribute("aria-checked", String(m.formato.acceso));
+  if (si && leva.hidden) distendi(); leva.hidden = !si;
+}
 const lezione = h("div.vetro.lezione", { hidden: true }, [["dito", "Un dito muove, un tocco è un clic"], ["due-dita", "Due dita scorrono, un tocco con due è il clic destro"], ["trascina", "Tocca e poi trascina per spostare le cose"], ["finestre", "Tre dita cambiano scrivania"], ["su-giu", "Su e giù sui bordi: a destra il volume, a sinistra la luminosità"], ["schermo", "In alto a destra fai comparire lo schermo del Mac"]].map(([i, t]) => h("p", {}, ic(i), h("span", {}, L(t)))), h("button.pieno", { onclick: () => { nota.scrivi("istruzioni", false); disponi(); } }, L("Ho capito")));
 /** Di lato, sulla pagina del Mac, le pagine stanno raccolte in questo tasto: il resto è trackpad. */
 const pagineTasto = h("button.tondo.vetro.pagine", { "aria-label": L("Pagine"), "aria-expanded": "false", onclick: () => { colpetto(); raccogli($("#app").classList.contains("aperta")); } }, ic("righe"));
 let richiudi = 0; function raccogli(si = true) { clearTimeout(richiudi); $("#app").classList.toggle("aperta", !si); pagineTasto.setAttribute("aria-expanded", String(!si)); if (!si) richiudi = setTimeout(raccogli, 5000); }
 document.addEventListener("pointerdown", (e) => { if ($("#app").classList.contains("aperta") && !e.target.closest("nav, .pagine")) raccogli(); }, true);
-const mac = h("section.pagina", { id: "mac", hidden: true }, tela, h("div.cima", {}, chip, h("i"), schermoTasto, tastieraTasto, pagineTasto), schermo, lezione, striscia);
+const mac = h("section.pagina", { id: "mac", hidden: true }, tela, h("div.cima", {}, chip, h("i"), schermoTasto, tastieraTasto, pagineTasto), schermo, leva, lezione, striscia);
 
 const tappeto = new Tappeto(tela, livello), specchio = new Specchio(area, segreta, { manda, scritto, inPari: () => m.visto >= m.inviati, tasti: () => [...m.tasti], usati });
 const dita = new Dita(tela, tappeto, { manda, livello, regola });
@@ -400,7 +410,8 @@ function disponi() {
   if (m.pagina !== "mac") return; const W = mac.clientWidth, H = mac.clientHeight, cima = $(".cima", mac).getBoundingClientRect(), su = mac.getBoundingClientRect(), f = m.misura ? m.misura[0] / m.misura[1] : 1.54, barra = $("nav").getBoundingClientRect(), largo = sdraiato();
   schermo.hidden = !m.schermo; lezione.hidden = m.schermo || m.tastiera || largo || !nota.leggi("istruzioni", true);
   const y0 = cima.bottom - su.top + 8, fine = m.tastiera ? striscia.getBoundingClientRect().top - su.top : largo ? H : barra.top - su.top;
-  if (m.schermo) { let w, a, x, y; if (largo) { x = Math.max(12, isola() - 8); a = Math.min(Math.max(0, fine - 16), ((cima.width ? cima.left - su.left : W) - x - 12) / f); w = a * f; y = (fine - a) / 2; } else { w = Math.min(W - 20, Math.max(80, fine - y0 - (m.tastiera ? 8 : 90)) * f); a = w / f; x = (W - w) / 2; y = y0 + 2; } Object.assign(schermo.style, { width: w + "px", height: a + "px", left: x + "px", top: y + "px" }); schermo.style.opacity = w < 60 ? 0 : 1; zoom.posa(); freccia.posa(); mac.style.setProperty("--dopo", x + w + 12 + "px"); }
+  if (m.schermo) { let w, a, x, y; if (largo) { x = Math.max(12, isola() - 8); a = Math.min(Math.max(0, fine - 16), ((cima.width ? cima.left - su.left : W) - x - 12) / f); w = a * f; y = (fine - a) / 2; } else { w = Math.min(W - 20, Math.max(80, fine - y0 - (m.tastiera ? 8 : 90)) * f); a = w / f; x = (W - w) / 2; y = y0 + 2; } Object.assign(schermo.style, { width: w + "px", height: a + "px", left: x + "px", top: y + "px" }); schermo.style.opacity = w < 60 ? 0 : 1; zoom.posa(); freccia.posa(); mac.style.setProperty("--dopo", x + w + 12 + "px"); mac.style.setProperty("--sotto", y + a + 12 + "px"); }
+  mostraLeva();
   tappeto.zona = largo || m.tastiera ? [0, 0] : [(m.schermo ? schermo.offsetTop + schermo.offsetHeight : y0) + 12, fine - 14]; tappeto.sveglia();
 }
 /** Apre o chiude la riga per scrivere. Se è il Mac ad aprirla, Safari non fa salire la tastiera finché non si tocca la riga. */

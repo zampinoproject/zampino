@@ -217,6 +217,12 @@ ol { list-style: none; padding: 0; counter-reset: n; display: grid; gap: 13px; t
 @keyframes saluta { 0%, 60%, 100% { translate: 0 0; } 75% { translate: 0 9%; } }
 
 /* Telefono sdraiato: la barra va di lato, la plancia si divide in due */
+/* Adatta lo schermo del Mac al telefono: sotto l'immagine in piedi, in fondo al trackpad di lato. I puntini sono il tappeto: accesi, prendono il colore dell'app. */
+.leva { position: absolute; z-index: 4; top: var(--sotto); left: 50%; translate: -50% 0; height: 40px; border-radius: 20px; padding: 0 6px 0 16px; display: flex; align-items: center; font-size: 14px; font-weight: 600; white-space: nowrap; animation: spunta .34s var(--molla); transition: padding .34s var(--molla); }
+.leva > span { max-width: 180px; margin-right: 12px; overflow: hidden; transition: max-width .34s var(--molla), margin .34s var(--molla), opacity .2s; } .leva.corta { padding-left: 6px; } .leva.corta > span { max-width: 0; margin-right: 0; opacity: 0; }
+.leva > i { width: 54px; height: 28px; border-radius: 14px; flex: none; position: relative; background: radial-gradient(circle, rgba(255,255,255,.34) 1.1px, transparent 1.5px) 0 0 / 7px 7px, rgba(0,0,0,.34); transition: background-color .3s; }
+.leva > i::after { content: ""; position: absolute; left: 3px; top: 7px; width: 30px; height: 14px; border-radius: 5px; background: #fff; transition: all .36s var(--molla); } .leva[aria-checked="true"] > i { background-color: color-mix(in srgb, var(--t), #fff 12%); } .leva[aria-checked="true"] > i::after { translate: 0 0; left: 23px; top: 4px; width: 28px; height: 20px; border-radius: 7px; }
+.leva::after { content: ""; position: absolute; inset: -5px; }
 @media (orientation: landscape) and (max-height: 520px) {
   nav { left: auto; right: max(var(--dx), 10px); top: 50%; bottom: auto; translate: 0 -50%; width: 64px; height: min(292px, 100% - 20px); grid-template: repeat(4, 1fr) / 1fr; margin: 0; } nav > i { width: auto; right: 4px; bottom: auto; height: calc((100% - 8px) / 4); translate: 0 calc(var(--n) * 100%); }
   .pagina:not(#mac) { right: calc(max(var(--dx), 10px) + 74px); left: max(var(--sx), 0px); }
@@ -228,6 +234,7 @@ ol { list-style: none; padding: 0; counter-reset: n; display: grid; gap: 13px; t
   .raccolta > nav { top: 12px; right: calc(max(var(--dx), 10px) - 8px); translate: 0 0; transform-origin: 50% 24px; transition: scale .34s var(--molla), opacity .2s, visibility .34s; }
   .raccolta:not(.aperta) > nav { scale: .2; opacity: 0; visibility: hidden; pointer-events: none; }
   .aperta #mac .pagine { opacity: 0; }
+  .leva { top: auto; bottom: 14px; left: calc((var(--dopo) + 100% - max(var(--dx), 10px)) / 2); padding-left: 6px; } .leva > span { display: none; }
   /* Con la tastiera aperta resta una striscia alta un pollice: testo e tasti stanno fianco a fianco, e i tasti tondi si fanno da parte. */
   .striscia { right: calc(max(var(--dx), 10px) + 6px); grid-template-columns: minmax(0, 1fr) 250px; align-items: end; } .striscia .tasti { grid-template-columns: repeat(5, 1fr); } .striscia .tasti button { height: clamp(32px, calc((var(--vista, 120px) - 19px) / 2), 44px); }
   .striscia .campo textarea { max-height: clamp(28px, calc(var(--vista, 120px) - 28px), 104px); max-height: calc(round(down, clamp(23px, var(--vista, 120px) - 32px, 100px), 1.35em) + 4px); } .stretta .striscia { bottom: 7px; } .stretta .campo { padding: 6px 4px 6px 16px; border-radius: 20px; } .stretta #dove { display: none; } .scrive #mac .cima { visibility: hidden; }

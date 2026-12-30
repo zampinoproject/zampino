@@ -27,7 +27,11 @@ struct PaginaMac: View {
                         .opacity(w / forma < 60 ? 0 : 1) // di lato, con la tastiera aperta, resterebbe un francobollo
                         .transition(.move(edge: largo ? .leading : .top).combined(with: .opacity))
                 }
-                if !m.schermo || resto >= 70 { ZStack { if impara { lezione } }.frame(maxWidth: .infinity, maxHeight: .infinity) }
+                if !m.schermo || resto >= 70 {
+                    ZStack { if impara { lezione } }.frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .overlay(alignment: largo ? .bottom : .top) { if m.levaServe { Leva(m: m, stretta: largo).padding(.vertical, 12).transition(.scale(scale: 0.7).combined(with: .opacity)) } }
+                        .animation(.spring(duration: 0.38, bounce: 0.22), value: m.levaServe)
+                }
             }
         }
         .padding(.top, affianca ? Testata.cima : 10)
@@ -55,7 +59,7 @@ struct PaginaMac: View {
     }
     private func riga(_ i: String, _ t: String) -> some View { HStack(spacing: 14) { Image(systemName: i).font(.title3).frame(width: 30); Text(t).font(.callout) } }
     @ViewBuilder private var schermo: some View {
-        if Modello.recita, let i = Modello.scrivania { Image(uiImage: i).resizable() } else if m.occhi {
+        if Modello.recita, let i = Modello.scrivania { Image(uiImage: i).resizable().scaledToFill() } else if m.occhi {
             Finestra(m: m, misura: m.schermoMac ?? .zero) { p, destro, volte in if m.menuPagine { withAnimation(.smooth(duration: 0.25)) { m.menuPagine = false } }; m.manda(.punta(x: p.x, y: p.y)); m.manda(.clic(destro: destro, volte: volte)) }
             .overlay { if m.schermoMac == nil { ZStack { Color.black.opacity(0.5); ProgressView("Aspetto lo schermo del Mac").tint(.white) } } }
         } else {

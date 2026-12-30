@@ -1195,23 +1195,6 @@
         }
       }
     },
-    "Formato da telefono": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Phone-friendly format"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Formato da telefono"
-          }
-        }
-      }
-    },
     "Ho l’app": {
       "localizations": {
         "en": {
@@ -2275,23 +2258,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se esci, il telefono non può più comandare questo Mac."
-          }
-        }
-      }
-    },
-    "Se il monitor è enorme e davanti non c’è nessuno. Tocca il mouse e torna com’era.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "When the monitor is huge and nobody’s there. Touch the mouse and it goes right back."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se il monitor è enorme e davanti non c’è nessuno. Tocca il mouse e torna com’era."
           }
         }
       }

@@ -3,11 +3,14 @@ import ApplicationServices
 import os
 
 /// Un monitor larghissimo sul telefono diventa una strisciolina e non si legge niente.
-/// Se davanti al Mac non c'è nessuno, mentre lo guardi dal telefono lo schermo passa a un formato più raccolto. Appena smetti, o qualcuno tocca il mouse, torna com'era.
+/// Dalla pagina del Mac, sul telefono, un interruttore lo passa a un formato più raccolto. Il monitor lo allargherebbe fino ai bordi, tutto schiacciato: allora resta nero.
+/// Da sola non cambia mai. Torna com'era spegnendo l'interruttore, smettendo di guardare, o appena qualcuno tocca il Mac.
 /// Se Zampino si chiude di colpo ci pensa macOS a rimetterlo a posto: il cambio vale solo finché l'app è viva.
 final class Formato {
-    private static let chiave = "formatoTelefono"
-    var attivo = UserDefaults.standard.object(forKey: chiave) as? Bool ?? true { didSet { if !inProva { UserDefaults.standard.set(attivo, forKey: Self.chiave) }; if !attivo { rimetti() } } }
+    /// L'interruttore, e se ha senso farlo vedere: su uno schermo che si legge già bene non serve.
+    private(set) var acceso = false { didSet { if acceso != oldValue { suCambio() } } }
+    private(set) var serve = false { didSet { if serve != oldValue { suCambio() } } }
+    var suCambio: () -> Void = {}
 
     private struct Prima { let schermo: CGDirectDisplayID, modo: CGDisplayMode, posti: [(CGDirectDisplayID, CGPoint)]; var finestre: [Finestra] }
     private nonisolated struct Finestra: @unchecked Sendable { let e: AXUIElement, dove: CGRect }
@@ -15,39 +18,33 @@ final class Formato {
     /// L'ultima volta che qualcuno ha toccato il Mac con le sue mani, e non dal telefono.
     private var mano = Date.now
     private var ospiti = false, congedo = Date.distantPast
-    private var guardano = false, smesso: Date?, dormiva = false
+    private var guardano = false, smesso: Date?
     private var orecchio: CFMachPort?, filo: CFRunLoopSource?, strada = 0.0, mosso = Date.distantPast, cambio = Date.distantPast
     private var giro: Task<Void, Never>?
     private let diario = Logger(subsystem: firma, category: "formato")
 
     #if DEBUG
-    private static let prova = ProcessInfo.processInfo.environment["ZAMPINO_FORMATO_PROVA"].flatMap(Double.init)
-    var diProva: String { "formato: \(prima == nil ? "suo" : "telefono"), mani da \(Int(-mano.timeIntervalSinceNow)) s, finestre \(prima?.finestre.count ?? 0)" }
-    #else
-    private static let prova: Double? = nil
+    var diProva: String { "formato: \(prima == nil ? "suo" : "telefono"), acceso \(acceso) serve \(serve), finestre \(prima?.finestre.count ?? 0), luce \(luce)" }
+    /// Quanto è chiaro il bianco sul monitor: 0 è nero.
+    private var luce: Double { var r = [CGGammaValue](repeating: 0, count: 256), g = r, b = r, n: UInt32 = 0; CGGetDisplayTransferByTable(prima?.schermo ?? CGMainDisplayID(), 256, &r, &g, &b, &n); return n > 0 ? Double(r[Int(n) - 1]) : -1 }
     #endif
-    /// Dopo quanto tempo senza mani si pensa che non ci sia nessuno, e quanto si aspetta prima di rimettere tutto a posto.
-    private static var attesa: Double { prova ?? 120 }
-    private static var pazienza: Double { prova ?? 45 }
+    /// Quanto si aspetta, quando nessuno guarda più, prima di rimettere tutto a posto.
+    private static let pazienza = 20.0
 
     // MARK: Chi c'è davanti
 
-    /// Finché non c'è nessun telefono, tutto quello che si muove lo muove una mano. Va chiamata prima di svegliare lo schermo.
+    /// Arriva il primo telefono. Se intanto qualcuno è stato al Mac, l'interruttore lasciato acceso non vale più.
     func arriva() {
         guard !ospiti else { return }; ospiti = true
-        let fa = CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: CGEventType(rawValue: ~0)!), quando = Date.now - fa
-        if quando > congedo + 1 { mano = max(mano, quando) }
-        dormiva = CGDisplayIsAsleep(CGMainDisplayID()) != 0
-        ascolta()
+        let fa = CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: CGEventType(rawValue: ~0)!)
+        if acceso, Date.now - fa > congedo + 1 { acceso = false; rimetti() }
     }
     /// L'ultimo telefono se n'è andato.
-    func salutano() { guard ospiti else { return }; ospiti = false; congedo = .now; tace() }
-    /// Se il mouse non si può ascoltare non si sa chi c'è: allora non si tocca niente.
-    private var nessuno: Bool { orecchio != nil && (dormiva || Date.now.timeIntervalSince(mano) > Self.attesa) }
+    func salutano() { guard ospiti else { return }; ospiti = false; congedo = .now }
     /// Un tasto che non ha premuto Zampino l'ha premuto qualcuno.
     private func tasti() {
         let k = Date.now - CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: .keyDown)
-        if k > max(Mani.ultimoTasto, mano) + 1 { tocca(k) }
+        if k > max(Mani.ultimoTasto, mano) + 1 { tocca() }
     }
 
     /// I movimenti che manda Zampino portano la sua firma; quelli di un mouse vero non ne hanno nessuna.
@@ -67,9 +64,10 @@ final class Formato {
         filo = CFMachPortCreateRunLoopSource(nil, orecchio, 0); CFRunLoopAddSource(CFRunLoopGetMain(), filo, .commonModes)
     }
     private func tace() {
-        if let orecchio { CGEvent.tapEnable(tap: orecchio, enable: false); CFMachPortInvalidate(orecchio) }
-        if let filo { CFRunLoopRemoveSource(CFRunLoopGetMain(), filo, .commonModes) }
-        orecchio = nil; filo = nil
+        guard let o = orecchio else { return }; let f = filo
+        orecchio = nil; filo = nil; CGEvent.tapEnable(tap: o, enable: false)
+        // Può averlo chiesto proprio lui, mentre raccontava un movimento: si chiude appena ha finito.
+        Task { if let f { CFRunLoopRemoveSource(CFRunLoopGetMain(), f, .commonModes) }; CFMachPortInvalidate(o) }
     }
     private func sente(_ t: CGEventType, _ vera: Bool, _ passo: Double) {
         if t == .tapDisabledByTimeout || t == .tapDisabledByUserInput { if let orecchio { CGEvent.tapEnable(tap: orecchio, enable: true) }; return }
@@ -82,22 +80,28 @@ final class Formato {
         }
         tocca()
     }
-    func tocca(_ quando: Date = .now) { mano = quando; dormiva = false; if prima != nil { diario.notice("qualcuno è al Mac"); rimetti() } }
+    /// Qualcuno è davanti al Mac: il monitor serve a lui.
+    func tocca() { guard prima != nil else { return }; mano = .now; diario.notice("qualcuno è al Mac"); acceso = false; rimetti() }
 
     // MARK: Il formato
 
-    /// Prima di cominciare a trasmettere: se serve, cambia. Poi ogni tanto si riguarda.
+    /// L'interruttore, dal telefono.
+    func metti(_ si: Bool) async { if si { mano = .now; acceso = true; if guardano { await adatta() } } else { acceso = false; rimetti() } }
+    /// Lo schermo che si sta trasmettendo: si vede bene da solo o no?
+    func su(_ d: CGDirectDisplayID) { serve = prima != nil || Self.modo(d) != nil }
+
+    /// Prima di cominciare a trasmettere: se l'interruttore è acceso, cambia. Poi ogni tanto si riguarda.
     func apri() async {
         guardano = true; smesso = nil
         await adatta()
         guard giro == nil else { return }
         giro = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(Self.prova == nil ? 3 : 0.5))
+                try? await Task.sleep(for: .seconds(1))
                 guard let self, !Task.isCancelled else { return }
-                if self.orecchio == nil, self.ospiti { self.mano = .now; self.ascolta() }
-                self.tasti()
-                if self.guardano { await self.adatta() } else if let s = self.smesso, Date.now.timeIntervalSince(s) > Self.pazienza { self.rimetti(); self.giro = nil; return }
+                if self.prima != nil { self.tasti() }
+                if let p = self.prima { self.buio(p.schermo) } // anche se nessuno guarda più: finché è schiacciato non si vede
+                if self.guardano { if self.prima != nil { await self.adatta() } } else if let s = self.smesso, Date.now.timeIntervalSince(s) > Self.pazienza { self.rimetti(); self.giro = nil; return }
             }
         }
     }
@@ -105,31 +109,37 @@ final class Formato {
     func chiudi() { guard guardano else { return }; guardano = false; smesso = .now }
 
     private func adatta() async {
-        guard attivo, nessuno, !inProva || Self.prova != nil else { return }
+        guard acceso else { return }
         if let p = prima, let s = scelto {
             // Monitor staccato e riattaccato: macOS può averlo rimesso largo da sé.
             if CGDisplayIsOnline(p.schermo) != 0, CGDisplayIsAsleep(p.schermo) == 0, let ora = CGDisplayCopyDisplayMode(p.schermo), ora.width != s.width || ora.height != s.height { _ = metti(p.schermo, s) }
+            buio(p.schermo) // Night Shift e il risveglio rimettono i colori
             return
         }
         // Lo schermo che dormiva ci mette un attimo ad accendersi.
         for _ in 0..<15 where CGDisplayIsAsleep(CGMainDisplayID()) != 0 { try? await Task.sleep(for: .milliseconds(200)) }
         let m = CGEvent(source: nil)?.location ?? .zero, tutti = Self.schermi()
-        guard let d = tutti.first(where: { CGDisplayBounds($0).contains(m) }) ?? tutti.first, CGDisplayIsAsleep(d) == 0, CGDisplayIsInMirrorSet(d) == 0,
-              let ora = CGDisplayCopyDisplayMode(d), Self.scomodo(ora.width, ora.height),
-              let modi = CGDisplayCopyAllDisplayModes(d, [kCGDisplayShowDuplicateLowResolutionModes: true] as CFDictionary) as? [CGDisplayMode] else { return }
-        let v = modi.map { Misura(larga: $0.width, alta: $0.height, punti: $0.pixelWidth, giri: $0.refreshRate, buona: $0.isUsableForDesktopGUI()) }
-        guard let i = Self.scegli(v) else { return }
+        guard let d = tutti.first(where: { CGDisplayBounds($0).contains(m) }) ?? tutti.first, CGDisplayIsAsleep(d) == 0, let (ora, nuovo) = Self.modo(d) else { return }
         let f = await Task.detached { Self.finestre() }.value
-        guard guardano, attivo, nessuno, prima == nil else { return }
-        prima = Prima(schermo: d, modo: ora, posti: tutti.map { ($0, CGDisplayBounds($0).origin) }, finestre: f); scelto = modi[i]
-        guard metti(d, modi[i]) else { prima = nil; scelto = nil; diario.error("il monitor non accetta il formato"); return }
-        diario.notice("formato per il telefono: \(v[i].larga)x\(v[i].alta)")
+        guard guardano, acceso, prima == nil else { return }
+        // Il monitor sta per diventare nero: se non ci si accorge di chi tocca il mouse, non si fa.
+        ascolta(); guard orecchio != nil else { acceso = false; return }
+        prima = Prima(schermo: d, modo: ora, posti: tutti.map { ($0, CGDisplayBounds($0).origin) }, finestre: f); scelto = nuovo; mano = .now
+        buio(d)
+        guard metti(d, nuovo) else { prima = nil; scelto = nil; colori(); tace(); acceso = false; diario.error("il monitor non accetta il formato"); return }
+        diario.notice("formato per il telefono: \(nuovo.width)x\(nuovo.height)")
+        // Appena cambiato formato macOS rimette i colori, anche più di una volta: per qualche secondo si insiste.
+        Task { [weak self] in for _ in 0..<220 { guard let self, self.prima?.schermo == d else { return }; self.buio(d); try? await Task.sleep(for: .milliseconds(30)) } }
         try? await Task.sleep(for: .milliseconds(500)) // il tempo di riaccendersi con le misure nuove
     }
+    /// Nero sul monitor, non per chi guarda dal telefono: si spengono i colori in uscita, non l'immagine. Se Zampino si chiude li rimette macOS.
+    private func buio(_ d: CGDirectDisplayID) { if CGSetDisplayTransferByFormula(d, 0, 0, 1, 0, 0, 1, 0, 0, 1) != .success { diario.error("il monitor non diventa nero") } }
+    private func colori() { CGDisplayRestoreColorSyncSettings() }
     /// Rimette lo schermo com'era, poi ogni finestra al suo posto.
     func rimetti() {
         guard let p = prima else { return }
-        prima = nil; scelto = nil
+        prima = nil; scelto = nil; tace()
+        defer { colori() }
         guard CGDisplayIsOnline(p.schermo) != 0 else { return }
         guard metti(p.schermo, p.modo, p.posti) else { diario.error("non riesco a rimettere il formato di prima"); CGRestorePermanentDisplayConfiguration(); return }
         diario.notice("formato di prima")
@@ -144,6 +154,13 @@ final class Formato {
         return CGCompleteDisplayConfiguration(c, .forAppOnly) == .success
     }
 
+    /// Com'è adesso e come potrebbe essere. Niente, se si legge già bene o il monitor non sa fare altro.
+    private static func modo(_ d: CGDirectDisplayID) -> (CGDisplayMode, CGDisplayMode)? {
+        guard CGDisplayIsInMirrorSet(d) == 0, let ora = CGDisplayCopyDisplayMode(d), scomodo(ora.width, ora.height),
+              let modi = CGDisplayCopyAllDisplayModes(d, [kCGDisplayShowDuplicateLowResolutionModes: true] as CFDictionary) as? [CGDisplayMode],
+              let i = scegli(modi.map { Misura(larga: $0.width, alta: $0.height, punti: $0.pixelWidth, giri: $0.refreshRate, buona: $0.isUsableForDesktopGUI()) }) else { return nil }
+        return (ora, modi[i])
+    }
     struct Misura { let larga: Int, alta: Int, punti: Int, giri: Double, buona: Bool }
     /// Troppo largo, o con così tanto posto che su un telefono le scritte spariscono.
     nonisolated static func scomodo(_ l: Int, _ a: Int) -> Bool { a > 0 && (l > 1920 || Double(l) / Double(a) > 2) }

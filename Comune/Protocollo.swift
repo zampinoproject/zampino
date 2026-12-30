@@ -98,6 +98,8 @@ nonisolated enum Comando: Codable, Sendable, Equatable {
     case domande
     /// Il tasto scelto, contando da zero, in quella domanda e in nessun'altra.
     case rispondi(id: String, tasto: Int)
+    /// Lo schermo del Mac in un formato che sul telefono si legge, o com'è di suo.
+    case formato(Bool)
 }
 
 nonisolated struct Voce: Codable, Sendable, Identifiable, Hashable {
@@ -229,6 +231,8 @@ nonisolated enum Notizia: Codable, Sendable {
     case schermoFermato
     /// La finestra con cui macOS sta chiedendo qualcosa. Vuoto = non c'è più.
     case domanda(Domanda?)
+    /// Se lo schermo è troppo largo per il telefono, e se adesso è adattato. Chi non lo conosce lo ignora.
+    case formato(serve: Bool, acceso: Bool)
 }
 
 /// Sul Mac ci sono le chiavi di tutti gli iPhone collegati, sull'iPhone solo la sua.

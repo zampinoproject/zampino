@@ -323,7 +323,6 @@ struct PaginaOpzioni: View {
             Section {
                 Toggle(isOn: $allAvvio) { Text("Apri all’avvio del Mac"); Text("Così il telefono lo trova sempre.") }.onChange(of: allAvvio) { _, v in if !inProva { try? v ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister() } }
                 Toggle(isOn: Binding { server.aloneAttivo } set: { server.aloneAttivo = $0 }) { Text("Aura attorno allo schermo"); Text("Si accende quando lo guardi dal telefono. Lì non si vede.") }
-                Toggle(isOn: Binding { server.formatoAttivo } set: { server.formatoAttivo = $0 }) { Text("Formato da telefono"); Text("Se il monitor è enorme e davanti non c’è nessuno. Tocca il mouse e torna com’era.") }
             }
             Section {
                 Toggle(isOn: Binding { server.novita.cerca } set: { server.novita.cerca = $0 }) { Text("Cerca aggiornamenti"); Text("Una volta al giorno chiede a getzampino.com se c’è una versione nuova.") }

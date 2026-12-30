@@ -158,7 +158,7 @@ final class Schermo {
         guard let c = try? await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false) else { return nil }
         let m = CGEvent(source: nil)?.location ?? .zero
         guard let d = c.displays.first(where: { $0.frame.contains(m) }) ?? c.displays.first else { return nil }
-        area = d.frame
+        area = d.frame; formato.su(d.displayID)
         let f = Self.filtro(d, c, nascoste()), k = SCStreamConfiguration(), veri = Double(d.width) * Double(f.pointPixelScale), w = min(veri, l ? 1100 : 1920)
         k.width = Int(w / 2) * 2; k.height = Int((w * Double(d.height) / Double(d.width) / 2).rounded()) * 2
         k.minimumFrameInterval = CMTime(value: 1, timescale: l ? 30 : 60); k.showsCursor = mostra; k.queueDepth = 5

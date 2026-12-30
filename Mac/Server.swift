@@ -116,8 +116,6 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
     let novita = Novita()
     let fuori = FuoriCasa()
     @ObservationIgnored private let schermo = Schermo()
-    /// Se nessuno è davanti al Mac, un monitor enorme passa a un formato che sul telefono si legge.
-    var formatoAttivo = UserDefaults.standard.object(forKey: "formatoTelefono") as? Bool ?? true { didSet { schermo.formato.attivo = formatoAttivo } }
     @ObservationIgnored private let medico = Medico()
     @ObservationIgnored private let alone = Alone()
     @ObservationIgnored private let scopa = Scopa()
@@ -310,6 +308,7 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         } }
         schermo.nascoste = { [weak self] in self?.alone.numeri ?? [] }
         alone.suCambio = { [weak self] in Task { await self?.schermo.rifaiFiltro() } }
+        schermo.formato.suCambio = { [weak self] in guard let self else { return }; self.atutti(self.formato) }
         schermo.suFermato = { [weak self] in guard let self else { return }; self.clienti.filter(\.vuoleSchermo).forEach { $0.vuoleSchermo = false; $0.canale.manda(Notizia.schermoFermato) }; self.aggiorna() }
     }
     /// Se la porta fissa è occupata da altri, in casa si va avanti lo stesso con una qualsiasi.
@@ -429,6 +428,7 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         // Solo quando qualcuno sta guardando lo schermo: comandare e basta non accende niente. Se l'hai spenta resta spenta, anche da fuori casa.
         alone.accendi(aloneAttivo && clienti.contains(where: \.vuoleSchermo))
     }
+    private var formato: Notizia { .formato(serve: schermo.formato.serve, acceso: schermo.formato.acceso) }
     private func atutti(_ n: Notizia) { clienti.forEach { $0.canale.manda(n) } }
 
     private func esegui(_ m: Comando, _ u: Cliente) {
@@ -436,7 +436,7 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         switch m {
         case .ciao(let n, let chi, let s, _):
             guard riconosci(chi, s, String(n.prefix(40))) else { u.canale.chiudi(); via(u); return }
-            schermo.formato.arriva() // prima di svegliare lo schermo: dopo non si saprebbe più se dormiva
+            schermo.formato.arriva()
             u.nome = String(n.prefix(40)); u.chi = chi; allaPorta.removeAll { $0 === u }
             if !clienti.contains(where: { $0 === u }) { clienti.append(u) }
             aggiorna()
@@ -471,7 +471,8 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         case .azione(.spegni): custode.subito()
         case .spegniComunque: custode.subito(comunque: true)
         case .azione(let a): Mani.fai(a)
-        case .schermo(let s): u.vuoleSchermo = s; u.scordaFreccia(); aggiorna(); if s { schermo.regia.daCapo() }
+        case .schermo(let s): u.vuoleSchermo = s; u.scordaFreccia(); aggiorna(); if s { schermo.regia.daCapo(); u.canale.manda(formato) }
+        case .formato(let si): Task { await schermo.formato.metti(si); u.canale.manda(formato) }
         case .lontano: u.lontano = true; aggiorna()
         case .frecciaMia: u.frecciaSua = true; aggiorna()
         case .browser(let h, let p): u.avc = h; u.png = p
