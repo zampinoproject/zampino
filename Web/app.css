@@ -234,7 +234,10 @@ ol { list-style: none; padding: 0; counter-reset: n; display: grid; gap: 13px; t
   .raccolta > nav { top: 12px; right: calc(max(var(--dx), 10px) - 8px); translate: 0 0; transform-origin: 50% 24px; transition: scale .34s var(--molla), opacity .2s, visibility .34s; }
   .raccolta:not(.aperta) > nav { scale: .2; opacity: 0; visibility: hidden; pointer-events: none; }
   .aperta #mac .pagine { opacity: 0; }
-  .leva { top: auto; bottom: 14px; left: calc((var(--dopo) + 100% - max(var(--dx), 10px)) / 2); padding-left: 6px; } .leva > span { display: none; }
+  /* Di lato: nella striscia vuota sopra lo schermo, accanto al suo tasto. Se la striscia non c'è, sotto ai tasti e senza parole. */
+  .leva, .leva.corta { top: 70px; left: auto; right: calc(max(var(--dx), 10px) + 102px); translate: 0 0; padding: 0 6px; transition: top .34s var(--molla), right .34s var(--molla); } .leva:not(.sopra) > span { display: none; }
+  .leva.sopra { top: 16px; right: calc(max(var(--dx), 10px) + 180px); padding-left: 16px; } .leva.sopra > span { max-width: 180px; margin-right: 12px; opacity: 1; }
+  .aperta .leva:not(.sopra) { opacity: 0; pointer-events: none; }
   /* Con la tastiera aperta resta una striscia alta un pollice: testo e tasti stanno fianco a fianco, e i tasti tondi si fanno da parte. */
   .striscia { right: calc(max(var(--dx), 10px) + 6px); grid-template-columns: minmax(0, 1fr) 250px; align-items: end; } .striscia .tasti { grid-template-columns: repeat(5, 1fr); } .striscia .tasti button { height: clamp(32px, calc((var(--vista, 120px) - 19px) / 2), 44px); }
   .striscia .campo textarea { max-height: clamp(28px, calc(var(--vista, 120px) - 28px), 104px); max-height: calc(round(down, clamp(23px, var(--vista, 120px) - 32px, 100px), 1.35em) + 4px); } .stretta .striscia { bottom: 7px; } .stretta .campo { padding: 6px 4px 6px 16px; border-radius: 20px; } .stretta #dove { display: none; } .scrive #mac .cima { visibility: hidden; }

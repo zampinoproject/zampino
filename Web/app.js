@@ -147,7 +147,7 @@ const notizie = {
   nonSpengo({ _0: a }) { m.spegnendo = false; m.suSpegni?.(); chiedi({ titolo: L("%@ ha qualcosa da salvare", a[0] ?? L("Un’app")), testo: L("Se lo spegni adesso, quello che non è salvato si perde."), si: L("Spegni comunque"), no: L("Lascialo acceso"), rosso: true }).then((si) => { if (si) { m.spegnendo = true; manda({ spegniComunque: {} }); m.suSpegni?.(); } }); },
   veglia({ _0: v = null, gia }) { m.veglia = v; m.vegliaFine = v?.restano ? Date.now() + v.restano * 1000 : null; m.gia = gia; disegnaStato(); m.suSpegni?.(); },
   domanda({ _0: d = null }) { if (d && d.id !== m.domanda?.id && d.id !== m.ignorata) { colpetto(); scrivi(false); } m.domanda = d; if (!d) m.ignorata = null; mostraDomanda(); },
-  formato({ serve, acceso }) { m.formato = { serve, acceso }; mostraLeva(); },
+  formato({ serve, acceso }) { m.formato = { serve, acceso }; disponi(); },
   schermoFermato() { m.schermo = false; nota.scrivi("schermo", false); guarda(); disponi(); di(L("Lo schermo è stato fermato dal Mac.")); },
 };
 /** Una domanda del Mac: la sua finestra, o un tasto per riprenderla se la si è messa da parte. */
@@ -410,7 +410,10 @@ function disponi() {
   if (m.pagina !== "mac") return; const W = mac.clientWidth, H = mac.clientHeight, cima = $(".cima", mac).getBoundingClientRect(), su = mac.getBoundingClientRect(), f = m.misura ? m.misura[0] / m.misura[1] : 1.54, barra = $("nav").getBoundingClientRect(), largo = sdraiato();
   schermo.hidden = !m.schermo; lezione.hidden = m.schermo || m.tastiera || largo || !nota.leggi("istruzioni", true);
   const y0 = cima.bottom - su.top + 8, fine = m.tastiera ? striscia.getBoundingClientRect().top - su.top : largo ? H : barra.top - su.top;
-  if (m.schermo) { let w, a, x, y; if (largo) { x = Math.max(12, isola() - 8); a = Math.min(Math.max(0, fine - 16), ((cima.width ? cima.left - su.left : W) - x - 12) / f); w = a * f; y = (fine - a) / 2; } else { w = Math.min(W - 20, Math.max(80, fine - y0 - (m.tastiera ? 8 : 90)) * f); a = w / f; x = (W - w) / 2; y = y0 + 2; } Object.assign(schermo.style, { width: w + "px", height: a + "px", left: x + "px", top: y + "px" }); schermo.style.opacity = w < 60 ? 0 : 1; zoom.posa(); freccia.posa(); mac.style.setProperty("--dopo", x + w + 12 + "px"); mac.style.setProperty("--sotto", y + a + 12 + "px"); }
+  if (m.schermo) { let w, a, x, y; if (largo) { x = Math.max(12, isola() - 8); a = Math.min(Math.max(0, fine - 16), ((cima.width ? cima.left - su.left : W) - x - 12) / f); w = a * f; y = (fine - a) / 2; } else { w = Math.min(W - 20, Math.max(80, fine - y0 - (m.tastiera ? 8 : 90)) * f); a = w / f; x = (W - w) / 2; y = y0 + 2; }
+    // Di lato un monitor larghissimo lascia una striscia vuota sopra: la levetta sta lì. Adattato la riempie, e la levetta scende sotto ai tasti.
+    const sopra = largo && m.formato.serve && !m.tastiera && fine - a >= 76; leva.classList.toggle("sopra", sopra); if (sopra) y = Math.max(y, 64);
+    Object.assign(schermo.style, { width: w + "px", height: a + "px", left: x + "px", top: y + "px" }); schermo.style.opacity = w < 60 ? 0 : 1; zoom.posa(); freccia.posa(); mac.style.setProperty("--dopo", x + w + 12 + "px"); mac.style.setProperty("--sotto", y + a + 12 + "px"); }
   mostraLeva();
   tappeto.zona = largo || m.tastiera ? [0, 0] : [(m.schermo ? schermo.offsetTop + schermo.offsetHeight : y0) + 12, fine - 14]; tappeto.sveglia();
 }
@@ -557,7 +560,7 @@ vv?.addEventListener("resize", adatta); vv?.addEventListener("scroll", adatta); 
 let largo0 = 0; new ResizeObserver(() => { const w = mac.clientWidth; if (!w) return; if (w !== largo0) { largo0 = w; if (m.tastiera) specchio.misura(); } disponi(); }).observe(mac);
 let girato = []; const assesta = () => { girato.forEach(clearTimeout); girato = [120, 400, 900].map((t) => setTimeout(adatta, t)); };
 addEventListener("orientationchange", assesta); matchMedia("(orientation: landscape)").addEventListener("change", assesta);
-document.addEventListener("visibilitychange", () => { if (document.hidden) { dita.molla(); const lavora = () => m.invii.length || m.scattando || Object.keys(m.corso).length; const via = () => { if (!document.hidden) return; if (lavora()) setTimeout(via, 500); else { filo.postMessage({ sveglia: false }); } }; via(); } else if (m.mac && !m.entro) { if (m.stato !== "vivo") { m.stato = "cerco"; aspetta(); } else aspetta(); filo.postMessage({ sveglia: true }); respira(); vedi(); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { dita.molla(); if (m.formato.acceso) { m.formato.acceso = false; manda({ formato: { _0: false } }); mostraLeva(); } const lavora = () => m.invii.length || m.scattando || Object.keys(m.corso).length; const via = () => { if (!document.hidden) return; if (lavora()) setTimeout(via, 500); else { filo.postMessage({ sveglia: false }); } }; via(); } else if (m.mac && !m.entro) { if (m.stato !== "vivo") { m.stato = "cerco"; aspetta(); } else aspetta(); filo.postMessage({ sveglia: true }); respira(); vedi(); } });
 document.addEventListener("touchstart", () => {}, { passive: true }); document.addEventListener("gesturestart", (e) => e.preventDefault());
 
 async function comincia() {
