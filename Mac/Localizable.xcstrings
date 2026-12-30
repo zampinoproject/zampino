@@ -946,23 +946,6 @@
         }
       }
     },
-    "C’è Zampino %@: scaricalo…": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zampino %@ Is Out: Get It…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "C’è Zampino %@: scaricalo…"
-          }
-        }
-      }
-    },
     "C’è una versione nuova": {
       "localizations": {
         "en": {
@@ -1208,6 +1191,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Finché vuoi"
+          }
+        }
+      }
+    },
+    "Formato da telefono": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone-friendly format"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formato da telefono"
           }
         }
       }
@@ -2181,22 +2181,6 @@
         }
       }
     },
-    "Scarica Zampino %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Download Zampino %@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scarica Zampino %@"
-          }
-        }
-      }
-    },
     "Schermata %@ alle %@": {
       "extractionState": "manual",
       "localizations": {
@@ -2291,6 +2275,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se esci, il telefono non può più comandare questo Mac."
+          }
+        }
+      }
+    },
+    "Se il monitor è enorme e davanti non c’è nessuno. Tocca il mouse e torna com’era.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When the monitor is huge and nobody’s there. Touch the mouse and it goes right back."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se il monitor è enorme e davanti non c’è nessuno. Tocca il mouse e torna com’era."
           }
         }
       }
@@ -3249,6 +3250,193 @@
           "stringUnit": {
             "state": "translated",
             "value": "“%@” serve al Mac dov’è."
+          }
+        }
+      }
+    },
+    "Aggiorna a Zampino %@…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update to Zampino %@…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna a Zampino %@…"
+          }
+        }
+      }
+    },
+    "Aggiorna a Zampino %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update to Zampino %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna a Zampino %@"
+          }
+        }
+      }
+    },
+    "C’è Zampino %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zampino %@ is here"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’è Zampino %@"
+          }
+        }
+      }
+    },
+    "Aggiorna": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna"
+          }
+        }
+      }
+    },
+    "Scaricalo a mano": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download it yourself"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scaricalo a mano"
+          }
+        }
+      }
+    },
+    "Ci metto poco. Poi macOS ti chiede la password.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It’s quick. Then macOS asks for your password."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ci metto poco. Poi macOS ti chiede la password."
+          }
+        }
+      }
+    },
+    "Lo scarico…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo scarico…"
+          }
+        }
+      }
+    },
+    "Lo metto al suo posto, poi mi riapro.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Putting it in place, then I’ll reopen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo metto al suo posto, poi mi riapro."
+          }
+        }
+      }
+    },
+    "Non riesco a scaricarlo. Guarda se il Mac è su internet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can’t download it. Check that the Mac is online."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non riesco a scaricarlo. Guarda se il Mac è su internet."
+          }
+        }
+      }
+    },
+    "Il file scaricato non mi convince: non l’ho installato.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The downloaded file doesn’t look right, so I didn’t install it."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il file scaricato non mi convince: non l’ho installato."
+          }
+        }
+      }
+    },
+    "Qui non riesco a sostituirmi. Mettimi nelle Applicazioni.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can’t replace myself here. Move me to Applications."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui non riesco a sostituirmi. Mettimi nelle Applicazioni."
           }
         }
       }

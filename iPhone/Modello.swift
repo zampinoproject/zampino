@@ -23,6 +23,12 @@ enum Pagina: Hashable { case plancia, mac, app, file }
     var nomeMac: String { mio?.nome ?? "Mac" }
     /// La fotocamera aperta per inquadrare il codice.
     var inquadro = false
+    /// La finestra con cui il Mac sta chiedendo qualcosa, e quella messa da parte con la X: sul Mac resta aperta.
+    private(set) var domanda: Domanda?
+    private(set) var ignorata: String?
+    /// Il tasto appena premuto, finché il Mac non dice com'è andata.
+    private(set) var rispondo: Int?
+    var daVedere: Domanda? { stato == .collegato && domanda?.id != ignorata ? domanda : nil }
     private(set) var davanti = AppMac(id: "", nome: "Mac")
     private(set) var programmi: [AppMac] = []
     private(set) var icone: [String: UIImage] = [:]
@@ -290,7 +296,7 @@ enum Pagina: Hashable { case plancia, mac, app, file }
         else if let h = c.rete.currentPath?.remoteEndpoint, case .hostPort(let o, _) = h { segna { $0.ip = "\(o)" } }
     }
     private func caduto(_ c: Canale) {
-        c.chiudi(); canale = nil; lontano = false; perso = .now; tastiera = false; fuoco = nil; archivio.interrompi()
+        c.chiudi(); canale = nil; lontano = false; domanda = nil; rispondo = nil; perso = .now; tastiera = false; fuoco = nil; archivio.interrompi()
         guard stato == .collegato, let k = chiave else { return }
         if spento != nil { stato = .nonTrovato; return }
         riprendo = true; prova(k, lontane: false); prova(k, lontane: true)
@@ -304,7 +310,7 @@ enum Pagina: Hashable { case plancia, mac, app, file }
             if p != protocollo { di(p > protocollo ? L("Sul Mac c’è uno Zampino più nuovo: aggiorna anche questo.") : L("Sul Mac c’è uno Zampino vecchio: aggiornalo da getzampino.com."), guarda: false) }
             else if !scadenzaDetta, let f = Scadenza.vicina { scadenzaDetta = true; di(L("Zampino scade \(f.formatted(.relative(presentation: .named))): ricollega il cavo e reinstallalo."), guarda: false) }
             else { ricorda() }
-            manda(.icone(iconeMie.segni)); manda(.elencoApp)
+            manda(.icone(iconeMie.segni)); manda(.elencoApp); manda(.domande)
             guardo = false; guardaSchermo(); pulendo = nil
             ascolto = false; ascolta(); if comeSta { pulizie = .cerco; manda(.pulizie) }
         case .davanti(let a): withAnimation(.smooth(duration: 0.6)) { davanti = a }; if pagina == .plancia { chiediMenu() }
@@ -325,6 +331,7 @@ enum Pagina: Hashable { case plancia, mac, app, file }
         case .freccia(let x, let y, let l, let a, let n): if guardo { freccia.vera(CGPoint(x: x, y: y), CGSize(width: l, height: a), contate: n) }
         case .forma(let d, let l, let a, let x, let y): if guardo { freccia.veste(d, CGSize(width: l, height: a), CGPoint(x: x, y: y)) }
         case .occhi(let o): occhi = o
+        case .domanda(let d): chiede(d)
         case .veglia(let v, let g): withAnimation(.smooth(duration: 0.3)) { veglia = v; vegliaFine = v?.restano.map { .now + $0 }; giaSveglio = g }
         case .schermoFermato: withAnimation(.smooth(duration: 0.35)) { schermo = false }; di(L("Lo schermo è stato fermato dal Mac."))
         case .salute(var s):
@@ -367,6 +374,23 @@ enum Pagina: Hashable { case plancia, mac, app, file }
         s = s / peso * 0.62
         return Color(red: s.x, green: s.y, blue: s.z)
     }
+
+    // MARK: Il Mac chiede qualcosa
+
+    private func chiede(_ d: Domanda?) {
+        if d?.id != domanda?.id || d?.dura == true { rispondo = nil }
+        if d == nil { ignorata = nil }
+        if let d, d.id != domanda?.id, d.id != ignorata { tastiera = false; UINotificationFeedbackGenerator().notificationOccurred(.warning) }
+        domanda = d
+    }
+    func rispondi(_ n: Int) {
+        guard let d = domanda, rispondo == nil else { return }
+        rispondo = n; UIImpactFeedbackGenerator(style: .light).impactOccurred(); manda(.rispondi(id: d.id, tasto: n))
+        Task { try? await Task.sleep(for: .seconds(5)); if domanda?.id == d.id { rispondo = nil } }
+    }
+    func ignora() { ignorata = domanda?.id }
+    func riprendiDomanda() { ignorata = nil }
+    func domandaSulloSchermo() { ignora(); comeSta = false; pagina = .mac; withAnimation(.smooth(duration: 0.35)) { schermo = true } }
 
     // MARK: Comandi
 
@@ -504,6 +528,9 @@ extension Modello {
         case "app": m.pagina = .app; m.usa("com.apple.Safari")
         case "file": m.pagina = .file; m.usa("com.apple.podcasts")
         case "comesta": m.usa("com.apple.Maps"); Task { try? await Task.sleep(for: .seconds(1)); let p = m.pulizie; m.comeSta = true; m.pulizie = p }
+        case "permesso", "password":
+            m.usa("com.apple.Safari"); switch ProcessInfo.processInfo.environment["ZAMPINO_PAGINA"] { case "mac": m.pagina = .mac; case "app": m.pagina = .app; case "file": m.pagina = .file; default: break }; let it = Locale.current.language.languageCode?.identifier == "it", w = p == "password"
+            Task { try? await Task.sleep(for: .seconds(1)); m.chiede(Domanda(id: "finta", titolo: w ? it ? "“Foto” vuole fare delle modifiche." : "“Photos” wants to make changes." : it ? "“Foto” vorrebbe accedere ai file nella cartella Scrivania." : "“Photos” would like to access files in your Desktop folder.", testo: w ? it ? "Inserisci la password per consentirlo." : "Enter your password to allow this." : it ? "Ti serve per importare le immagini che tieni lì." : "It needs this to import the pictures you keep there.", tasti: it ? ["Non consentire", "Consenti"] : ["Don’t Allow", "Allow"], primo: 1, app: "com.apple.Photos", campi: w)); if ProcessInfo.processInfo.environment["ZAMPINO_IGNORATA"] != nil { m.ignora() } }
         case "spento": m.usa("com.apple.iBooksX"); m.veglia = Veglia(restano: 9_000, tutti: 10_800, chiuso: true, batteria: true, schermo: false, poiSpegni: true); m.vegliaFine = .now + 9_000; Task { try? await Task.sleep(for: .seconds(1)); m.chiediSpegni = true }
         default: m.usa("com.apple.Music")
         }

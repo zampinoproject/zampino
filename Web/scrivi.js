@@ -30,7 +30,7 @@ export class Specchio {
       });
     }
     area.addEventListener("compositionstart", () => { this.#compone = true; }); area.addEventListener("compositionend", () => { this.#compone = false; this.#cambiato(); });
-    area.addEventListener("input", (e) => { this.#misura(); if (!this.#compone && !e.isComposing) this.#cambiato(); });
+    area.addEventListener("input", (e) => { this.misura(); if (!this.#compone && !e.isComposing) this.#cambiato(); });
     document.addEventListener("selectionchange", () => { if (document.activeElement === area) this.#mosso(); });
     // Le password non si specchiano: il Mac non le racconta. Partono lettera per lettera.
     chiave.addEventListener("input", () => { const ora = chiave.value, m = modifica(this.#segreta, ora, ora.length); if (m.via) this.manda({ cancella: { _0: quante(m.via) } }); if (m.nuovo) this.manda({ testo: { _0: m.nuovo } }); this.#segreta = ora; });
@@ -39,7 +39,7 @@ export class Specchio {
   get campo() { return this.fuoco?.segreto ? this.chiave : this.area; }
   get #specchia() { return this.fuoco?.testo !== null && this.fuoco?.testo !== undefined; }
   #invio() { this.manda({ tasto: { _0: 36, _1: this.tasti() } }); this.scritto(); this.usati(); if (!this.#specchia) this.#metti("", 0, 0); this.chiave.value = this.#segreta = ""; }
-  #misura() { this.area.style.height = "0"; this.area.style.height = Math.min(Math.max(this.area.scrollHeight, 28), 104) + "px"; }
+  misura() { const a = this.area, su = a.scrollTop; a.style.height = "0"; a.style.height = Math.min(Math.max(a.scrollHeight, 28), 96) + "px"; a.scrollTop = a.selectionEnd === a.value.length ? a.scrollHeight : su; } // chi scrive in fondo deve vedere quello che scrive
 
   /** Dal Mac al telefono. */
   allinea(f) {
@@ -50,7 +50,7 @@ export class Specchio {
   }
   #metti(t, da, l) {
     const a = this.area; if (a.value === t && a.selectionStart === da && a.selectionEnd === da + l) { this.#prima = t; this.#sel = [da, l]; return; }
-    if (a.value !== t) a.value = t; this.#prima = t; this.#sel = [da, l]; if (document.activeElement === a) a.setSelectionRange(da, da + l); this.#misura();
+    if (a.value !== t) a.value = t; this.#prima = t; this.#sel = [da, l]; if (document.activeElement === a) a.setSelectionRange(da, da + l); this.misura();
   }
   /** Dal telefono al Mac. */
   #cambiato() {

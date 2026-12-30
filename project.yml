@@ -9,8 +9,8 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: "1.3"
-    CURRENT_PROJECT_VERSION: "5"
+    MARKETING_VERSION: "1.4"
+    CURRENT_PROJECT_VERSION: "6"
 targets:
   Zampino:
     type: application
@@ -19,8 +19,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.getzampino.app
-        MARKETING_VERSION: "1.1.1"
-        CURRENT_PROJECT_VERSION: "5"
+        MARKETING_VERSION: "1.2"
+        CURRENT_PROJECT_VERSION: "6"
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     info:

@@ -34,6 +34,10 @@ enum Ripresa {
         let n = tentativi + 1; d.set(accensione, forKey: "ripresaAccensione"); d.set(n, forKey: "ripresaTentativi")
         Logger(subsystem: firma, category: "permessi").notice("macOS non riconosce un permesso già dato: mi riapro, tentativo \(n, privacy: .public)")
         d.set(true, forKey: "riaperto")
+        riavvia()
+    }
+    /// Si chiude e torna. Serve anche dopo un aggiornamento.
+    static func riavvia() {
         let p = Process(); p.executableURL = URL(fileURLWithPath: "/bin/sh")
         // Appena un'app si chiude macOS a volte la crede ancora aperta e non la riapre: si insiste finché non c'è davvero.
         let giro = "while /bin/kill -0 \"$0\" 2>/dev/null; do /bin/sleep 0.3; done; for i in 1 2 3 4 5 6 7 8 9 10; do /bin/sleep 1; /usr/bin/open -g \"$1\"; /bin/sleep 1.5; /usr/bin/pgrep -f \"^$2\" >/dev/null && exit 0; done"

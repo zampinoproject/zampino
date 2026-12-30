@@ -29,6 +29,7 @@ Usually you need one app for the mouse, one for the screen, one for files, one t
 - **Moves files.** From the Mac to the phone and back. Screenshots too.
 - **Keeps it all handy.** The Dash: music, volume, brightness and your favorite actions, in the order you like.
 - **Says how the Mac is doing.** Battery, heat, memory, and what can go. You decide.
+- **Answers permission requests.** The Mac asks if an app can read a folder? Its window shows up on your phone and you decide from there. If it needs your password, you type it on the Mac.
 - **Puts it to bed.** Sleep, shut down, or awake as long as you need with a timer.
 - **Works away from home too.** The Mac stays connected to the internet, you're on mobile data.
 

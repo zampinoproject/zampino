@@ -1,5 +1,5 @@
 // Zampino dal browser: le pagine. Il filo con il Mac sta in filo.js, i gesti in dita.js, la tastiera in scrivi.js.
-import { BIANCO, chiedi, colpetto, css, diFile, Dire, disegno, fermo, foglio, h, ic, L, menu, mescola, premuto, stringi } from "./base.js";
+import { BIANCO, chiedi, colpetto, css, diFile, Dire, disegno, fermo, finestraMac, foglio, h, ic, L, menu, mescola, premuto, stringi } from "./base.js";
 import { Dita, Freccia, prepara, Tappeto, zampa, Zoom } from "./dita.js";
 import { Specchio } from "./scrivi.js";
 
@@ -56,7 +56,7 @@ filo.onmessage = ({ data: d }) => {
 let orologi = [];
 function stato(d) {
   if (d.stato === "vivo") { orologi.forEach(clearTimeout); m.giro = d.giro; m.lontano = d.lontano; m.stato = "vivo"; m.riprendo = false; m.spento = null; freccia.daCapo(); if (m.entro) m.stato = "entro"; }
-  else if (d.stato === "giu") { if (m.entro) return; m.riprendo = m.stato === "vivo"; m.tastiera = false; m.fuoco = null; interrompi(); aspetta(); }
+  else if (d.stato === "giu") { if (m.entro) return; m.riprendo = m.stato === "vivo"; m.tastiera = false; m.fuoco = null; m.domanda = null; mostraDomanda(); interrompi(); aspetta(); }
   else if (d.stato === "solo") { m.solo = true; if (m.entro) scaduto(); else if (m.stato === "cerco") orologi.push(setTimeout(() => { if (m.stato === "cerco") { m.stato = "assente"; vedi(); } }, 1200)); }
   else if (d.stato === "pieno") { m.pieno = true; if (m.stato === "cerco") m.stato = "assente"; }
   else if (d.stato === "su") m.solo = false;
@@ -85,7 +85,7 @@ const chiama = (x, saluto) => filo.postMessage({ chi: { mac: x.mac, sigla: x.sig
 async function scegli(id) {
   const x = m.macs.find((a) => a.id === id) ?? m.macs[0]; if (!x) return; Object.assign(m, vuoto(), { mac: x, entro: false, spento: null, pieno: false, solo: false, strada: [], scelte: null, stato: "cerco" }); nota.scrivi("mac", x.id); colora();
   for (const { id: a, segno, blob } of await icone(x.id)) { m.icone[a] = URL.createObjectURL(blob); m.segni[a] = segno; }
-  aspetta(); chiama(x, { ciao: { nome: iphone ? L("iPhone, dal browser") : android ? L("Android, dal browser") : L("Un browser"), chi: esa(x.sigla), sigillo: x.sigillo, protocollo: PROTOCOLLO } }); tutto(); vedi();
+  m.domanda = null; mostraDomanda(); aspetta(); chiama(x, { ciao: { nome: iphone ? L("iPhone, dal browser") : android ? L("Android, dal browser") : L("Un browser"), chi: esa(x.sigla), sigillo: x.sigillo, protocollo: PROTOCOLLO } }); tutto(); vedi();
 }
 const icone = async (mac) => (await nel("icone", "readonly", (s) => s.getAll(IDBKeyRange.bound(mac + "/", mac + "/\uffff"))) ?? []);
 /** Inquadrato il codice: ci si fa dare la chiave vera. Con `stanza` si arriva dall'icona sulla schermata Home. */
@@ -112,7 +112,7 @@ const notizie = {
   benvenuto(b) {
     Object.assign(m, { mani: b.mani, occhi: b.occhi, inviati: 0, visto: 0, luce: null, spegnendo: false, pulendo: null }); if (m.mac && b.nome !== m.mac.nome) { m.mac.nome = b.nome; tieni(m.mac); } primoFuoco = true;
     if (b.protocollo !== PROTOCOLLO) di(b.protocollo > PROTOCOLLO ? L("Ricarica la pagina: sul Mac c’è uno Zampino più nuovo.") : L("Sul Mac c’è uno Zampino vecchio: aggiornalo da getzampino.com."));
-    manda({ icone: { _0: m.segni } }); manda({ elencoApp: {} }); guardo = ascolto = false; guarda(); ascolta(); if (m.pagina === "file") apriQui(); sveglio(); vedi(); tutto();
+    manda({ icone: { _0: m.segni } }); manda({ elencoApp: {} }); manda({ domande: {} }); guardo = ascolto = false; guarda(); ascolta(); if (m.pagina === "file") apriQui(); sveglio(); vedi(); tutto();
     if (m.nuovo) { m.nuovo = false; if (iphone || android) setTimeout(schermataHome, 1800); }
   },
   davanti({ _0: a }) { const cambia = a.id !== m.davanti.id; m.davanti = a; colora(); disegnaDavanti(); if (cambia) chiediMenu(); },
@@ -146,8 +146,24 @@ const notizie = {
   spengo({ daSolo }) { m.spento = { quando: new Date(), daSolo }; m.spegnendo = false; $$("dialog").forEach((d) => d.chiudi?.()); },
   nonSpengo({ _0: a }) { m.spegnendo = false; m.suSpegni?.(); chiedi({ titolo: L("%@ ha qualcosa da salvare", a[0] ?? L("Un’app")), testo: L("Se lo spegni adesso, quello che non è salvato si perde."), si: L("Spegni comunque"), no: L("Lascialo acceso"), rosso: true }).then((si) => { if (si) { m.spegnendo = true; manda({ spegniComunque: {} }); m.suSpegni?.(); } }); },
   veglia({ _0: v = null, gia }) { m.veglia = v; m.vegliaFine = v?.restano ? Date.now() + v.restano * 1000 : null; m.gia = gia; disegnaStato(); m.suSpegni?.(); },
+  domanda({ _0: d = null }) { if (d && d.id !== m.domanda?.id && d.id !== m.ignorata) { colpetto(); scrivi(false); } m.domanda = d; if (!d) m.ignorata = null; mostraDomanda(); },
   schermoFermato() { m.schermo = false; nota.scrivi("schermo", false); guarda(); disponi(); di(L("Lo schermo è stato fermato dal Mac.")); },
 };
+/** Una domanda del Mac: la sua finestra, o un tasto per riprenderla se la si è messa da parte. */
+let finestra = null;
+const sospesa = h("button.sospesa.vetro", { hidden: true, onclick: () => { m.ignorata = null; mostraDomanda(); } }, ic("avviso"), h("span", {}, L("Il Mac aspetta una risposta")));
+function mostraDomanda() {
+  const d = m.stato === "vivo" ? m.domanda : null, v = d && d.id !== m.ignorata ? d : null, k = v && v.id + v.dura;
+  if (finestra && finestra.k !== k) { finestra.chiudi(); finestra = null; }
+  if (v && !finestra) {
+    const via = () => { m.ignorata = v.id; mostraDomanda(); };
+    const f = finestra = finestraMac(v, { icona: v.app && m.icone[v.app], ignora: via,
+      rispondi: (i) => { manda({ rispondi: { id: v.id, tasto: i } }); setTimeout(() => { if (finestra === f) { f.chiudi(); finestra = null; mostraDomanda(); } }, 5000); },
+      schermo: () => { via(); $$("dialog").forEach((x) => x.chiudi?.()); m.schermo = true; vai("mac"); guarda(); disponi(); } });
+    f.k = k;
+  }
+  sospesa.hidden = !d || !!v; if (!sospesa.isConnected) $("#app").append(sospesa);
+}
 const chiediMenu = () => { if (m.davanti.id && m.pagina === "plancia") manda({ menu: { _0: m.davanti.id } }); };
 /** Lo schermo viaggia solo mentre lo si guarda, e il Mac racconta come sta solo se qualcuno ascolta. */
 function guarda() { const v = m.schermo && m.pagina === "mac" && !document.hidden; if (v === guardo || m.stato !== "vivo") return; guardo = v; freccia.via(); if (!v) { m.misura = null; mostraSchermo(); } manda({ schermo: { _0: v } }); }
@@ -384,7 +400,7 @@ function disponi() {
   if (m.pagina !== "mac") return; const W = mac.clientWidth, H = mac.clientHeight, cima = $(".cima", mac).getBoundingClientRect(), su = mac.getBoundingClientRect(), f = m.misura ? m.misura[0] / m.misura[1] : 1.54, barra = $("nav").getBoundingClientRect(), largo = sdraiato();
   schermo.hidden = !m.schermo; lezione.hidden = m.schermo || m.tastiera || largo || !nota.leggi("istruzioni", true);
   const y0 = cima.bottom - su.top + 8, fine = m.tastiera ? striscia.getBoundingClientRect().top - su.top : largo ? H : barra.top - su.top;
-  if (m.schermo) { let w, a, x, y; if (largo) { x = Math.max(12, isola() - 8); a = Math.min(fine - 16, ((cima.width ? cima.left - su.left : W) - x - 12) / f); w = a * f; y = (fine - a) / 2; } else { w = Math.min(W - 20, Math.max(80, fine - y0 - (m.tastiera ? 8 : 90)) * f); a = w / f; x = (W - w) / 2; y = y0 + 2; } Object.assign(schermo.style, { width: w + "px", height: a + "px", left: x + "px", top: y + "px" }); schermo.style.opacity = w < 60 ? 0 : 1; zoom.posa(); freccia.posa(); mac.style.setProperty("--dopo", x + w + 12 + "px"); }
+  if (m.schermo) { let w, a, x, y; if (largo) { x = Math.max(12, isola() - 8); a = Math.min(Math.max(0, fine - 16), ((cima.width ? cima.left - su.left : W) - x - 12) / f); w = a * f; y = (fine - a) / 2; } else { w = Math.min(W - 20, Math.max(80, fine - y0 - (m.tastiera ? 8 : 90)) * f); a = w / f; x = (W - w) / 2; y = y0 + 2; } Object.assign(schermo.style, { width: w + "px", height: a + "px", left: x + "px", top: y + "px" }); schermo.style.opacity = w < 60 ? 0 : 1; zoom.posa(); freccia.posa(); mac.style.setProperty("--dopo", x + w + 12 + "px"); }
   tappeto.zona = largo || m.tastiera ? [0, 0] : [(m.schermo ? schermo.offsetTop + schermo.offsetHeight : y0) + 12, fine - 14]; tappeto.sveglia();
 }
 /** Apre o chiude la riga per scrivere. Se è il Mac ad aprirla, Safari non fa salire la tastiera finché non si tocca la riga. */
@@ -523,11 +539,11 @@ function tutto() { disegnaStato(); disegnaDavanti(); disegnaAzioni(); disegnaApp
 $("#app").append(plancia, mac, app, file, barra, h("div.riprendo.vetro", { hidden: true, role: "status" }, h("div.giro"), L("Cambio strada…")), h("div.vetro", { id: "mani", hidden: true }, ic("dito"), h("p", {}, L("Sul Mac apri Zampino e attiva “Muovere mouse e tasti”."))), avviso, noticina, attesa, daFoto, daFile);
 
 /* La tastiera del telefono copre la pagina senza dirlo: ci si stringe nello spazio che resta. */
-const vv = visualViewport, adatta = () => { const a = $("#app"), copre = vv && innerHeight - vv.height > 120 && vv.scale < 1.02; a.style.height = copre ? vv.height + "px" : ""; a.style.bottom = copre ? "auto" : ""; a.style.transform = copre && vv.offsetTop ? `translateY(${vv.offsetTop}px)` : ""; a.classList.toggle("stretta", !!copre); if (!copre && scrollY) scrollTo(0, 0); disponi(); livelli(); };
+const vv = visualViewport, adatta = () => { const a = $("#app"), copre = vv && innerHeight - vv.height > 120 && vv.scale < 1.02; a.style.height = copre ? vv.height + "px" : ""; a.style.bottom = copre ? "auto" : ""; a.style.transform = copre && vv.offsetTop ? `translateY(${vv.offsetTop}px)` : ""; a.classList.toggle("stretta", !!copre); copre ? a.style.setProperty("--vista", vv.height + "px") : a.style.removeProperty("--vista"); if (!copre && scrollY) scrollTo(0, 0); disponi(); livelli(); };
 let altezza = 0; setInterval(() => { if (vv && m.tastiera && !document.hidden && vv.height !== altezza) { altezza = vv.height; adatta(); } }, 200); // a volte la tastiera sale senza avvisare
 vv?.addEventListener("resize", adatta); vv?.addEventListener("scroll", adatta); addEventListener("resize", () => { adatta(); respira(); assesta(); });
 // Girando il telefono Safari avvisa quando ha già l'altezza nuova ma ancora la larghezza vecchia: si rifà ogni volta che la pagina cambia davvero misura.
-new ResizeObserver(() => { if (mac.clientWidth) disponi(); }).observe(mac);
+let largo0 = 0; new ResizeObserver(() => { const w = mac.clientWidth; if (!w) return; if (w !== largo0) { largo0 = w; if (m.tastiera) specchio.misura(); } disponi(); }).observe(mac);
 let girato = []; const assesta = () => { girato.forEach(clearTimeout); girato = [120, 400, 900].map((t) => setTimeout(adatta, t)); };
 addEventListener("orientationchange", assesta); matchMedia("(orientation: landscape)").addEventListener("change", assesta);
 document.addEventListener("visibilitychange", () => { if (document.hidden) { dita.molla(); const lavora = () => m.invii.length || m.scattando || Object.keys(m.corso).length; const via = () => { if (!document.hidden) return; if (lavora()) setTimeout(via, 500); else { filo.postMessage({ sveglia: false }); } }; via(); } else if (m.mac && !m.entro) { if (m.stato !== "vivo") { m.stato = "cerco"; aspetta(); } else aspetta(); filo.postMessage({ sveglia: true }); respira(); vedi(); } });

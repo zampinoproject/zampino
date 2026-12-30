@@ -29,6 +29,7 @@ Di solito serve un'app per il mouse, una per lo schermo, una per i file, una che
 - **Sposta i file.** Dal Mac al telefono e dal telefono al Mac. Anche le foto dello schermo.
 - **Tiene tutto a portata.** La Plancia: musica, volume, luce e i comandi che usi di più, nell'ordine che vuoi.
 - **Dice come sta il Mac.** Batteria, calore, memoria, e cosa si può buttare. Decidi tu.
+- **Risponde ai permessi.** Il Mac chiede se un'app può leggere una cartella? La sua finestra arriva sul telefono e decidi da lì. Se serve la password, si scrive sul Mac.
 - **Lo mette a dormire.** Stop, spegnimento, o sveglio finché serve con un timer.
 - **Funziona anche da fuori casa.** Il Mac resta collegato a internet, tu sei con i dati del telefono.
 

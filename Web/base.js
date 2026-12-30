@@ -84,6 +84,18 @@ export function chiedi({ titolo, testo, si, no = L("Annulla"), rosso, scrivi }) 
     apri(d); d.addEventListener("close", () => fatto(false)); c && c.focus();
   });
 }
+/** La finestra con cui il Mac chiede un permesso, com'è là. Toccare fuori non la chiude: si risponde, o la X la mette da parte. */
+export function finestraMac(d, { icona, rispondi, ignora, schermo }) {
+  let pronta = false; const mano = d.campi || d.dura, n = d.tasti.map((_, i) => i);
+  const tasto = (i) => h("button" + (i === d.primo ? ".si" : ""), { onclick: (e) => { if (!pronta) return; for (const b of f.querySelectorAll(".risposte button")) b.disabled = true; e.currentTarget.classList.add("gira"); rispondi(i); } }, d.tasti[i]);
+  const tasti = mano ? [h("button.si", { onclick: () => pronta && schermo() }, L("Vai allo schermo"))] : n.map(tasto);
+  const f = h("dialog.delmac", { role: "alertdialog", "aria-label": d.titolo }, h("header", {}, icona ? h("img", { src: icona, alt: "", onerror: (e) => e.target.replaceWith(ic("avviso")) }) : ic("avviso"), h("button.tondo", { "aria-label": L("Ignora per ora"), onclick: ignora }, ic("ics"))),
+    h("div.detto", {}, h("h2", {}, d.titolo), d.testo && h("p", {}, d.testo), mano && h("p.mano", {}, d.campi ? L("Qui c’è da scrivere: fallo sullo schermo del Mac.") : L("Da qui non si lascia premere: fallo sullo schermo del Mac."))),
+    h("div.risposte" + (!mano && (d.colonna || n.length > 2) ? ".colonna" : ""), {}, ...tasti));
+  f.addEventListener("click", (e) => { if (e.target === f) e.stopImmediatePropagation(); }); f.addEventListener("cancel", (e) => { e.preventDefault(); e.stopImmediatePropagation(); ignora(); });
+  apri(f); const g = f.querySelector(".risposte"); if (!g.classList.contains("colonna") && [...g.children].some((b) => b.scrollWidth > b.clientWidth)) g.classList.add("colonna", "gira-ordine");
+  setTimeout(() => { pronta = true; }, 600); return f;
+}
 /** Un foglio che sale dal basso. Si chiude con la X, toccando fuori o tirandolo giù dalla testa. */
 export function foglio(nome, testa, ...corpo) {
   const x = h("button.tondo.vetro", { "aria-label": L("Chiudi"), onclick: () => d.chiudi() }, ic("ics")), su = h("header", {}, testa, x);

@@ -94,6 +94,10 @@ nonisolated enum Comando: Codable, Sendable, Equatable {
     case spegniComunque
     /// Tenerlo sveglio; vuoto = basta.
     case veglia(Veglia?)
+    /// So far vedere le domande del Mac: mandamele intere, non solo l'avviso.
+    case domande
+    /// Il tasto scelto, contando da zero, in quella domanda e in nessun'altra.
+    case rispondi(id: String, tasto: Int)
 }
 
 nonisolated struct Voce: Codable, Sendable, Identifiable, Hashable {
@@ -157,6 +161,18 @@ nonisolated struct Veglia: Codable, Sendable, Equatable {
     /// È staccato dalla corrente, e senza corrente non lo si voleva sveglio.
     var pausa = false
 }
+/// Una finestra di macOS che aspetta una risposta, com'è sul Mac.
+nonisolated struct Domanda: Codable, Sendable, Equatable {
+    var id: String, titolo: String, testo: String
+    /// Nell'ordine in cui si vedono, e quale è quello messo in risalto.
+    var tasti: [String], primo: Int?, colonna = false
+    /// L'app di cui parla.
+    var app: String?
+    /// C'è da scrivere qualcosa, di solito la password: da qui non si può.
+    var campi = false
+    /// Si è provato a premere e non è servito.
+    var dura = false
+}
 nonisolated struct Batteria: Codable, Sendable, Equatable {
     var livello = 0.0, carica = false, corrente = false
     var minuti: Int?, cicli: Int?, salute: Double?, watt: Double?, gradi: Double?
@@ -211,6 +227,8 @@ nonisolated enum Notizia: Codable, Sendable {
     case occhi(Bool)
     /// Qualcuno ha fermato lo schermo dal Mac.
     case schermoFermato
+    /// La finestra con cui macOS sta chiedendo qualcosa. Vuoto = non c'è più.
+    case domanda(Domanda?)
 }
 
 /// Sul Mac ci sono le chiavi di tutti gli iPhone collegati, sull'iPhone solo la sua.

@@ -113,7 +113,7 @@ nav button[aria-current="page"] { color: var(--l); }
 .campo > div { flex: 1; min-width: 0; display: grid; gap: 1px; } .campo .tocca { display: none; color: var(--l); }
 @media (pointer: coarse) { .scrive:not(.stretta) .tocca { display: block; } .scrive:not(.stretta) #dove { display: none; } }
 .campo small { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 1.35em; }
-.campo textarea, .campo input { width: 100%; font-size: 17px; line-height: 1.35; resize: none; height: 28px; max-height: 104px; padding: 2px 0; }
+.campo textarea, .campo input { width: 100%; font-size: 17px; line-height: 1.35; resize: none; height: 28px; max-height: 96px; padding: 2px 0; }
 .campo > button { width: 44px; height: 44px; display: grid; place-items: center; opacity: .7; }
 .tasti { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
 .tasti button { height: 44px; border-radius: 14px; font-size: 15px; font-weight: 600; display: grid; place-items: center; background: rgba(60,57,57,.94); touch-action: manipulation; }
@@ -228,10 +228,23 @@ ol { list-style: none; padding: 0; counter-reset: n; display: grid; gap: 13px; t
   .raccolta > nav { top: 12px; right: calc(max(var(--dx), 10px) - 8px); translate: 0 0; transform-origin: 50% 24px; transition: scale .34s var(--molla), opacity .2s, visibility .34s; }
   .raccolta:not(.aperta) > nav { scale: .2; opacity: 0; visibility: hidden; pointer-events: none; }
   .aperta #mac .pagine { opacity: 0; }
-  .striscia { right: calc(max(var(--dx), 10px) + 6px); } .avviso { top: 10px; } #mani { bottom: 12px; right: calc(var(--dx) + 90px); } .nota { bottom: 14px; }
+  /* Con la tastiera aperta resta una striscia alta un pollice: testo e tasti stanno fianco a fianco, e i tasti tondi si fanno da parte. */
+  .striscia { right: calc(max(var(--dx), 10px) + 6px); grid-template-columns: minmax(0, 1fr) 250px; align-items: end; } .striscia .tasti { grid-template-columns: repeat(5, 1fr); } .striscia .tasti button { height: clamp(32px, calc((var(--vista, 120px) - 19px) / 2), 44px); }
+  .striscia .campo textarea { max-height: clamp(28px, calc(var(--vista, 120px) - 28px), 104px); max-height: calc(round(down, clamp(23px, var(--vista, 120px) - 32px, 100px), 1.35em) + 4px); } .stretta .striscia { bottom: 7px; } .stretta .campo { padding: 6px 4px 6px 16px; border-radius: 20px; } .stretta #dove { display: none; } .scrive #mac .cima { visibility: hidden; }
+  .avviso { top: 10px; } #mani { bottom: 12px; right: calc(var(--dx) + 90px); } .nota { bottom: 14px; }
   #attesa { flex-direction: row; } .parole { padding: 20px 24px 20px calc(var(--sx) + 30px); max-width: none; flex: 1.5; } .zampona { flex: 1; align-self: end; height: 52vh; } .foglio { max-height: calc(100dvh - 12px); }
 }
 /* Tablet e computer */
 @media (min-width: 700px) and (min-height: 521px) { #plancia { max-width: 620px; margin: 0 auto; justify-content: center; } .testa { flex: 0 1 170px; } .scorre { padding-left: max(18px, calc(50% - 380px)); padding-right: max(18px, calc(50% - 380px)); } .striscia { max-width: 640px; margin: 0 auto; } .foglio { inset: 0; margin: auto; height: fit-content; border-radius: 34px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop { animation-duration: .01ms !important; transition-duration: .01ms !important; } .giro { animation-duration: 2s !important; } .zampona { animation: none; } }
 @media (prefers-reduced-transparency: reduce) { nav.vetro, .avviso.vetro, .nota.vetro, .riprendo.vetro, #mani, .menu, .domanda { background: #2a2727; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* La finestra con cui il Mac chiede un permesso: scura, titolo a sinistra e tasti a capsula, come su macOS */
+.delmac { position: fixed; inset: 0; margin: auto; width: min(340px, calc(100vw - 48px)); height: fit-content; max-height: calc(100dvh - var(--su) - 24px); border-radius: 34px; padding: 20px; background: #202021; box-shadow: inset 0 0 0 .7px rgba(255,255,255,.18), 0 24px 80px rgba(0,0,0,.7); flex-direction: column; gap: 16px; animation: spunta .3s var(--molla); transition: opacity .16s, scale .16s; }
+.delmac[open] { display: flex; } .delmac .detto { text-align: left; } .delmac.via { opacity: 0; scale: .94; } .delmac::backdrop { background: rgba(0,0,0,.58); }
+.delmac header { display: flex; justify-content: space-between; align-items: start; } .delmac header img { width: 58px; height: 58px; } .delmac header > .ic { font-size: 44px; } .delmac .tondo { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; background: rgba(255,255,255,.12); }
+.detto { overflow: hidden auto; min-height: 0; } .delmac h2 { color: #fff; font-size: 17px; line-height: 1.3; font-weight: 650; } .delmac p { font-size: 15px; line-height: 1.38; color: rgba(255,255,255,.85); margin-top: 8px; white-space: pre-line; } .delmac .mano { color: var(--l); font-weight: 550; }
+.risposte { display: flex; gap: 9px; flex: none; } .risposte button { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 6px 12px; border-radius: 23px; background: #3b3b3c; font-size: 16px; font-weight: 550; text-align: center; white-space: nowrap; } .risposte .si { background: #336bf5; color: #fff; }
+.risposte.colonna { flex-direction: column; } .risposte.colonna button { flex: none; white-space: normal; } .risposte.gira-ordine { flex-direction: column-reverse; } .risposte button:disabled { opacity: .5; } .risposte .gira { opacity: 1 !important; animation: batte 1s ease-in-out infinite alternate; }
+@keyframes batte { to { filter: brightness(.65); } }
+.sospesa { position: absolute; z-index: 7; top: calc(var(--su) + 2px); left: 50%; translate: -50% 0; min-height: 36px; padding: 0 14px; border-radius: 22px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; white-space: nowrap; } .sospesa .ic { font-size: 17px; } #app.raccolta .sospesa { top: auto; bottom: calc(var(--barra) + 16px); } .sospesa::after { content: ""; position: absolute; inset: -6px; }

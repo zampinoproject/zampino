@@ -119,6 +119,7 @@ final class Schermo {
     /// Finestre da non far vedere al telefono (l'alone attorno allo schermo).
     var nascoste: () -> Set<CGWindowID> = { [] }
     var suFermato: () -> Void = {}
+    let formato = Formato()
     static func filtro(_ d: SCDisplay, _ c: SCShareableContent, _ n: Set<CGWindowID>) -> SCContentFilter { SCContentFilter(display: d, excludingWindows: c.windows.filter { n.contains($0.windowID) }) }
     func rifaiFiltro() async {
         guard let flusso, let c = try? await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false), let d = c.displays.first(where: { $0.frame == area }) else { return }
@@ -126,7 +127,7 @@ final class Schermo {
     }
 
     #if DEBUG
-    var diProva: String { "flusso \(flusso != nil) voluto \(voluto) parte \(parte) tentativi \(tentativi) | " + regia.diProva }
+    var diProva: String { "flusso \(flusso != nil) voluto \(voluto) parte \(parte) tentativi \(tentativi) | " + regia.diProva + " | " + formato.diProva }
     #endif
     private var leggero = false, freccia = true, voluto = false, parte = false, riprova: Task<Void, Never>?, tentativi = 0
     init() {
@@ -152,7 +153,9 @@ final class Schermo {
     }
     private func cattura(_ l: Bool, _ mostra: Bool) async -> SCStream? {
         // Senza permesso non si chiede niente a macOS: farebbe comparire una domanda sul Mac.
-        guard CGPreflightScreenCaptureAccess(), let c = try? await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false) else { return nil }
+        guard CGPreflightScreenCaptureAccess() else { return nil }
+        await formato.apri()
+        guard let c = try? await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false) else { return nil }
         let m = CGEvent(source: nil)?.location ?? .zero
         guard let d = c.displays.first(where: { $0.frame.contains(m) }) ?? c.displays.first else { return nil }
         area = d.frame
@@ -165,7 +168,7 @@ final class Schermo {
         return s
     }
     private func stacca() { let f = flusso; flusso = nil; if let f { Task { try? await f.stopCapture() } } }
-    func ferma() { voluto = false; riprova?.cancel(); riprova = nil; tentativi = 0; stacca() }
+    func ferma() { voluto = false; formato.chiudi(); riprova?.cancel(); riprova = nil; tentativi = 0; stacca() }
 
     private func caduto(_ quale: ObjectIdentifier, _ apposta: Bool) {
         guard let f = flusso, ObjectIdentifier(f) == quale else { return }

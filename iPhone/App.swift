@@ -32,6 +32,7 @@ struct Radice: View {
     var body: some View {
         @Bindable var a = m.archivio
         Group { pagina(a) }
+            .onChange(of: m.daVedere, initial: true) { Chiede.aggiorna(m) }
             .sheet(isPresented: $m.comeSta) { ComeSta(m: m).navigationTransition(.zoom(sourceID: "comesta", in: spazio)) }
             .fullScreenCover(item: $a.guardata) { VediFoto(a: a, scatto: $0, tinta: m.tinta) }
             .quickLookPreview($a.aperto)
@@ -51,7 +52,8 @@ struct Radice: View {
             .background { Giro(tinta: m.tinta).ignoresSafeArea() }
             .overlay { if fianco { Rotaia(m: m, raccolta: m.pagina == .mac).transition(.move(edge: .trailing).combined(with: .opacity)) } }
             .animation(.smooth(duration: 0.28), value: fianco)
-            .overlay(alignment: .top) { if m.riprendo, m.pagina != .plancia { Riprendo() } else if !m.comeSta { Avviso(m: m).padding(.top, 60) } }
+            .overlay(alignment: .top) { if m.riprendo, m.pagina != .plancia { Riprendo() } else if !m.comeSta { VStack(spacing: 10) { if m.pagina != .mac { InAttesa(m: m) }; Avviso(m: m).padding(.top, m.domanda != nil && m.pagina != .mac ? 0 : 60) } } }
+            .overlay(alignment: .bottom) { if m.pagina == .mac, !m.tastiera { InAttesa(m: m).padding(.bottom, largo ? 16 : 92) } }
             .animation(.smooth(duration: 0.3), value: m.riprendo)
             .overlay(alignment: .bottomLeading) { if let s = a.ultima { Cartolina(a: a, scatto: s, tinta: m.tinta).padding(.leading, 26).padding(.bottom, largo ? 16 : 92).transition(.move(edge: .leading).combined(with: .opacity)) } }
             .overlay(alignment: .center) {

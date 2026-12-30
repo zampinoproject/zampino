@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		00C91EACC3A1E280D45F48C9 /* Rotaia.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA56B2021C97B42CBE5B2EA5 /* Rotaia.swift */; };
 		0810F6297206511AF11630A9 /* Luce.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA64649813C56D048C2E7A2F /* Luce.swift */; };
+		0AFC7266CE179F18ED6AC40D /* Chiede.swift in Sources */ = {isa = PBXBuildFile; fileRef = E820C777D5D59003FA9AA2A2 /* Chiede.swift */; };
+		111CF534E4D2E65076F40913 /* Formato.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FB0E1FDAB3076E7335571B6 /* Formato.swift */; };
 		16079B39EF387ACB5010BB2F /* Freccia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5622943176C42A955CF55BA1 /* Freccia.swift */; };
 		176E3719774E196CC6B4330B /* Promemoria.swift in Sources */ = {isa = PBXBuildFile; fileRef = 329400301C126F04DDA06030 /* Promemoria.swift */; };
 		1E65E06FA20E50945A5B33C1 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 59A5B618FCE2184BADC96DD5 /* InfoPlist.xcstrings */; };
@@ -60,6 +62,7 @@
 		EFF1A40800405C8181A06255 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BC1306BF27588315558E302C /* Assets.xcassets */; };
 		F0752A7B22B52868F0869FAC /* Occhi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33FCA48A036331E1A8A77F9D /* Occhi.swift */; };
 		F0EE79DD8C9C167DACBC738F /* SulMac.swift in Sources */ = {isa = PBXBuildFile; fileRef = A143DC0D79F06858A549304D /* SulMac.swift */; };
+		F3E28D973315DFA15F5D7A68 /* Domande.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F6A7E0F97154D231E1A16A9 /* Domande.swift */; };
 		F613C18BC68979FE94FF24B4 /* Tappeto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C2D8CE0C4A0480CEF054A79 /* Tappeto.swift */; };
 		F71F737F349F7E3DA20FCFE3 /* Archivio.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB735265A77CCBF40F5AC002 /* Archivio.swift */; };
 		F78CF81F64DB6949AE0884AB /* Protocollo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B0845BF767F446F628301EB /* Protocollo.swift */; };
@@ -81,6 +84,7 @@
 		2539416200F33FEA1C81B0A6 /* PaginaFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaginaFile.swift; sourceTree = "<group>"; };
 		27FD4DD72F6B1941F2AC74C8 /* Strade.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Strade.swift; sourceTree = "<group>"; };
 		2E877B8C85D1CB766BD7F66A /* ZampinoMac.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZampinoMac.swift; sourceTree = "<group>"; };
+		2F6A7E0F97154D231E1A16A9 /* Domande.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Domande.swift; sourceTree = "<group>"; };
 		3267C029BF3E4100C0BF2D4E /* Modello.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Modello.swift; sourceTree = "<group>"; };
 		329400301C126F04DDA06030 /* Promemoria.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Promemoria.swift; sourceTree = "<group>"; };
 		33FCA48A036331E1A8A77F9D /* Occhi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Occhi.swift; sourceTree = "<group>"; };
@@ -97,6 +101,7 @@
 		6B0845BF767F446F628301EB /* Protocollo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Protocollo.swift; sourceTree = "<group>"; };
 		6CC27B1D05A0FDC6A8EBF17F /* Zampino.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Zampino.xcconfig; sourceTree = "<group>"; };
 		6D65A094A9DFEB45E66F79C8 /* Insonne.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Insonne.swift; sourceTree = "<group>"; };
+		6FB0E1FDAB3076E7335571B6 /* Formato.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formato.swift; sourceTree = "<group>"; };
 		789750D8CC2CD227A735DEC8 /* Facchino.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Facchino.swift; sourceTree = "<group>"; };
 		7C2B8287A36E29F12B85673F /* Anteprime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Anteprime.swift; sourceTree = "<group>"; };
 		7D00D1DD256BEB3008098356 /* Freccia.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Freccia.swift; sourceTree = "<group>"; };
@@ -122,6 +127,7 @@
 		E26E1E9D253CFA9FE99801DB /* Bordi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bordi.swift; sourceTree = "<group>"; };
 		E45B0EC1AA5BB0AAC40A64BA /* Custode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Custode.swift; sourceTree = "<group>"; };
 		E5A5271176E19A6A4142142B /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		E820C777D5D59003FA9AA2A2 /* Chiede.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chiede.swift; sourceTree = "<group>"; };
 		FDD1B27F0EC0464035DA84AB /* Spegnimento.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spegnimento.swift; sourceTree = "<group>"; };
 		FE4C712BB6949054EC46850D /* Casa.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Casa.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -136,8 +142,10 @@
 				FE4C712BB6949054EC46850D /* Casa.swift */,
 				3D1F6E48BCC99F0BAA24E72F /* Chiavi.swift */,
 				E45B0EC1AA5BB0AAC40A64BA /* Custode.swift */,
+				2F6A7E0F97154D231E1A16A9 /* Domande.swift */,
 				789750D8CC2CD227A735DEC8 /* Facchino.swift */,
 				DF3AB191BD4E768FBF39AE60 /* Finestre.swift */,
+				6FB0E1FDAB3076E7335571B6 /* Formato.swift */,
 				7D00D1DD256BEB3008098356 /* Freccia.swift */,
 				1B0BD876FA2166FC645BFF07 /* FuoriCasa.swift */,
 				2077EAAF0507006F6FDFD8BD /* Info.plist */,
@@ -198,6 +206,7 @@
 				AB735265A77CCBF40F5AC002 /* Archivio.swift */,
 				BC1306BF27588315558E302C /* Assets.xcassets */,
 				E26E1E9D253CFA9FE99801DB /* Bordi.swift */,
+				E820C777D5D59003FA9AA2A2 /* Chiede.swift */,
 				84EF64D44399AD8DA738B8EF /* ComeSta.swift */,
 				5622943176C42A955CF55BA1 /* Freccia.swift */,
 				0608981C35A596E9118ADFF0 /* Giro.swift */,
@@ -340,6 +349,7 @@
 				B969C71F59678B1B88CFBA96 /* App.swift in Sources */,
 				F71F737F349F7E3DA20FCFE3 /* Archivio.swift in Sources */,
 				323A302CF8393715746CD26A /* Bordi.swift in Sources */,
+				0AFC7266CE179F18ED6AC40D /* Chiede.swift in Sources */,
 				53F4471A7FD85E70318FE7CC /* ComeSta.swift in Sources */,
 				16079B39EF387ACB5010BB2F /* Freccia.swift in Sources */,
 				E2F6430026ED7182E055BB6C /* Giro.swift in Sources */,
@@ -373,8 +383,10 @@
 				A8D9CA90CC2FEC466B489E51 /* Casa.swift in Sources */,
 				638270EC4EFE6DDEE3BABFDD /* Chiavi.swift in Sources */,
 				389EACA408942F183827ADA6 /* Custode.swift in Sources */,
+				F3E28D973315DFA15F5D7A68 /* Domande.swift in Sources */,
 				45CAE3C6DC6063EC37DF68D5 /* Facchino.swift in Sources */,
 				2CC4370E83DC696306C33D3E /* Finestre.swift in Sources */,
+				111CF534E4D2E65076F40913 /* Formato.swift in Sources */,
 				981E9E58645185EBB36B006D /* Freccia.swift in Sources */,
 				E2DD503C8DE46006B43A0577 /* FuoriCasa.swift in Sources */,
 				5CDFD3ED37F9FAF2D4142AC2 /* Insonne.swift in Sources */,
@@ -435,7 +447,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -449,7 +461,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.4;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -484,13 +496,13 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				INFOPLIST_FILE = iPhone/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.getzampino.app;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -502,13 +514,13 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				INFOPLIST_FILE = iPhone/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.getzampino.app;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -570,7 +582,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -590,7 +602,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.4;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

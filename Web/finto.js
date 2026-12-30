@@ -23,5 +23,9 @@ export async function recita(m, { tutto, vedi, vai, colora, notizie, comeSta, sp
   tutto(); vai(pagina); vedi(); mostraSchermo();
   if (p === "comesta") { comeSta(new URLSearchParams(location.search).get("parte") ?? "stato"); m.pulizie = pulizie; m.suSalute(); }
   if (p === "spento") { if (new URLSearchParams(location.search).has("corre")) notizie.veglia({ _0: { restano: 9000, tutti: 10800, chiuso: true, batteria: true, schermo: false, poiSpegni: true, pausa: false }, gia: true }); spegnimento(); }
+  if (p === "permesso" || p === "password") {
+    const w = p === "password";
+    setTimeout(() => notizie.domanda({ _0: { id: "finta", titolo: w ? F("“Foto” vuole fare delle modifiche.", "“Photos” wants to make changes.") : F("“Foto” vorrebbe accedere ai file nella cartella Scrivania.", "“Photos” would like to access files in your Desktop folder."), testo: w ? F("Inserisci la password per consentirlo.", "Enter your password to allow this.") : F("Ti serve per importare le immagini che tieni lì.", "It needs this to import the pictures you keep there."), tasti: it ? ["Non consentire", "Consenti"] : ["Don’t Allow", "Allow"], primo: 1, colonna: false, app: "com.apple.Photos", campi: w, dura: false } }), 700);
+  }
   if (p === "tutte") tutteLeAzioni(); if (p === "home") schermataHome(); if (p === "scrivi") { m.fuoco = { id: 1, segreto: false, suggerimento: F("Cerca", "Search") }; tutto(); scrivi(true); disponi(); }
 }

@@ -1,5 +1,10 @@
 // L'inglese. L'italiano sta nel codice: ogni testo si cerca con le sue parole.
 export default {
+"Ignora per ora": "Ignore for now",
+"Qui c’è da scrivere: fallo sullo schermo del Mac.": "This one needs typing: do it on the Mac’s screen.",
+"Da qui non si lascia premere: fallo sullo schermo del Mac.": "It won’t let me press it from here: do it on the Mac’s screen.",
+"Vai allo schermo": "Go to the screen",
+"Il Mac aspetta una risposta": "Your Mac is waiting for an answer",
 " Riaccendilo dal Mac e mi ricollego da solo.": " Turn it on from the Mac and I’ll reconnect on my own.",
 " · da fuori casa": " · away from home",
 "%@ da buttare: guarda in Pulizia": "%@ to throw away: check Cleanup",

@@ -82,7 +82,7 @@ struct Menu: View {
         }
         // Il telefono manda qui chi non l'ha ancora dato.
         if server.custode.permesso != .si { Button("Permetti a Zampino di spegnere il Mac…") { server.custode.permetti() } }
-        if let n = server.novita.nuova { Button("C’è Zampino \(n): scaricalo…") { server.novita.apri() } }
+        if let n = server.novita.nuova { Button("Aggiorna a Zampino \(n)…") { vai(.mac); server.novita.aggiorna() }.disabled(server.novita.lavora) }
         Divider()
         Button("Esci da Zampino") { NSApp.terminate(nil) }.keyboardShortcut("q")
     }

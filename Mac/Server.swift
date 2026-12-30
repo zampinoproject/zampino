@@ -10,6 +10,8 @@ final class Cliente {
     var chi = ""
     var vuoleSchermo = false
     var vuoleSalute = false
+    /// Sa disegnare le finestre con cui il Mac chiede un permesso.
+    var domande = false
     /// La freccia se la disegna da sé: ha bisogno di sapere dov'è, e quanti dei suoi movimenti sono già contati.
     var frecciaSua = false, passi = 0
     /// Cosa non sa aprire, se è un browser.
@@ -114,6 +116,8 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
     let novita = Novita()
     let fuori = FuoriCasa()
     @ObservationIgnored private let schermo = Schermo()
+    /// Se nessuno è davanti al Mac, un monitor enorme passa a un formato che sul telefono si legge.
+    var formatoAttivo = UserDefaults.standard.object(forKey: "formatoTelefono") as? Bool ?? true { didSet { schermo.formato.attivo = formatoAttivo } }
     @ObservationIgnored private let medico = Medico()
     @ObservationIgnored private let alone = Alone()
     @ObservationIgnored private let scopa = Scopa()
@@ -128,6 +132,12 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
     @ObservationIgnored private var volume = -1.0
     @ObservationIgnored private var luce = -1.0
     @ObservationIgnored private var domandaAperta = false
+    /// La finestra di macOS che aspetta una risposta, e quelle che da lontano non si lasciano premere.
+    @ObservationIgnored private var domanda: Domanda?
+    @ObservationIgnored private var dure = Set<String>()
+    @ObservationIgnored private var cercoDomande = false
+    @ObservationIgnored private var cercateQuando = Date.distantPast
+    @ObservationIgnored private var aVuoto = 0
     @ObservationIgnored private var aperte: [String] = []
     @ObservationIgnored private var colori: [String: [Double]] = [:]
 
@@ -264,7 +274,7 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
                     try? "".write(toFile: f, atomically: true, encoding: .utf8)
                     if c.hasPrefix("apri") { Delegato.apri?(); print("finestra:", NSApp.windows.first { $0.identifier?.rawValue.hasPrefix("casa") == true }.map { w in w.orderBack(nil); return w.windowNumber } ?? -1) } else if c.hasPrefix("stanza "), let x = Stanza(rawValue: c.dropFirst(7).trimmingCharacters(in: .whitespacesAndNewlines)) { self.stanza = x } else if c.hasPrefix("finti") {
                         self.telefoni = [Telefono(id: "a", nome: "iPhone di Sofia", visto: .now), Telefono(id: "b", nome: "iPhone di Luca", visto: .now - 7200, web: true), Telefono(id: "c", nome: "Pixel di Marta", visto: .now - 3 * 86400, web: true)]
-                    } else if c.hasPrefix("entra") { self.collegati = ["iPhone di Sofia"]; self.dentro = ["a"] } else if c.hasPrefix("sveglio") { self.insonne.metti(Veglia(restano: 3600)) } else if c.hasPrefix("browser") { self.dalBrowser = true; self.mostraCodice = true } else if c.hasPrefix("codice") { self.dalBrowser = false; self.mostraCodice = true } else if c.hasPrefix("nascondi") { self.mostraCodice = false } else if c.hasPrefix("scollega"), let t = self.telefoni.last { self.scollega(t) } else if c.hasPrefix("si "), let k = Data(testoURL: c.dropFirst(3).trimmingCharacters(in: .whitespacesAndNewlines)) {
+                    } else if c.hasPrefix("entra") { self.collegati = ["iPhone di Sofia"]; self.dentro = ["a"] } else if c.hasPrefix("sveglio") { self.insonne.metti(Veglia(restano: 3600)) } else if c.hasPrefix("browser") { self.dalBrowser = true; self.mostraCodice = true } else if c.hasPrefix("codice") { self.dalBrowser = false; self.mostraCodice = true } else if c.hasPrefix("aggiorna") { self.novita.aggiorna(); try? await Task.sleep(for: .seconds(4)); print("novita:", self.novita.nuova ?? "-", self.novita.passo) } else if c.hasPrefix("mano") { self.schermo.formato.tocca() } else if c.hasPrefix("nascondi") { self.mostraCodice = false } else if c.hasPrefix("scollega"), let t = self.telefoni.last { self.scollega(t) } else if c.hasPrefix("si "), let k = Data(testoURL: c.dropFirst(3).trimmingCharacters(in: .whitespacesAndNewlines)) {
                         self.cassa.salva([impronta(k): k]); self.ritrova() // come dopo il sì, senza la finestra
                     }
                     print("clienti:", self.clienti.map { "\(ObjectIdentifier($0).hashValue % 10000) schermo \($0.vuoleSchermo) lontano \($0.lontano) freccia \($0.frecciaSua) avc \($0.avc)" }, self.schermo.diProva)
@@ -362,6 +372,7 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         guard clienti.contains(where: { $0 === u }) else { return }
         clienti.removeAll { $0 === u }
         Mani.tieni(false) // mai lasciare il tasto premuto se cade la linea
+        if clienti.isEmpty { domanda = nil; dure = []; domandaAperta = false; aVuoto = 0 }
         aggiorna()
     }
     /// Con un iPhone collegato macOS non deve mettere l'app a sonnecchiare: ogni attesa si allungherebbe, e i file andrebbero a passo di lumaca.
@@ -382,6 +393,7 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         }
     }
     private func aggiorna() {
+        if clienti.isEmpty { schermo.formato.salutano() }
         collegati = clienti.map { $0.lontano ? L("\($0.nome), da fuori casa") : $0.nome }
         dentro = Set(clienti.map(\.chi))
         aggiornaAlone()
@@ -414,9 +426,8 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         if inProva, ProcessInfo.processInfo.environment["ZAMPINO_ALONE_PROVA"] == nil { return }
         #endif
         if let davanti { alone.tingi(davanti.colore) }
-        // Solo quando qualcuno sta guardando lo schermo: comandare e basta non accende niente.
-        // Da fuori casa si accende sempre, anche se l'hai spenta: chi è davanti al Mac deve saperlo.
-        alone.accendi(clienti.contains { $0.vuoleSchermo && (aloneAttivo || $0.lontano) })
+        // Solo quando qualcuno sta guardando lo schermo: comandare e basta non accende niente. Se l'hai spenta resta spenta, anche da fuori casa.
+        alone.accendi(aloneAttivo && clienti.contains(where: \.vuoleSchermo))
     }
     private func atutti(_ n: Notizia) { clienti.forEach { $0.canale.manda(n) } }
 
@@ -425,6 +436,7 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         switch m {
         case .ciao(let n, let chi, let s, _):
             guard riconosci(chi, s, String(n.prefix(40))) else { u.canale.chiudi(); via(u); return }
+            schermo.formato.arriva() // prima di svegliare lo schermo: dopo non si saprebbe più se dormiva
             u.nome = String(n.prefix(40)); u.chi = chi; allaPorta.removeAll { $0 === u }
             if !clienti.contains(where: { $0 === u }) { clienti.append(u) }
             aggiorna()
@@ -482,6 +494,8 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         case .mandato(let id): u.consegna(id)
         case .custode(let s): custode.metti(s)
         case .veglia(let v): insonne.metti(v)
+        case .domande: u.domande = true; if let domanda { u.canale.manda(Notizia.domanda(domanda)) }
+        case .rispondi(let id, let n): rispondi(id, n, u)
         case .cartella(let p): Task { let c = await Task.detached { p.isEmpty ? Cartelle.luoghi() : Cartelle.elenco(p) }.value; u.canale.manda(Notizia.cartella(c)) }
         case .elencoApp:
             u.elenco?.cancel()
@@ -535,8 +549,8 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         permessi()
         guard !clienti.isEmpty, let f = Self.inPrimoPiano() else { return }
         let sopra = NSWorkspace.shared.frontmostApplication
-        let domanda = ["com.apple.UserNotificationCenter", "com.apple.SecurityAgent", "com.apple.coreservices.uiagent"].contains(sopra?.bundleIdentifier ?? "")
-        if domanda != domandaAperta { domandaAperta = domanda; if domanda { atutti(.avviso(L("Il Mac ti sta chiedendo qualcosa. Tocca qui per vedere."))) } }
+        let domanda = Domande.chi.contains(sopra?.bundleIdentifier ?? "")
+        cercaDomande(davanti: domanda)
         let id = f.bundleIdentifier ?? "?"
         if id != davanti?.id {
             let c = colori[id] ?? f.icon.map(Programmi.colore) ?? [0.6, 0.6, 0.65]; colori[id] = c
@@ -552,6 +566,37 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
         let a = NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }.compactMap(\.bundleIdentifier).sorted()
         if a != aperte { aperte = a; atutti(.aperte(a)) }
     }
+    // MARK: Il Mac chiede qualcosa
+
+    private func cercaDomande(davanti: Bool) {
+        guard !cercoDomande, Date.now.timeIntervalSince(cercateQuando) > 0.4 else { return }
+        cercateQuando = .now
+        guard maniLibere else { return nuovaDomanda(nil, davanti) }
+        cercoDomande = true; let p = Domande.processi()
+        Task.detached { [weak self] in let d = Domande.leggi(p); await self?.nuovaDomanda(d, davanti) }
+    }
+    private func nuovaDomanda(_ letta: Domanda?, _ davanti: Bool) {
+        cercoDomande = false
+        var d = letta; let prima = domanda?.id
+        if let l = letta { d!.dura = dure.contains(l.id); d!.app = l.id == prima ? domanda?.app : diChi(l.titolo) } else { dure = [] }
+        // C'è, ma non si lascia leggere: si avvisa e basta, come sempre.
+        aVuoto = d == nil && davanti ? aVuoto + 1 : 0
+        let muta = aVuoto > 1, avvisa = L("Il Mac ti sta chiedendo qualcosa. Tocca qui per vedere.")
+        if muta, !domandaAperta { atutti(.avviso(avvisa)) }
+        domandaAperta = muta
+        guard d != domanda else { return }; domanda = d
+        for u in clienti { if u.domande { u.canale.manda(Notizia.domanda(d)) } else if let d, d.id != prima { u.canale.manda(Notizia.avviso(avvisa)) } }
+    }
+    /// L'app nominata fra virgolette nella domanda, se è una di quelle installate: l'iPhone ne ha già l'icona.
+    private func diChi(_ t: String) -> String? {
+        t.matches(of: /[“"«„]([^”"»“]+)[”"»“]/).lazy.compactMap { n in self.programmi.first { $0.0.nome.localizedCaseInsensitiveCompare(String(n.1)) == .orderedSame }?.0.id }.first
+    }
+    private func rispondi(_ id: String, _ n: Int, _ u: Cliente) {
+        guard let domanda, domanda.id == id, !domanda.campi, maniLibere else { u.canale.manda(Notizia.domanda(domanda)); return }
+        let p = Domande.processi()
+        Task { if await !Domande.premi(id, n, p) { dure.insert(id) }; cercateQuando = .distantPast }
+    }
+
     private func nuovoFuoco(_ n: Fuoco?, _ letto: Date) { fuoco = n; clienti.forEach { $0.racconta(n, letto: letto) } }
 
     private static func idAperti() -> Set<String> { Set(NSWorkspace.shared.runningApplications.compactMap { $0.bundleIdentifier?.lowercased() }) }

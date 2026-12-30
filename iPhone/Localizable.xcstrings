@@ -6777,6 +6777,91 @@
           }
         }
       }
+    },
+    "Ignora per ora": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignore for now"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignora per ora"
+          }
+        }
+      }
+    },
+    "Qui c’è da scrivere: fallo sullo schermo del Mac.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This one needs typing: do it on the Mac’s screen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui c’è da scrivere: fallo sullo schermo del Mac."
+          }
+        }
+      }
+    },
+    "Da qui non si lascia premere: fallo sullo schermo del Mac.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It won’t let me press it from here: do it on the Mac’s screen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da qui non si lascia premere: fallo sullo schermo del Mac."
+          }
+        }
+      }
+    },
+    "Vai allo schermo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go to the screen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vai allo schermo"
+          }
+        }
+      }
+    },
+    "Il Mac aspetta una risposta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Mac is waiting for an answer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il Mac aspetta una risposta"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

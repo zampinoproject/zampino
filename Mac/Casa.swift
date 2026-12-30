@@ -108,16 +108,33 @@ struct PaginaMac: View {
                 Text(sotto).font(.title3).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 330, alignment: .leading)
             }
             Spacer(minLength: 12)
-            Button { if mancano > 0 { server.stanza = .permessi } else { server.stanza = .telefoni; server.mostraCodice = true } } label: {
-                Text(mancano > 0 ? "Sistemalo" : "Collega un altro telefono").font(.body.weight(.semibold)).foregroundStyle(.white).padding(.horizontal, 18).frame(height: 38).background(Color.bruno, in: .capsule).contentShape(.capsule)
-            }.buttonStyle(.plain)
+            if server.novita.lavora { ProgressView().controlSize(.regular).tint(Color.bruno).environment(\.colorScheme, .light).frame(height: 38) } else { Button(action: vai) {
+                Text(tasto).font(.body.weight(.semibold)).foregroundStyle(.white).padding(.horizontal, 18).frame(height: 38).background(Color.bruno, in: .capsule).contentShape(.capsule)
+            }.buttonStyle(.plain) }
         }
         .foregroundStyle(Color.bruno).padding(24).frame(maxWidth: .infinity, alignment: .leading).frame(height: 240, alignment: .bottom)
         .background { ZStack { LinearGradient(colors: [.alba, .brace], startPoint: .top, endPoint: .bottom); Puntini() }.clipShape(.rect(cornerRadius: 24)) }
     }
-    private var titolo: LocalizedStringKey { mancano > 0 ? "Manca un permesso" : server.collegati.first.map { "Comanda: \($0)" } ?? "Tutto pronto" }
+    /// Una versione nuova si fa vedere qui, dove si guarda per primo. Un permesso che manca viene prima.
+    private var novita: String? { mancano == 0 || server.novita.lavora ? server.novita.nuova : nil }
+    private var guasto: Bool { [.male(.falso), .male(.posto)].contains(server.novita.passo) }
+    private var tasto: LocalizedStringKey { novita != nil ? guasto ? "Scaricalo a mano" : server.novita.passo == .male(.rete) ? "Riprova" : "Aggiorna" : mancano > 0 ? "Sistemalo" : "Collega un altro telefono" }
+    private func vai() {
+        if novita != nil { if guasto { server.novita.apri() } else { server.novita.aggiorna() } } else if mancano > 0 { server.stanza = .permessi } else { server.stanza = .telefoni; server.mostraCodice = true }
+    }
+    private var racconto: LocalizedStringKey {
+        switch server.novita.passo {
+        case .fermo: "Ci metto poco. Poi macOS ti chiede la password."
+        case .scarico: "Lo scarico…"
+        case .installo: "Lo metto al suo posto, poi mi riapro."
+        case .male(.rete): "Non riesco a scaricarlo. Guarda se il Mac è su internet."
+        case .male(.falso): "Il file scaricato non mi convince: non l’ho installato."
+        case .male(.posto): "Qui non riesco a sostituirmi. Mettimi nelle Applicazioni."
+        }
+    }
+    private var titolo: LocalizedStringKey { if let n = novita { return "C’è Zampino \(n)" }; return mancano > 0 ? "Manca un permesso" : server.collegati.first.map { "Comanda: \($0)" } ?? "Tutto pronto" }
     private var sotto: LocalizedStringKey {
-        !server.maniLibere ? "Il telefono non può ancora muovere il mouse." : !server.occhiAperti ? "Il telefono non può ancora vedere lo schermo."
+        novita != nil ? racconto : !server.maniLibere ? "Il telefono non può ancora muovere il mouse." : !server.occhiAperti ? "Il telefono non può ancora vedere lo schermo."
             : server.collegati.isEmpty ? "Apri Zampino sul telefono: si collega da solo." : "Quello che fai sul telefono succede qui."
     }
 }
@@ -306,10 +323,11 @@ struct PaginaOpzioni: View {
             Section {
                 Toggle(isOn: $allAvvio) { Text("Apri all’avvio del Mac"); Text("Così il telefono lo trova sempre.") }.onChange(of: allAvvio) { _, v in if !inProva { try? v ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister() } }
                 Toggle(isOn: Binding { server.aloneAttivo } set: { server.aloneAttivo = $0 }) { Text("Aura attorno allo schermo"); Text("Si accende quando lo guardi dal telefono. Lì non si vede.") }
+                Toggle(isOn: Binding { server.formatoAttivo } set: { server.formatoAttivo = $0 }) { Text("Formato da telefono"); Text("Se il monitor è enorme e davanti non c’è nessuno. Tocca il mouse e torna com’era.") }
             }
             Section {
                 Toggle(isOn: Binding { server.novita.cerca } set: { server.novita.cerca = $0 }) { Text("Cerca aggiornamenti"); Text("Una volta al giorno chiede a getzampino.com se c’è una versione nuova.") }
-                LabeledContent { if let n = server.novita.nuova { Button("Scarica Zampino \(n)") { server.novita.apri() }.buttonStyle(.borderedProminent).tint(.brace) } else { Text(verbatim: Novita.mia) } } label: { Text(server.novita.nuova == nil ? "Versione" : "C’è una versione nuova") }
+                LabeledContent { if let n = server.novita.nuova { Button("Aggiorna a Zampino \(n)") { server.stanza = .mac; server.novita.aggiorna() }.buttonStyle(.borderedProminent).tint(.brace).disabled(server.novita.lavora) } else { Text(verbatim: Novita.mia) } } label: { Text(server.novita.nuova == nil ? "Versione" : "C’è una versione nuova") }
             }
             Section {
                 LabeledContent("Privacy e note legali") { Button("Leggi") { let it = Bundle.main.preferredLocalizations.first == "it"; if let u = URL(string: "https://getzampino.com/\(it ? "" : "en/")privacy/") { NSWorkspace.shared.open(u) } } }
