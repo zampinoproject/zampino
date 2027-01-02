@@ -90,8 +90,8 @@ nav button[aria-current="page"] { color: var(--l); }
 
 /* Il Mac in mano */
 #mac { scroll-padding-left: var(--sx); }
-/* Con lo schermo dal vivo sotto c'è quasi solo nero: rifare la sfocatura a ogni immagine costerebbe fluidità per niente. */
-.dalvivo nav.vetro { background: rgba(30,26,26,.94); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Sulla pagina del Mac sotto c'è quasi solo nero: rifare la sfocatura a ogni mossa del dito costerebbe fluidità per niente. */
+.dalvivo nav.vetro, .raccolta nav.vetro { background: rgba(30,26,26,.94); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .tappeto { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 #mac .cima { position: absolute; left: calc(16px + var(--sx)); right: calc(16px + var(--dx)); top: calc(var(--su) + 8px); display: flex; gap: 12px; align-items: center; pointer-events: none; }
 #mac .cima > button { pointer-events: auto; }

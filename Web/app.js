@@ -55,10 +55,11 @@ filo.onmessage = ({ data: d }) => {
 };
 let orologi = [];
 function stato(d) {
-  if (d.stato === "vivo") { orologi.forEach(clearTimeout); m.giro = d.giro; m.lontano = d.lontano; m.stato = "vivo"; m.riprendo = false; m.spento = null; freccia.daCapo(); if (m.entro) m.stato = "entro"; }
+  if (d.stato === "vivo") { orologi.forEach(clearTimeout); m.giro = d.giro; m.lontano = d.lontano; m.stato = "vivo"; m.riprendo = false; m.spento = null; freccia.daCapo(); if (m.entro) m.stato = "entro"; else if (m.mac && !!m.mac.fuori !== d.lontano) { m.mac.fuori = d.lontano; tieni(m.mac); } }
   else if (d.stato === "giu") { if (m.entro) return; m.riprendo = m.stato === "vivo"; m.tastiera = false; m.fuoco = null; m.domanda = null; mostraDomanda(); m.formato = { serve: false, acceso: false }; mostraLeva(); interrompi(); aspetta(); }
   else if (d.stato === "solo") { m.solo = true; if (m.entro) scaduto(); else if (m.stato === "cerco") orologi.push(setTimeout(() => { if (m.stato === "cerco") { m.stato = "assente"; vedi(); } }, 1200)); }
   else if (d.stato === "pieno") { m.pieno = true; if (m.stato === "cerco") m.stato = "assente"; }
+  else if (d.stato === "ancora") { if (m.stato !== "vivo") return; orologi.forEach(clearTimeout); m.riprendo = false; guarda(); ascolta(); }
   else if (d.stato === "su") m.solo = false;
   vedi();
 }
@@ -81,11 +82,12 @@ async function nasce(k) {
   const mac = await crypto.subtle.importKey("raw", k, { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]), f = (t) => crypto.subtle.sign("HMAC", mac, te.encode(t));
   return { mac, sigla: new Uint8Array(await crypto.subtle.digest("SHA-256", k)).slice(0, 8), stanza: esa((await f("zampino ponte")).slice(0, 20)), sigillo: a64(await f("zampino ciao")) };
 }
-const chiama = (x, saluto) => filo.postMessage({ chi: { mac: x.mac, sigla: x.sigla, stanza: x.stanza, png: !apple }, ponte: PONTE, saluto, diretta: x.diretta });
+const chiama = (x, saluto) => filo.postMessage({ chi: { mac: x.mac, sigla: x.sigla, stanza: x.stanza, png: !apple }, ponte: PONTE, saluto, diretta: x.diretta, fuori: x.fuori });
 async function scegli(id) {
   const x = m.macs.find((a) => a.id === id) ?? m.macs[0]; if (!x) return; Object.assign(m, vuoto(), { mac: x, entro: false, spento: null, pieno: false, solo: false, strada: [], scelte: null, stato: "cerco" }); nota.scrivi("mac", x.id); colora();
-  for (const { id: a, segno, blob } of await icone(x.id)) { m.icone[a] = URL.createObjectURL(blob); m.segni[a] = segno; }
-  m.domanda = null; mostraDomanda(); aspetta(); chiama(x, { ciao: { nome: iphone ? L("iPhone, dal browser") : android ? L("Android, dal browser") : L("Un browser"), chi: esa(x.sigla), sigillo: x.sigillo, protocollo: PROTOCOLLO } }); tutto(); vedi();
+  // Si chiama subito: le icone messe da parte si rileggono intanto.
+  m.pronte = icone(x.id).then((v) => { if (m.mac === x) for (const { id: a, segno, blob } of v) { m.icone[a] = URL.createObjectURL(blob); m.segni[a] = segno; } });
+  m.domanda = null; mostraDomanda(); aspetta(); chiama(x, { ciao: { nome: iphone ? L("iPhone, dal browser") : android ? L("Android, dal browser") : L("Un browser"), chi: esa(x.sigla), sigillo: x.sigillo, protocollo: PROTOCOLLO } }); vedi(); await m.pronte; if (m.mac === x) tutto();
 }
 const icone = async (mac) => (await nel("icone", "readonly", (s) => s.getAll(IDBKeyRange.bound(mac + "/", mac + "/\uffff"))) ?? []);
 /** Inquadrato il codice: ci si fa dare la chiave vera. Con `stanza` si arriva dall'icona sulla schermata Home. */
@@ -112,7 +114,7 @@ const notizie = {
   benvenuto(b) {
     Object.assign(m, { mani: b.mani, occhi: b.occhi, inviati: 0, visto: 0, luce: null, spegnendo: false, pulendo: null }); if (m.mac && b.nome !== m.mac.nome) { m.mac.nome = b.nome; tieni(m.mac); } primoFuoco = true;
     if (b.protocollo !== PROTOCOLLO) di(b.protocollo > PROTOCOLLO ? L("Ricarica la pagina: sul Mac c’è uno Zampino più nuovo.") : L("Sul Mac c’è uno Zampino vecchio: aggiornalo da getzampino.com."));
-    manda({ icone: { _0: m.segni } }); manda({ elencoApp: {} }); manda({ domande: {} }); guardo = ascolto = false; guarda(); ascolta(); if (m.pagina === "file") apriQui(); sveglio(); vedi(); tutto();
+    (m.pronte ?? Promise.resolve()).then(() => { manda({ icone: { _0: m.segni } }); manda({ elencoApp: {} }); }); manda({ domande: {} }); guardo = ascolto = false; guarda(); ascolta(); if (m.pagina === "file") apriQui(); sveglio(); vedi(); tutto();
     if (m.nuovo) { m.nuovo = false; if (iphone || android) setTimeout(schermataHome, 1800); }
   },
   davanti({ _0: a }) { const cambia = a.id !== m.davanti.id; m.davanti = a; colora(); disegnaDavanti(); if (cambia) chiediMenu(); },
@@ -398,6 +400,7 @@ const mac = h("section.pagina", { id: "mac", hidden: true }, tela, h("div.cima",
 const tappeto = new Tappeto(tela, livello), specchio = new Specchio(area, segreta, { manda, scritto, inPari: () => m.visto >= m.inviati, tasti: () => [...m.tasti], usati });
 const dita = new Dita(tela, tappeto, { manda, livello, regola });
 const zoom = new Zoom(schermo, dentro, { tocco: (x, y, n) => { manda({ punta: { x, y } }); manda({ clic: { destro: false, volte: n } }); }, lungo: (x, y) => { manda({ punta: { x, y } }); manda({ clic: { destro: true, volte: 1 } }); } });
+const mollaTutto = () => { dita.molla(); zoom.molla(); }; addEventListener("blur", mollaTutto); addEventListener("pagehide", mollaTutto);
 const freccia = new Freccia(frecciaImg, telo, (x, y) => zoom.segui(x, y));
 try { const t = telo.transferControlToOffscreen(); filo.postMessage({ tela: t }, [t]); } catch { m.senzaTela = true; }
 function mostraSchermo() { schermoTasto.classList.toggle("acceso", m.schermo); velo.hidden = m.occhi && !!m.misura && !m.senzaTela; velo.replaceChildren(...(m.senzaTela ? [h("p", {}, L("Questo browser non sa far vedere lo schermo: aggiornalo."))] : !m.occhi ? [ic("occhio"), h("p", {}, L("Sul Mac apri Zampino e attiva “Vedere lo schermo dall’iPhone”."))] : [h("div.giro"), h("p", {}, L("Aspetto lo schermo del Mac"))])); }
@@ -546,7 +549,7 @@ function comeVa() {
 const PAGINE = { plancia, mac, app, file }, NOMI = { plancia: ["Plancia", "quadrante"], mac: ["Mac", "zampa"], app: ["App", "app"], file: ["File", "file"] };
 const barra = h("nav.vetro", { "aria-label": L("Pagine") }, h("i"), Object.entries(NOMI).map(([k, [n, i]]) => h("button", { "data-p": k, onclick: () => { if (m.pagina === k && k === "file" && m.strada.length) { m.strada = []; disegnaFile(); } else vai(k); } }, ic(i), h("span", {}, L(n)))));
 function vai(p) {
-  if (p !== m.pagina) { dita.molla(); if (p !== "mac" && m.tastiera) scrivi(false); m.pagina = p; } raccogli(); $("#app").classList.toggle("raccolta", p === "mac"); nota.scrivi("pagina", p); const n = Object.keys(PAGINE).indexOf(p); barra.style.setProperty("--n", n); for (const b of $$("button", barra)) b.setAttribute("aria-current", b.dataset.p === p ? "page" : "false");
+  if (p !== m.pagina) { mollaTutto(); if (p !== "mac" && m.tastiera) scrivi(false); m.pagina = p; } raccogli(); $("#app").classList.toggle("raccolta", p === "mac"); nota.scrivi("pagina", p); const n = Object.keys(PAGINE).indexOf(p); barra.style.setProperty("--n", n); for (const b of $$("button", barra)) b.setAttribute("aria-current", b.dataset.p === p ? "page" : "false");
   vedi(); guarda(); ascolta(); if (p === "plancia") { chiediMenu(); livelli(); } if (p === "app") disegnaApp(); if (p === "file") { disegnaFile(); if (m.stato === "vivo") apriQui(); } if (p === "mac") { disponi(); mostraSchermo(); }
 }
 function tutto() { disegnaStato(); disegnaDavanti(); disegnaAzioni(); disegnaApp(); disegnaFile(); lum.hidden = m.luce === null; livelli(); disponi(); mostraSchermo(); }
@@ -560,7 +563,7 @@ vv?.addEventListener("resize", adatta); vv?.addEventListener("scroll", adatta); 
 let largo0 = 0; new ResizeObserver(() => { const w = mac.clientWidth; if (!w) return; if (w !== largo0) { largo0 = w; if (m.tastiera) specchio.misura(); } disponi(); }).observe(mac);
 let girato = []; const assesta = () => { girato.forEach(clearTimeout); girato = [120, 400, 900].map((t) => setTimeout(adatta, t)); };
 addEventListener("orientationchange", assesta); matchMedia("(orientation: landscape)").addEventListener("change", assesta);
-document.addEventListener("visibilitychange", () => { if (document.hidden) { dita.molla(); if (m.formato.acceso) { m.formato.acceso = false; manda({ formato: { _0: false } }); mostraLeva(); } const lavora = () => m.invii.length || m.scattando || Object.keys(m.corso).length; const via = () => { if (!document.hidden) return; if (lavora()) setTimeout(via, 500); else { filo.postMessage({ sveglia: false }); } }; via(); } else if (m.mac && !m.entro) { if (m.stato !== "vivo") { m.stato = "cerco"; aspetta(); } else aspetta(); filo.postMessage({ sveglia: true }); respira(); vedi(); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { mollaTutto(); if (m.formato.acceso) { m.formato.acceso = false; manda({ formato: { _0: false } }); mostraLeva(); } const lavora = () => m.invii.length || m.scattando || Object.keys(m.corso).length; const via = () => { if (!document.hidden) return; if (lavora()) setTimeout(via, 500); else { filo.postMessage({ sveglia: false }); } }; via(); } else if (m.mac && !m.entro) { if (m.stato !== "vivo") { m.stato = "cerco"; aspetta(); } else aspetta(); filo.postMessage({ sveglia: true }); respira(); vedi(); } });
 document.addEventListener("touchstart", () => {}, { passive: true }); document.addEventListener("gesturestart", (e) => e.preventDefault());
 
 async function comincia() {

@@ -67,7 +67,7 @@ class DalPonte {
   libera() { return this.#fila.length || this.#volo > 1 << 19 ? new Promise((r) => this.#ferme.push(r)) : Promise.resolve(); }
 
   async #saluta() {
-    this.#saluto = true;
+    this.#saluto = true; clearTimeout(this.scade); this.scade = setTimeout(() => this.chiudi(), 7000); // il Mac c'è ma non risponde: si riprova da capo
     const { mac, sigla } = this.chi;
     this.#mia = await cripta.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
     const mia = this.miaPub = new Uint8Array(await cripta.exportKey("raw", this.#mia.publicKey));
@@ -143,13 +143,14 @@ const timbro = async (k, cosa, ...resto) => new Uint8Array(await cripta.sign("HM
 
 /* ---------- Quale strada si usa adesso ---------- */
 
-let chi = null, ponte = "", saluto = null, diretta = null, viva = null, sulPonte = null, gara = null, prove = 0, sveglio = false, riprovo = 0, risposto = 0, giri = 0, volta = 0, toccato = 0, daCasa = false;
+let chi = null, ponte = "", saluto = null, diretta = null, viva = null, sulPonte = null, gara = null, prove = 0, sveglio = false, riprovo = 0, aspetto = 0, tic = 0, fuori = false, giri = 0, volta = 0, toccato = 0, daCasa = false;
 const alla = (m, t) => postMessage(m, t);
 
 function parti() {
   clearTimeout(riprovo); if (!sveglio || !chi) return;
   // A casa non serve internet: se l'indirizzo dell'ultima volta vale ancora, si entra da lì senza passare dal ponte.
-  if (diretta) provaDiretta(); riprovo = setTimeout(salSulPonte, diretta ? 350 : 0);
+  // Se l'ultima volta si passava da fuori, non la si aspetta: si provano insieme, e quella di casa vince appena risponde.
+  if (diretta) provaDiretta(); riprovo = setTimeout(salSulPonte, diretta && !fuori ? 350 : 0);
 }
 function salSulPonte() {
   if (viva || sulPonte || !sveglio) return;
@@ -161,22 +162,23 @@ function provaDiretta() {
   mia.then((l) => { if (gara === mia) gara = null; if (!sveglio || (viva && !viva.lontana) || inViaggio()) l.chiudi(); else adotta(l); alla({ motivo: null }); }, (e) => { if (gara === mia) gara = null; alla({ motivo: [...new Set((e.errors ?? [e]).map((x) => x.name === "Error" ? x.message : `${x.name}: ${x.message}`))].join(" | ") }); });
 }
 function adotta(l) {
-  const vecchia = viva; viva = l; prove = 0; giri = 0; volta++; risposto = performance.now(); clearTimeout(riprovo); video.daCapo();
+  const vecchia = viva; viva = l; prove = 0; giri = 0; volta++; aspetto = 0; fuori = l.lontana; clearTimeout(riprovo); video.daCapo();
   if (!l.lontana && sulPonte && sulPonte !== l) { const p = sulPonte; sulPonte = null; p.chiudi(); } else if (vecchia && vecchia !== l) vecchia.chiudi();
   if (saluto) { comando(saluto); comando({ browser: { avc: !video.hevc, png: chi.png } }); if (l.lontana) comando({ lontano: {} }); comando({ frecciaMia: {} }); }
   alla({ stato: "vivo", lontano: l.lontana, giro: volta });
 }
 function caduta(l) {
   if (l === sulPonte) sulPonte = null;
-  if (l === viva) { viva = null; video.daCapo(); invii.clear(); arrivi.clear(); alla({ stato: "giu" }); prove = 0; }
-  if (!viva && !sulPonte && sveglio) { clearTimeout(riprovo); riprovo = setTimeout(parti, [150, 800, 2000, 5000, 10000][Math.min(prove++, 4)]); }
+  if (l === viva) { viva = null; clearTimeout(sente); sente = 0; video.daCapo(); invii.clear(); arrivi.clear(); alla({ stato: "giu" }); prove = 0; }
+  if (!viva && !sulPonte && sveglio) { clearTimeout(riprovo); riprovo = setTimeout(parti, [150, 500, 1200, 2500, 4000][Math.min(prove++, 4)]); }
 }
 const comando = (m) => viva?.manda(busta(0, testo.encode(JSON.stringify(m))));
 const inViaggio = () => invii.size > 0 || arrivi.size > 0;
 
 function riceve(tipo, corpo, l) {
   if (tipo === DICE) return dice(JSON.parse(leggi.decode(corpo)));
-  if (tipo === CI_SEI) { risposto = performance.now(); if (corpo.length === 8 && l === viva) alla({ viaggio: performance.now() - new DataView(corpo.buffer, corpo.byteOffset).getFloat64(0) }); return; }
+  if (l === viva && (tipo === CI_SEI || l.lontana)) { aspetto = 0; if (sente) { clearTimeout(sente); sente = 0; alla({ stato: "ancora" }); } }
+  if (tipo === CI_SEI) { if (corpo.length === 8 && l === viva) alla({ viaggio: performance.now() - new DataView(corpo.buffer, corpo.byteOffset).getFloat64(0) }); return; }
   if (l !== viva) return;
   if (tipo === 1) video.arriva(corpo);
   else if (tipo === 0) { const n = JSON.parse(leggi.decode(corpo)); if (!file(n)) alla({ n }); }
@@ -187,15 +189,21 @@ function dice(d) {
   if (d.trasloco) alla({ trasloco: d.trasloco });
   if ("diretta" in d) { diretta = d.diretta; alla({ diretta }); if (viva?.lontana || !viva) provaDiretta(); }
 }
+const batte = () => { const b = new Uint8Array(8); new DataView(b.buffer).setFloat64(0, performance.now()); viva.manda(busta(CI_SEI, b)); };
+/** Si torna sulla pagina e il collegamento di prima sembra ancora lì: risponde subito, o se ne fa uno nuovo. */
+let sente = 0; function risponde() { const l = viva; clearTimeout(sente); sente = setTimeout(() => { sente = 0; l.chiudi(); }, 1500); batte(); }
+self.addEventListener("online", () => { if (!sveglio) return; prove = 0; if (viva) risponde(); else if (!sulPonte) parti(); });
+/** Il Mac c'è ancora? Con il dito che si muove lo si chiede ogni secondo, e dopo tre di silenzio si cambia strada invece di restare bloccati. */
 setInterval(() => {
   if (!viva) return;
-  const ora = performance.now(); if (ora - risposto > 9000) return viva.chiudi();
-  const b = new Uint8Array(8); new DataView(b.buffer).setFloat64(0, ora); viva.manda(busta(CI_SEI, b));
+  const ora = performance.now(), usa = ora - toccato < 3000; if (aspetto && ora - aspetto > (usa && !inViaggio() ? 3000 : 9000)) return viva.chiudi();
+  const terzo = ++tic % 3 === 0; if (!terzo && !usa) return; aspetto ||= ora;
+  batte(); if (!terzo) return;
   // Tornati a casa mentre si passava dal ponte: si ricontrolla ogni tanto.
   // Sempre più di rado, e mai mentre il dito si muove: cercare casa non deve rubare niente a chi sta usando il Mac.
   if (viva.lontana && ([1, 6, 20].includes(++giri) || giri % 60 === 0)) daCasa = true;
   if (viva.lontana && daCasa && ora - toccato > 2500) { daCasa = false; viva.manda(busta(CHIEDE, testo.encode("diretta"))); }
-}, 3000);
+}, 1000);
 
 /* ---------- Lo schermo ---------- */
 
@@ -278,10 +286,10 @@ onmessage = async ({ data: m }) => {
   if (m.manda) { const { id, file: f, dentro } = m.manda; invii.set(id, true); fila = fila.then(() => spedisci(id, f, dentro)).catch(() => {}); return; }
   if (m.tela) { video.tela = m.tela; video.c = m.tela.getContext("2d", { alpha: false, desynchronized: true }); return; }
   if (m.chiedi) return viva?.manda(busta(CHIEDE, testo.encode(m.chiedi)));
-  if (m.chi) { await pronto; chi = m.chi; ponte = m.ponte; saluto = m.saluto; diretta = m.diretta ?? null; sveglio = true; [viva, sulPonte].forEach((l) => l?.chiudi()); prove = 0; return parti(); }
+  if (m.chi) { await pronto; chi = m.chi; ponte = m.ponte; saluto = m.saluto; diretta = m.diretta ?? null; fuori = !!m.fuori; sveglio = true; [viva, sulPonte].forEach((l) => l?.chiudi()); prove = 0; return parti(); }
   if (m.sveglia !== undefined) {
     sveglio = m.sveglia; if (!sveglio) { [viva, sulPonte].forEach((l) => l?.chiudi()); clearTimeout(riprovo); return; }
-    prove = 0; parti();
+    prove = 0; if (viva) risponde(); else parti();
   }
   if (m.basta) { sveglio = false; chi = null; [viva, sulPonte].forEach((l) => l?.chiudi()); clearTimeout(riprovo); }
 };

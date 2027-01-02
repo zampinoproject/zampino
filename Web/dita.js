@@ -9,8 +9,15 @@ export function zampa(c, x, y, l, gira, colore) {
   for (const [a, b, r] of [[-0.38, -0.12, -0.42], [-0.14, -0.35, -0.13], [0.14, -0.35, 0.13], [0.38, -0.12, 0.42]]) { c.beginPath(); c.ellipse(a * l, b * l, 0.1 * l, 0.14 * l, r, 0, 7); c.fill(); }
   c.restore();
 }
-export function prepara(t, pezzo) {
-  const d = Math.min(devicePixelRatio || 1, 3), w = t.clientWidth, a = t.clientHeight;
+/** Ogni tanto il telefono non dice che un dito si è alzato, e quello dopo sembrerebbe il secondo: la freccia non si muoverebbe più.
+ * Quante dita ci sono davvero lo sanno i tocchi: quelle in più, le più vecchie, si buttano. */
+function soloVere(el, dita, tolte) {
+  let vere = 0; const guarda = (e) => { if (dita.size <= vere) return; for (const k of dita.keys()) { if (dita.size <= vere) break; dita.delete(k); } tolte(e.timeStamp); };
+  for (const n of ["touchstart", "touchmove"]) el.addEventListener(n, (e) => { vere = e.targetTouches.length; guarda(e); }, { passive: true });
+  for (const n of ["touchend", "touchcancel"]) el.addEventListener(n, (e) => { vere = e.targetTouches.length; setTimeout(() => guarda(e), 80); }, { passive: true });
+}
+export function prepara(t, pezzo, fine = 3) {
+  const d = Math.min(devicePixelRatio || 1, fine), w = t.clientWidth, a = t.clientHeight;
   if (t.width !== Math.round(w * d) || t.height !== Math.round(a * d)) { t.width = Math.round(w * d); t.height = Math.round(a * d); }
   const c = t.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); if (pezzo === undefined) { c.clearRect(0, 0, w, a); return [c, w, a]; }
   c.save(); const [x, y, x2, y2] = pezzo ?? [0, 0, w, a]; c.beginPath(); c.rect(x, y, x2 - x, y2 - y); c.clip(); c.clearRect(x, y, x2 - x, y2 - y); return c;
@@ -55,7 +62,7 @@ export class Tappeto {
     // Se si muove solo il dito, si rifà solo il pezzo che gli sta attorno: il resto è già giusto, e il telefono respira.
     const calmo = !fili.length && !this.impronte.length && !this.#verso, come = calmo ? JSON.stringify([w, a, devicePixelRatio, t, this.zona, LATI.map((l) => this.livello(l))]) : "", qui = punti.map(([x, y]) => [x, y]);
     const pezzo = calmo && come === this.#comera && qui.length + this.#sporco.length ? [...qui, ...this.#sporco].reduce((r, [x, y]) => [Math.min(r[0], x - 142), Math.min(r[1], y - 142), Math.max(r[2], x + 142), Math.max(r[3], y + 142)], [1e9, 1e9, -1e9, -1e9]).map((v, i) => i < 2 ? Math.floor(v) : Math.ceil(v)) : null;
-    this.#comera = come; this.#sporco = qui; const c = prepara(this.tela, pezzo);
+    this.#comera = come; this.#sporco = qui; const c = prepara(this.tela, pezzo, 2); // i puntini non hanno bisogno di più, e il telefono copia meno della metà
     c.fillStyle = css(mescola(t, BIANCO, 0.25), 0.42); c.beginPath(); const vivi = [];
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
       let x = ox + i * PASSO, y = oy + j * PASSO, f = 0, balla = 0, colori = null; if (pezzo && (x < pezzo[0] - 4 || y < pezzo[1] - 4 || x > pezzo[2] + 4 || y > pezzo[3] + 4)) continue;
@@ -98,6 +105,7 @@ export class Dita {
     el.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
     el.addEventListener("pointerdown", (e) => this.#giu(e)); el.addEventListener("pointermove", (e) => this.#muove(e));
     el.addEventListener("pointerup", (e) => this.#su(e, false)); el.addEventListener("pointercancel", (e) => this.#su(e, true));
+    soloVere(el, this.#d, (t) => this.#daCapo(t / 1000));
     el.addEventListener("wheel", (e) => { e.preventDefault(); manda({ scorri: { x: -e.deltaX, y: -e.deltaY } }); }, { passive: false }); el.addEventListener("contextmenu", (e) => e.preventDefault());
   }
   #dove = null; #punto(e) { const r = this.#dove ??= this.el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
@@ -143,6 +151,8 @@ export class Dita {
       this.#scivolo = requestAnimationFrame(via);
     }
   }
+  /** Via le dita che non c'erano: il gesto ricomincia da quelle rimaste. */
+  #daCapo(t) { if (this.#trascina) { this.#trascina = false; this.manda({ tieni: { _0: false } }); } if (this.#bordo?.preso) this.tappeto.lascia(); this.#bordo = null; this.#massimo = this.#d.size; this.#strada = 0; this.#tot = [0, 0]; this.#inizio = t; this.#fatto = false; this.#mostra(); }
   #ferma() { cancelAnimationFrame(this.#scivolo); this.#spinta = [0, 0]; }
   /** Si è cambiata pagina con le dita ancora giù. */
   molla() { this.#ferma(); if (this.#trascina) { this.#trascina = false; this.manda({ tieni: { _0: false } }); } if (this.#bordo?.preso) this.tappeto.lascia(); this.#bordo = null; this.#d.clear(); this.tappeto.tocca([]); }
@@ -154,6 +164,7 @@ export class Zoom {
   constructor(box, dentro, { tocco, lungo } = {}) {
     Object.assign(this, { box, dentro, tocco, lungo }); dentro.style.transformOrigin = "0 0";
     box.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
+    soloVere(box, this.#d, (t) => { clearTimeout(this.#lungo); this.#strada = 0; this.#inizio = t; this.#fatto = false; });
     box.addEventListener("pointerdown", (e) => {
       box.setPointerCapture?.(e.pointerId); this.#d.set(e.pointerId, [e.clientX, e.clientY]); clearTimeout(this.#lungo);
       if (this.#d.size === 1) { this.#strada = 0; this.#fatto = false; this.#inizio = e.timeStamp; if (this.lungo) this.#lungo = setTimeout(() => { if (this.#strada < 9) { this.#fatto = true; colpetto(14); this.lungo(...this.#dove(e.clientX, e.clientY)); } }, 480); } else this.#fatto = true;
@@ -175,6 +186,7 @@ export class Zoom {
   #dove(x, y) { const r = this.box.getBoundingClientRect(); return [stringi((x - r.left - this.x) / this.k / r.width), stringi((y - r.top - this.y) / this.k / r.height)]; }
   posa() { const w = this.box.clientWidth, a = this.box.clientHeight; this.x = stringi(this.x, w * (1 - this.k), 0); this.y = stringi(this.y, a * (1 - this.k), 0); this.dentro.style.transform = this.k === 1 ? "" : `translate(${this.x}px,${this.y}px) scale(${this.k})`; this.cambiato?.(); }
   daCapo() { this.k = 1; this.x = this.y = 0; this.posa(); }
+  molla() { clearTimeout(this.#lungo); this.#d.clear(); }
   /** Con l'immagine ingrandita, si sposta per non perdere di vista la freccia. */
   segui(x, y) {
     if (this.k < 1.01 || this.#d.size) return; const w = this.box.clientWidth, a = this.box.clientHeight, b = Math.min(w, a) * 0.22, px = x * w * this.k + this.x, py = y * a * this.k + this.y;
