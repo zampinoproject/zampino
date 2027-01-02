@@ -8,6 +8,8 @@ struct PaginaMac: View {
     @State private var presa = Presa()
     /// Fin dove arriva lo schermo del Mac: con l'iPhone in piedi i bordi cominciano sotto.
     @State private var finoA = 0.0
+    /// Di lato: se sopra lo schermo del Mac resta posto.
+    @State private var striscia = false
     private var cima: Double { m.schermo ? finoA + 10 : 0 }
     @AppStorage("istruzioni") private var istruzioni = true
     /// Conta come tieni l'iPhone, non lo spazio rimasto: la tastiera aperta non deve spostare lo schermo di lato.
@@ -19,6 +21,7 @@ struct PaginaMac: View {
             // Di lato lo schermo del Mac prende tutta l'altezza; accanto resta il trackpad, con lo spazio giusto per tre pulsanti.
             let w = largo ? min(g.size.height * forma, g.size.width - Testata.stretta - 16) : min(g.size.width - 20, g.size.height * forma)
             let resto = largo ? g.size.width - w : g.size.height - w / forma
+            let vuoto = largo && m.schermo && (g.size.height - w / forma) / 2 >= 26
             let disposizione = largo ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
             disposizione {
                 if m.schermo {
@@ -29,10 +32,11 @@ struct PaginaMac: View {
                 }
                 if !m.schermo || resto >= 70 {
                     ZStack { if impara { lezione } }.frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .overlay(alignment: largo ? .bottom : .top) { if m.levaServe { Leva(m: m, stretta: largo).padding(.vertical, 12).transition(.scale(scale: 0.7).combined(with: .opacity)) } }
+                        .overlay(alignment: .top) { if m.levaServe, !largo { Leva(m: m).padding(.vertical, 12).transition(.scale(scale: 0.7).combined(with: .opacity)) } }
                         .animation(.spring(duration: 0.38, bounce: 0.22), value: m.levaServe)
                 }
             }
+            .onChange(of: vuoto, initial: true) { striscia = vuoto }
         }
         .padding(.top, affianca ? Testata.cima : 10)
         // Il trackpad è tutto lo schermo dell'iPhone, fin contro i bordi: con l'iPhone in piedi è lì che si regolano volume e luminosità.
@@ -40,6 +44,13 @@ struct PaginaMac: View {
         .overlay { if altezza != .compact { Bordi(m: m, pelo: pelo, presa: presa, cima: cima, suggerisci: !m.tastiera && !impara).ignoresSafeArea(.container, edges: .horizontal) } }
         .safeAreaInset(edge: .top, spacing: 0) { if !affianca { Testata(m: m) } }
         .overlay(alignment: .topTrailing) { if affianca { Testata(m: m, stretta: true) } }
+        // Di lato un monitor larghissimo lascia una striscia vuota sopra: la levetta sta lì, accanto ai pulsanti. Adattato la riempie, e la levetta scende sotto.
+        .overlay(alignment: .topTrailing) {
+            if affianca, m.levaServe, striscia || !m.menuPagine {
+                Leva(m: m, nome: striscia).padding(.top, Testata.cima + (striscia ? 2 : Testata.tondo + Testata.aria)).padding(.trailing, striscia ? Testata.stretta + Testata.aria : Testata.stretta - 66)
+                    .animation(.spring(duration: 0.38, bounce: 0.22), value: striscia).transition(.scale(scale: 0.8, anchor: .top).combined(with: .opacity))
+            }
+        }
         .safeAreaInset(edge: .bottom) { if m.tastiera { StrisciaTastiera(m: m).transition(.move(edge: .bottom).combined(with: .opacity)) } }
         .animation(.smooth(duration: 0.28), value: m.tastiera)
     }

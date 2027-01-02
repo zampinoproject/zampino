@@ -4,7 +4,7 @@ import os
 
 /// Un monitor larghissimo sul telefono diventa una strisciolina e non si legge niente.
 /// Dalla pagina del Mac, sul telefono, un interruttore lo passa a un formato più raccolto. Il monitor lo allargherebbe fino ai bordi, tutto schiacciato: allora resta nero.
-/// Da sola non cambia mai. Torna com'era spegnendo l'interruttore, smettendo di guardare, o appena qualcuno tocca il Mac.
+/// Da sola non cambia mai. Torna com'era spegnendo l'interruttore, chiudendo l'app sul telefono, smettendo di guardare, o appena qualcuno tocca il Mac.
 /// Se Zampino si chiude di colpo ci pensa macOS a rimetterlo a posto: il cambio vale solo finché l'app è viva.
 final class Formato {
     /// L'interruttore, e se ha senso farlo vedere: su uno schermo che si legge già bene non serve.
@@ -17,7 +17,7 @@ final class Formato {
     private var prima: Prima?, scelto: CGDisplayMode?
     /// L'ultima volta che qualcuno ha toccato il Mac con le sue mani, e non dal telefono.
     private var mano = Date.now
-    private var ospiti = false, congedo = Date.distantPast
+    private var addio: Task<Void, Never>?
     private var guardano = false, smesso: Date?
     private var orecchio: CFMachPort?, filo: CFRunLoopSource?, strada = 0.0, mosso = Date.distantPast, cambio = Date.distantPast
     private var giro: Task<Void, Never>?
@@ -33,14 +33,17 @@ final class Formato {
 
     // MARK: Chi c'è davanti
 
-    /// Arriva il primo telefono. Se intanto qualcuno è stato al Mac, l'interruttore lasciato acceso non vale più.
-    func arriva() {
-        guard !ospiti else { return }; ospiti = true
-        let fa = CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: CGEventType(rawValue: ~0)!)
-        if acceso, Date.now - fa > congedo + 1 { acceso = false; rimetti() }
+    /// Arriva un telefono: se era solo caduta la linea, resta tutto com'è.
+    func arriva() { addio?.cancel(); addio = nil }
+    /// L'ultimo telefono se n'è andato: la levetta si spegne e il monitor torna suo. Un attimo si aspetta, per una linea che cade e si riprende.
+    func salutano() {
+        guard acceso, addio == nil else { return }
+        addio = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard let self, !Task.isCancelled else { return }
+            self.addio = nil; self.acceso = false; self.rimetti()
+        }
     }
-    /// L'ultimo telefono se n'è andato.
-    func salutano() { guard ospiti else { return }; ospiti = false; congedo = .now }
     /// Un tasto che non ha premuto Zampino l'ha premuto qualcuno.
     private func tasti() {
         let k = Date.now - CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: .keyDown)

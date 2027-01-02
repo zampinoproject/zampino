@@ -484,6 +484,7 @@ enum Pagina: Hashable { case plancia, mac, app, file }
 
     /// Se esci dall'app mentre arriva un file, iOS ci lascia ancora qualche secondo per finirlo.
     func vaiDietro() {
+        if adattato { adattato = false; manda(.formato(false)) } // il monitor del Mac torna normale subito
         guard archivio.occupato else { spegni(); return }
         var t = UIBackgroundTaskIdentifier.invalid
         func basta() { guard t != .invalid else { return }; if UIApplication.shared.applicationState == .background { spegni() }; UIApplication.shared.endBackgroundTask(t); t = .invalid }

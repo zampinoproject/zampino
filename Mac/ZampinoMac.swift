@@ -33,6 +33,7 @@ final class Delegato: NSObject, NSApplicationDelegate {
     private static var voglio: Bool?
     /// Chi apre Zampino con un doppio clic vuole vederla. All'accensione del Mac, invece, si fa avanti solo se c'è qualcosa da sistemare.
     func applicationDidFinishLaunching(_ n: Notification) {
+        Stella.conta()
         let e = NSAppleEventManager.shared().currentAppleEvent
         let conIlMac = e?.eventID == kAEOpenApplication && e?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem || ProcessInfo.processInfo.systemUptime < 180 && SMAppService.mainApp.status == .enabled
         let daSe = Ripresa.riaperto() || conIlMac

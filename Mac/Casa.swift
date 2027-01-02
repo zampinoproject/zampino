@@ -78,6 +78,7 @@ struct Puntini: View {
 
 struct PaginaMac: View {
     let server: Server
+    @State private var stella = Stella.tocca
     private var mancano: Int { (server.maniLibere ? 0 : 1) + (server.occhiAperti ? 0 : 1) }
     var body: some View {
         VStack(spacing: 14) {
@@ -113,6 +114,7 @@ struct PaginaMac: View {
             }.buttonStyle(.plain) }
         }
         .foregroundStyle(Color.bruno).padding(24).frame(maxWidth: .infinity, alignment: .leading).frame(height: 240, alignment: .bottom)
+        .overlay(alignment: .topTrailing) { if stella, mancano == 0, novita == nil { InvitoStella { withAnimation(.smooth) { stella = false } }.padding(16).transition(.opacity) } }
         .background { ZStack { LinearGradient(colors: [.alba, .brace], startPoint: .top, endPoint: .bottom); Puntini() }.clipShape(.rect(cornerRadius: 24)) }
     }
     /// Una versione nuova si fa vedere qui, dove si guarda per primo. Un permesso che manca viene prima.
@@ -136,6 +138,30 @@ struct PaginaMac: View {
     private var sotto: LocalizedStringKey {
         novita != nil ? racconto : !server.maniLibere ? "Il telefono non può ancora muovere il mouse." : !server.occhiAperti ? "Il telefono non può ancora vedere lo schermo."
             : server.collegati.isEmpty ? "Apri Zampino sul telefono: si collega da solo." : "Quello che fai sul telefono succede qui."
+    }
+}
+
+/// La stella su GitHub si chiede una volta sola, dopo cinque giorni con Zampino. Chi dice di no non la rivede.
+enum Stella {
+    static let pagina = URL(string: "https://github.com/zampinoproject/zampino")
+    static var tocca: Bool {
+        guard let primo = memoria.object(forKey: "primoGiorno") as? Date, !memoria.bool(forKey: "stellaChiesta") else { return false }
+        return primo.distance(to: .now) > 5 * 86400
+    }
+    /// Le prove hanno la loro memoria, e non toccano quella vera.
+    private static var memoria: UserDefaults { inProva ? UserDefaults(suiteName: "zampino.stella.prova") ?? .standard : .standard }
+    /// I giorni si contano da quando Zampino si accende, non da quando si guarda la finestra: molti non la aprono quasi mai.
+    static func conta() { if memoria.object(forKey: "primoGiorno") == nil { memoria.set(Date.now, forKey: "primoGiorno") } }
+    static func chiesta() { memoria.set(true, forKey: "stellaChiesta") }
+    static func apri() { chiesta(); if !inProva, let pagina { NSWorkspace.shared.open(pagina) } }
+}
+struct InvitoStella: View {
+    let via: () -> Void
+    var body: some View {
+        HStack(spacing: 2) {
+            Button { Stella.apri(); via() } label: { Label("Ti piace? Una stella su GitHub", systemImage: "star.fill").font(.callout.weight(.semibold)).padding(.leading, 14).frame(height: 32).contentShape(.rect) }
+            Button { Stella.chiesta(); via() } label: { Image(systemName: "xmark").font(.caption.weight(.bold)).opacity(0.7).frame(width: 32, height: 32).contentShape(.rect) }.accessibilityLabel(Text("No, grazie"))
+        }.buttonStyle(.plain).foregroundStyle(Color.bruno).background(.white.opacity(0.35), in: .capsule)
     }
 }
 
@@ -329,6 +355,7 @@ struct PaginaOpzioni: View {
                 LabeledContent { if let n = server.novita.nuova { Button("Aggiorna a Zampino \(n)") { server.stanza = .mac; server.novita.aggiorna() }.buttonStyle(.borderedProminent).tint(.brace).disabled(server.novita.lavora) } else { Text(verbatim: Novita.mia) } } label: { Text(server.novita.nuova == nil ? "Versione" : "C’è una versione nuova") }
             }
             Section {
+                LabeledContent { Button("Apri GitHub") { Stella.apri() } } label: { Text("Ti piace Zampino?"); Text("Una stella su GitHub aiuta altri a trovarlo.") }
                 LabeledContent("Privacy e note legali") { Button("Leggi") { let it = Bundle.main.preferredLocalizations.first == "it"; if let u = URL(string: "https://getzampino.com/\(it ? "" : "en/")privacy/") { NSWorkspace.shared.open(u) } } }
                 LabeledContent { Button("Esci da Zampino") { NSApp.terminate(nil) } } label: { Text("Chiudi tutto"); Text("Il telefono non potrà più comandare questo Mac finché non riapri Zampino.") }
             }

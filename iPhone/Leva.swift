@@ -3,10 +3,10 @@ import SwiftUI
 /// Con un monitor larghissimo, vicino al suo schermo compare questa levetta: lo adatta al telefono. Dopo un po' si raccoglie, per non stare in mezzo.
 struct Leva: View {
     let m: Modello
-    /// iPhone di lato: c'è posto solo per la levetta, senza parole.
-    var stretta = false
+    /// In piedi il nome si raccoglie da solo. Di lato c'è sempre, se la levetta sta sopra lo schermo, e mai, se sta sotto ai pulsanti.
+    var nome: Bool?
     @State private var corta = false
-    private var muta: Bool { stretta || corta }
+    private var muta: Bool { nome.map { !$0 } ?? corta }
     var body: some View {
         Button { m.adatta() } label: {
             HStack(spacing: 12) {
