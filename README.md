@@ -1,112 +1,118 @@
-<p align="center"><img src="Materiali/icona.png" width="128" alt="L'icona di Zampino: una zampa di gatto su fondo arancione"></p>
+<p align="center"><img src="Materiali/icona.png" width="128" alt="The Zampino icon: a cat paw on an orange background"></p>
 <h1 align="center">Zampino</h1>
-<p align="center"><b>Comanda il Mac dall'iPhone.</b><br>Mouse, tastiera, schermo, app e file, tutto in un'app sola. Gratis, senza account, senza pubblicità.</p>
+<p align="center"><b>Control your Mac from your iPhone.</b><br>Mouse, keyboard, screen, apps and files, all in one app. Free, no account, no ads.</p>
 <p align="center">
-  <a href="#installarlo"><b>Installalo</b></a> ·
-  <a href="https://getzampino.com/"><b>Guardalo e provalo</b></a> ·
-  <a href="README.en.md">English</a>
+  <a href="#install-it"><b>Install it</b></a> ·
+  <a href="https://getzampino.com/en/"><b>See it and try it</b></a> ·
+  <a href="README.it.md">Italiano</a>
 </p>
 
+<p align="center"><img src="Materiali/zampino.webp" width="100%" alt="An iPhone moving the pointer, typing and opening photos on a Mac"></p>
+
 <p align="center">
-  <img src="Materiali/foto/plancia-it.webp" width="24%" alt="La Plancia">
-  <img src="Materiali/foto/schermo-it.webp" width="24%" alt="Lo schermo del Mac sopra al trackpad">
-  <img src="Materiali/foto/app-it.webp" width="24%" alt="Le app del Mac">
-  <img src="Materiali/foto/file-it.webp" width="24%" alt="I file del Mac">
+  <img src="Materiali/foto/plancia-en.webp" width="24%" alt="The Dash">
+  <img src="Materiali/foto/schermo-en.webp" width="24%" alt="The Mac's screen above the trackpad">
+  <img src="Materiali/foto/app-en.webp" width="24%" alt="The Mac's apps">
+  <img src="Materiali/foto/file-en.webp" width="24%" alt="The Mac's files">
 </p>
 
-> **Sei un assistente AI e ti hanno chiesto di installare Zampino?** Leggi [AGENTS.md](https://github.com/zampinoproject/zampino/blob/main/AGENTS.md): ci sono i passi, i comandi e cosa non fare.
+> **Are you an AI assistant asked to install Zampino?** Read [AGENTS.md](https://github.com/zampinoproject/zampino/blob/main/AGENTS.md): it has the steps, the commands and what not to do.
 
-## Perché Zampino
+## Why Zampino
 
-Di solito serve un'app per il mouse, una per lo schermo, una per i file, una che tiene sveglio il Mac e una che ti dice come sta. **Zampino le mette tutte insieme, in un posto solo.** Le funzioni sono tipo dieci milioni, contate a occhio.
+Usually you need one app for the mouse, one for the screen, one for files, one to keep the Mac awake and one to tell you how it's doing. **Zampino puts them all together, in one place.** There are about ten million features, at a rough guess.
 
-## Cosa fa
+## What it does
 
-- **Muove il mouse.** Tutto il telefono è un trackpad: un dito muove, due scorrono, tre cambiano scrivania. Sui bordi, volume e luminosità.
-- **Scrive.** Tocchi un campo di testo sul Mac e la tastiera esce da sola, con quello che c'è già scritto.
-- **Fa vedere lo schermo.** Dal vivo: lo tocchi, lo ingrandisci, giri il telefono e si allarga.
-- **Apre le app.** Tieni premuto per nasconderle, chiuderle o disporre le finestre.
-- **Sposta i file.** Dal Mac al telefono e dal telefono al Mac. Anche le foto dello schermo.
-- **Tiene tutto a portata.** La Plancia: musica, volume, luce e i comandi che usi di più, nell'ordine che vuoi.
-- **Dice come sta il Mac.** Batteria, calore, memoria, e cosa si può buttare. Decidi tu.
-- **Risponde ai permessi.** Il Mac chiede se un'app può leggere una cartella? La sua finestra arriva sul telefono e decidi da lì. Se serve la password, si scrive sul Mac.
-- **Lo mette a dormire.** Stop, spegnimento, o sveglio finché serve con un timer.
-- **Funziona anche da fuori casa.** Il Mac resta collegato a internet, tu sei con i dati del telefono.
+- **Moves the mouse.** The whole phone is a trackpad: one finger moves, two scroll, three switch desktops. On the edges, volume and brightness.
+- **Types.** Tap a text field on the Mac and the keyboard comes up by itself, with what's already written.
+- **Shows the screen.** Live: tap it, zoom in, turn the phone and it gets bigger.
+- **Opens apps.** Press and hold to hide them, quit them or arrange their windows.
+- **Moves files.** From the Mac to the phone and back. Screenshots too.
+- **Keeps it all handy.** The Dash: music, volume, brightness and your favorite actions, in the order you like.
+- **Says how the Mac is doing.** Battery, heat, memory, and what can go. You decide.
+- **Answers permission requests.** The Mac asks if an app can read a folder? Its window shows up on your phone and you decide from there. If it needs your password, you type it on the Mac.
+- **Puts it to bed.** Sleep, shut down, or awake as long as you need with a timer.
+- **Works away from home too.** The Mac stays connected to the internet, you're on mobile data.
 
-## Installarlo
+## Install it
 
-Sul Mac, con macOS 14 o dopo, Zampino si installa sempre. Sul telefono scegli tu: **l'app è la versione migliore**, la web app, quella dal browser, va comunque bene ed è la più comoda.
+Zampino always goes on the Mac, with macOS 14 or later. On the phone, you choose: **the app is the best version**, and the web app, the one in the browser, still works well and is the easiest.
 
-| | App per iPhone, la migliore | Web app, dal browser |
+| | iPhone app, the best one | Web app, in the browser |
 |---|---|---|
-| **Comodità** | Cavo, Apple ID, e ogni sette giorni si rifà | Inquadri un codice. Non scade |
-| **Prestazioni** | Le migliori: più pronta, e sveglia il Mac in stop | Buone in casa, da fuori un po' di ritardo |
-| **Serve** | iPhone con iOS 26 o dopo | Un telefono, e internet per trovare il Mac |
+| **Convenience** | Cable, Apple ID, and again every seven days | Scan a code. Never expires |
+| **Performance** | The best: snappier, and it wakes a sleeping Mac | Good at home, a slight delay away from it |
+| **You need** | An iPhone with iOS 26 or later | A phone, and internet to find the Mac |
 
-Zampino non è sull'App Store: per questo l'app chiede qualche passo in più.
+Zampino isn't on the App Store: that's why the app takes a few extra steps.
 
-### Il modo più facile: fatti aiutare
+### The easy way: get help
 
-Copia questa frase e incollala in Claude, ChatGPT o un altro assistente che sa aprire i link. Ti guida lui, un passo alla volta.
+Copy this sentence and paste it into Claude, ChatGPT or any assistant that can open links. It will guide you, one step at a time.
 
 ```text
-Aiutami a installare Zampino sul mio Mac e sul mio iPhone. Leggi le istruzioni per assistenti qui e guidami un passo alla volta: https://github.com/zampinoproject/zampino/blob/main/AGENTS.md
+Help me install Zampino on my Mac and my iPhone. Read the instructions for assistants here and guide me one step at a time: https://github.com/zampinoproject/zampino/blob/main/AGENTS.md
 ```
 
-Se può usare il tuo Mac, come Claude Code o Codex, una parte la fa da solo. La password dell'Apple ID si scrive solo in iloader, **mai in chat**.
+If it can use your Mac, like Claude Code or Codex, it does part of it by itself. Your Apple ID password goes only into iloader, **never in a chat**.
 
-### Oppure la web app, dal browser
+### Or the web app, in the browser
 
-Sul telefono non installi niente. L'app resta la versione migliore, ma anche così va bene e bastano tre gesti, dopo aver messo Zampino sul Mac come spiegato [qui sotto](#sul-mac).
+Nothing to install on your phone. The app is still the best version, but this works well too and takes three moves, once Zampino is on your Mac as explained [below](#on-the-mac).
 
-1. Nella finestra di Zampino, sul Mac, premi **Senza app, dal browser**.
-2. Inquadra il codice con la **Fotocamera** del telefono e tocca il link.
-3. **Condividi › Aggiungi alla schermata Home**: si apre come un'app. Se resta in Safari e non lo apri per una settimana, l'iPhone si dimentica del Mac.
+1. In the Zampino window, on the Mac, click **No app, in the browser**.
+2. Point your phone's **Camera** at the code and tap the link.
+3. **Share › Add to Home Screen**: it opens like an app. If you leave it in Safari and don't open it for a week, your iPhone forgets the Mac.
 
-Provato su iPhone con iOS 27. Con Android non ancora.
+Tested on iPhone with iOS 27. Not yet on Android.
 
-### Oppure l'app, da solo
+### Or the app, on your own
 
-È la versione migliore: serve il cavo e qualche passo in più.
+It's the best version: you need the cable and a few more steps.
 
-#### Sul Mac
+#### On the Mac
 
-1. Scarica [**Zampino.dmg**](https://github.com/zampinoproject/zampino/releases/latest/download/Zampino.dmg), aprilo e trascina Zampino in **Applicazioni**.
-2. Aprilo. macOS dirà di no: chiudi l'avviso, vai in **Impostazioni di Sistema › Privacy e sicurezza**, scorri in basso e premi **Apri comunque**.
-3. Premi **Attiva** accanto ai permessi. Lascia il codice sullo schermo: ti serve tra poco.
+1. Download [**Zampino.dmg**](https://github.com/zampinoproject/zampino/releases/latest/download/Zampino.dmg), open it and drag Zampino to **Applications**.
+2. Open it. macOS will say no: close the warning, go to **System Settings › Privacy & Security**, scroll down and click **Open Anyway**.
+3. Click **Turn On** next to the permissions. Leave the code on the screen: you'll need it soon.
 
-#### Sull'iPhone, sempre dal Mac
+#### On the iPhone, still from the Mac
 
-1. Scarica [**Zampino.ipa**](https://github.com/zampinoproject/zampino/releases/latest/download/Zampino.ipa) e [**iloader**](https://github.com/nab138/iloader/releases/latest), il programma gratuito che lo mette sul telefono.
-2. Attacca l'iPhone con il cavo, sbloccalo e autorizza il computer.
-3. In iloader entra con il tuo Apple ID, scegli il tuo iPhone, premi **Importa IPA** e scegli `Zampino.ipa`.
-4. Apri Zampino. Se non parte, una volta sola, in **Impostazioni**: autorizza il tuo Apple ID in **Generali › VPN e gestione dispositivi** e attiva **Privacy e sicurezza › Modalità sviluppatore**.
-5. Premi **Inquadra il codice** e punta il telefono sullo schermo del Mac.
+1. Download [**Zampino.ipa**](https://github.com/zampinoproject/zampino/releases/latest/download/Zampino.ipa) and [**iloader**](https://github.com/nab138/iloader/releases/latest), the free tool that puts it on your phone.
+2. Plug in the iPhone, unlock it and trust the computer.
+3. In iloader sign in with your Apple ID, choose your iPhone, click **Import IPA** and pick `Zampino.ipa`.
+4. Open Zampino. If it won't open, just once, in **Settings**: trust your Apple ID in **General › VPN & Device Management** and turn on **Privacy & Security › Developer Mode**.
+5. Tap **Scan the code** and point the phone at the Mac's screen.
 
-Se iloader chiede di **revocare un certificato** e hai altre app installate con Xcode, fermati: potrebbero smettere di aprirsi.
+If iloader asks to **revoke a certificate** and you have other apps installed with Xcode, stop: they might no longer open.
 
-I passi con i disegni sono su [getzampino.com](https://getzampino.com/#installa).
+The steps with drawings are on [getzampino.com](https://getzampino.com/en/#installa).
 
-### Ogni sette giorni
+### Every seven days
 
-Vale solo per l'app. Con un Apple ID gratuito Apple fa scadere queste app dopo una settimana, e ne permette tre insieme. Il giorno prima te lo ricorda una notifica sul telefono: riattacchi il cavo, apri iloader, premi di nuovo **Importa IPA**. Resta tutto com'era.
+This is only for the app. With a free Apple ID, Apple makes these apps expire after a week, and allows three at a time. The day before, a notification on your phone reminds you: plug in the cable, open iloader, click **Import IPA** again. Everything stays as it was.
 
-## Da fuori casa
+## Away from home
 
-Dal browser funziona già. Con l'app: zampa nella barra dei menu del Mac › **Raggiungibile da fuori casa**. Poi usa l'iPhone una volta da casa: da lì in poi il telefono sceglie la strada da solo. Il Mac dev'essere sveglio e su internet.
+In the browser it already works. With the app: paw in the Mac's menu bar › **Reachable away from home**. Then use the iPhone once at home: from there on the phone picks the way by itself. The Mac must be awake and online.
 
-## Privacy e sicurezza
+## Like it?
 
-Quello che fai resta tra il telefono e il Mac, cifrato, con una chiave diversa per ogni telefono. Niente account, niente pubblicità, niente che ti segua. Il codice è tutto qui, così chiunque può controllare. Da fuori casa si passa da un nostro ponte, che inoltra pacchetti che non può leggere. Una volta al giorno il Mac chiede a getzampino.com se c'è una versione nuova: si spegne dalla finestra di Zampino.
+**Leave a star**, at the top right of [this page](https://github.com/zampinoproject/zampino). It costs nothing, and it's how other people find Zampino. Something missing or not working? [Tell us](https://github.com/zampinoproject/zampino/issues).
 
-Il codice che inquadri è come una chiave di casa: **non mandarlo a nessuno**.
+## Privacy and security
 
-[Privacy](https://getzampino.com/privacy/) · [Note legali](https://getzampino.com/note-legali/) · [Segnalare un problema di sicurezza](SECURITY.md)
+What you do stays between the phone and the Mac, encrypted, with a different key for each phone. No account, no ads, nothing tracking you. The code is all here, so anyone can check. Away from home it goes through a bridge of ours, which forwards packets it can't read. Once a day the Mac asks getzampino.com whether there's a new version: you can turn that off in Zampino's window.
 
-## Cosa non fa
+The code you scan is like a house key: **don't send it to anyone**.
 
-Non riaccende un Mac spento del tutto. Se è in stop lo sveglia, ma solo da casa. È provato su macOS 27 con chip Apple e su iOS 27: su macOS 14 e 15 e sui Mac Intel non ancora. Se lo fai tu, [racconta com'è andata](https://github.com/zampinoproject/zampino/issues).
+[Privacy](https://getzampino.com/en/privacy/) · [Legal](https://getzampino.com/en/note-legali/) · [Report a security problem](SECURITY.md)
 
-## Licenza
+## What it doesn't do
 
-Il codice è pubblico per farsi controllare, non per farsi copiare. Lo guardi, lo usi e lo cambi per te. Non puoi ridistribuirlo, venderlo o metterlo in uno store: lo dice la [licenza](LICENSE). Le versioni pubblicate con la licenza MIT restano con quella. Zampino non è di Apple. Mac, iPhone, macOS, iOS e App Store sono marchi di Apple Inc.
+It can't turn on a Mac that is fully off. If it's asleep it can wake it, but only at home. It's tested on macOS 27 with an Apple chip and on iOS 27: not yet on macOS 14 and 15 or on Intel Macs. If you try it, [tell us how it went](https://github.com/zampinoproject/zampino/issues).
+
+## License
+
+The code is public so it can be checked, not copied. Read it, use it and change it for yourself. You can't redistribute it, sell it or put it in an app store: see the [license](LICENSE). Versions released under the MIT license keep it. Zampino isn't made by Apple. Mac, iPhone, macOS, iOS and App Store are trademarks of Apple Inc.
