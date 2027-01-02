@@ -64,7 +64,7 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
     var mostraCodice = false { didSet { if mostraCodice != oldValue { sistemaCodice() } } }
     /// Il codice per chi usa il browser. Non è la chiave: serve solo a farsela dare, perché un indirizzo resta nella cronologia del telefono.
     private(set) var nuovaWeb: Data?
-    /// Si sta facendo vedere quello, al posto del codice per l'app.
+    /// Si sta facendo vedere il codice.
     /// Per trovarsi, una pagina ha bisogno del ponte. Se nessuno la usa davvero, dopo torna com'era.
     var dalBrowser = false {
         didSet {
@@ -272,7 +272,7 @@ struct Telefono: Codable, Identifiable, Equatable { var id: String, nome: String
                     try? "".write(toFile: f, atomically: true, encoding: .utf8)
                     if c.hasPrefix("apri") { Delegato.apri?(); print("finestra:", NSApp.windows.first { $0.identifier?.rawValue.hasPrefix("casa") == true }.map { w in w.orderBack(nil); return w.windowNumber } ?? -1) } else if c.hasPrefix("stanza "), let x = Stanza(rawValue: c.dropFirst(7).trimmingCharacters(in: .whitespacesAndNewlines)) { self.stanza = x } else if c.hasPrefix("finti") {
                         self.telefoni = [Telefono(id: "a", nome: "iPhone di Sofia", visto: .now), Telefono(id: "b", nome: "iPhone di Luca", visto: .now - 7200, web: true), Telefono(id: "c", nome: "Pixel di Marta", visto: .now - 3 * 86400, web: true)]
-                    } else if c.hasPrefix("entra") { self.collegati = ["iPhone di Sofia"]; self.dentro = ["a"] } else if c.hasPrefix("sveglio") { self.insonne.metti(Veglia(restano: 3600)) } else if c.hasPrefix("browser") { self.dalBrowser = true; self.mostraCodice = true } else if c.hasPrefix("codice") { self.dalBrowser = false; self.mostraCodice = true } else if c.hasPrefix("aggiorna") { self.novita.aggiorna(); try? await Task.sleep(for: .seconds(4)); print("novita:", self.novita.nuova ?? "-", self.novita.passo) } else if c.hasPrefix("mano") { self.schermo.formato.tocca() } else if c.hasPrefix("nascondi") { self.mostraCodice = false } else if c.hasPrefix("scollega"), let t = self.telefoni.last { self.scollega(t) } else if c.hasPrefix("si "), let k = Data(testoURL: c.dropFirst(3).trimmingCharacters(in: .whitespacesAndNewlines)) {
+                    } else if c.hasPrefix("entra") { self.collegati = ["iPhone di Sofia"]; self.dentro = ["a"] } else if c.hasPrefix("sveglio") { self.insonne.metti(Veglia(restano: 3600)) } else if c.hasPrefix("browser") { self.dalBrowser = true; self.mostraCodice = true } else if c.hasPrefix("codice") { self.mostraCodice = true } else if c.hasPrefix("aggiorna") { self.novita.aggiorna(); try? await Task.sleep(for: .seconds(4)); print("novita:", self.novita.nuova ?? "-", self.novita.passo) } else if c.hasPrefix("mano") { self.schermo.formato.tocca() } else if c.hasPrefix("nascondi") { self.mostraCodice = false } else if c.hasPrefix("scollega"), let t = self.telefoni.last { self.scollega(t) } else if c.hasPrefix("si "), let k = Data(testoURL: c.dropFirst(3).trimmingCharacters(in: .whitespacesAndNewlines)) {
                         self.cassa.salva([impronta(k): k]); self.ritrova() // come dopo il sì, senza la finestra
                     }
                     print("clienti:", self.clienti.map { "\(ObjectIdentifier($0).hashValue % 10000) schermo \($0.vuoleSchermo) lontano \($0.lontano) freccia \($0.frecciaSua) avc \($0.avc)" }, self.schermo.diProva)

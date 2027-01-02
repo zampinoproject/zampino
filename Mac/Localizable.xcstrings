@@ -467,22 +467,6 @@
         }
       }
     },
-    "Apri Zampino sull’iPhone.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Zampino on your iPhone."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apri Zampino sull’iPhone."
-          }
-        }
-      }
-    },
     "Apri Zampino…": {
       "localizations": {
         "en": {
@@ -847,22 +831,6 @@
         }
       }
     },
-    "Come lo colleghi": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How you pair it"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Come lo colleghi"
-          }
-        }
-      }
-    },
     "Con lo schermo acceso": {
       "localizations": {
         "en": {
@@ -1195,22 +1163,6 @@
         }
       }
     },
-    "Ho l’app": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I have the app"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ho l’app"
-          }
-        }
-      }
-    },
     "Il Mac ti sta chiedendo qualcosa. Tocca qui per vedere.": {
       "extractionState": "manual",
       "localizations": {
@@ -1241,23 +1193,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Il Mac tiene chiusa questa cartella anche a me."
-          }
-        }
-      }
-    },
-    "Il codice è come una chiave: non mandarlo a nessuno.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The code is like a key: don’t send it to anyone."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il codice è come una chiave: non mandarlo a nessuno."
           }
         }
       }
@@ -1904,22 +1839,6 @@
         }
       }
     },
-    "Premi “Inquadra il codice”.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Press “Scan the code”."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Premi “Inquadra il codice”."
-          }
-        }
-      }
-    },
     "Prima serve il permesso per i file: sul Mac apri Zampino e premi Attiva. Una volta sola.": {
       "extractionState": "manual",
       "localizations": {
@@ -1943,22 +1862,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Privacy and legal"
-          }
-        }
-      }
-    },
-    "Punta il telefono qui.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Point your phone here."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Punta il telefono qui."
           }
         }
       }
@@ -2291,22 +2194,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se servono, Xcode li rifà da solo"
-          }
-        }
-      }
-    },
-    "Senza app, dal browser": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No app, in the browser"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Senza app, dal browser"
           }
         }
       }
@@ -3051,22 +2938,6 @@
         }
       }
     },
-    "Web app": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Web app"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Web app"
-          }
-        }
-      }
-    },
     "Zampino": {
       "extractionState": "manual",
       "localizations": {
@@ -3488,6 +3359,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Una stella su GitHub aiuta altri a trovarlo."
+          }
+        }
+      }
+    },
+    "Spento: il telefono non entra.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off: your phone can’t get in."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spento: il telefono non entra."
           }
         }
       }

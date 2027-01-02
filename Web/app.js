@@ -176,7 +176,7 @@ let blocco = null; async function sveglio() { try { if (!blocco || blocco.releas
 /** Un'azione. Quasi tutte sono comandi e basta; qualcuna porta dove c'è da scrivere o da scegliere. */
 async function premi(t) {
   colpetto(); const a = t.cosa.azione?._0;
-  if (t.cosa.foto) scatta(); else if (a === "stop") { if (await chiedi({ titolo: L("Mettere in stop il Mac?"), testo: L("Dal browser non si può risvegliarlo: servono l’app o un tasto sul Mac."), si: L("Metti in stop") })) manda(t.cosa); }
+  if (t.cosa.foto) scatta(); else if (a === "stop") { if (await chiedi({ titolo: L("Mettere in stop il Mac?"), testo: L("Dal telefono non si può risvegliarlo: serve un tasto sul Mac."), si: L("Metti in stop") })) manda(t.cosa); }
   else if (a === "spegni") spegnimento(); else { manda(t.cosa); if (a === "spotlight") { vai("mac"); scrivi(true); } else if (a === "missionControl") vai("mac"); }
 }
 
@@ -503,7 +503,7 @@ function scegliPosto(voci) {
 const attesa = h("section", { id: "attesa", hidden: true }), zampona = () => { const c = h("canvas", { "aria-hidden": "true" }); requestAnimationFrame(() => { const [x, w, a] = prepara(c); x.fillStyle = "#FFF6EC"; x.beginPath(); x.roundRect(w / 2 - 90, 0, 180, a + 90, 90); x.fill(); zampa(x, w / 2, 112, 150, 0, "#2B1713"); }); return h("div.zampona", {}, c); };
 const passi = (l) => h("ol", {}, l.map((t) => h("li", {}, t)));
 /** Le istruzioni per chi arriva qui senza aver inquadrato niente. */
-const COLLEGARE = () => [L("Sul Mac clicca la zampa in alto e scegli “Collega un iPhone”."), L("Sotto il codice clicca “Senza app, dal browser”."), L("Inquadralo con la Fotocamera del telefono e tocca il link.")];
+const COLLEGARE = () => [L("Sul Mac clicca la zampa in alto e scegli “Collega un iPhone”."), L("Se c’è la scelta “Senza app, dal browser”, clicca quella."), L("Inquadralo con la Fotocamera del telefono e tocca il link.")];
 function comeSiCollega() { foglio(L("Collega un altro Mac"), h("div", {}, h("h1.meno", {}, L("Collega un altro Mac"))), passi(COLLEGARE())); }
 function vedi() {
   const vivo = m.stato === "vivo", s = m.spento; attesa.hidden = vivo; for (const e of ["nav", ".riprendo"]) $(e).hidden = !vivo; $(".riprendo").hidden = !(m.riprendo && m.pagina !== "plancia"); $("#mani").hidden = !vivo || m.mani;
@@ -511,7 +511,7 @@ function vedi() {
   const nome = m.mac?.nome ?? "Mac", altri = m.mac && h("button.testo", { onclick: (e) => menu(e.currentTarget, sceltaMac()) }, L("Cambia Mac"));
   const [t, p, ...resto] = {
     inizio: ["", ""], entro: [L("Un attimo…"), L("Faccio conoscenza con il tuo Mac."), h("div.giro")], cerco: [L("Cerco\n%@", nome), "", h("div.giro")],
-    nuovo: [L("Metti lo zampino\nsul tuo Mac"), "", passi([L("Sul Mac installa Zampino da getzampino.com."), ...COLLEGARE()])],
+    nuovo: [L("Metti lo zampino\nsul tuo Mac"), "", passi([L("Sul Mac installa Zampino da getzampino.com."), L("Aprilo: compare un codice."), L("Inquadralo con la Fotocamera del telefono e tocca il link.")])],
     scaduto: [L("Il codice\nnon vale più"), L("Ogni codice vale una volta sola, finché lo vedi sul Mac. Fallo ricomparire e inquadralo di nuovo."), passi(COLLEGARE()), m.macs.length ? h("button.nero", { onclick: () => scegli(nota.leggi("mac")) }, L("Torna al tuo Mac")) : ""],
     assente: s ? [L("Il Mac\nè spento"), (s.daSolo ? L("Si è spento da solo alle %@: era chiuso e senza corrente.", Dire.ora(s.quando)) : L("L’hai spento tu alle %@.", Dire.ora(s.quando))) + L(" Riaccendilo dal Mac e mi ricollego da solo."), altri]
       : [navigator.onLine === false ? L("Sei senza\ninternet") : L("Il Mac non\nrisponde"), m.pieno ? L("Per oggi hai fatto passare tantissima roba da fuori casa. Sul Wi-Fi di casa funziona sempre.") : L("È spento, dorme o non ha internet. Appena torna mi ricollego da solo."), h("div.fila", {}, h("button.nero", { onclick: () => { m.stato = "cerco"; m.pieno = false; aspetta(); filo.postMessage({ sveglia: true }); vedi(); } }, L("Riprova")), altri)],

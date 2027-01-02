@@ -92,7 +92,7 @@ struct PaginaMac: View {
                     Riquadro(stanza: .riposo, titolo: "Sveglio o spento", sotto: Text(server.insonne.racconto), server: server)
                     HStack(spacing: 12) {
                         Tessera(segno: "globe", colore: .teal)
-                        VStack(alignment: .leading, spacing: 2) { Text("Raggiungibile da fuori casa").font(.headline).fixedSize(horizontal: false, vertical: true); Text(server.fuori.attivo ? "Via internet, cifrato." : "Adesso solo in casa.").font(.callout).foregroundStyle(.secondary) }
+                        VStack(alignment: .leading, spacing: 2) { Text("Raggiungibile da fuori casa").font(.headline).fixedSize(horizontal: false, vertical: true); Text(server.fuori.attivo ? "Via internet, cifrato." : server.telefoni.contains { $0.web == true } ? "Spento: il telefono non entra." : "Adesso solo in casa.").font(.callout).foregroundStyle(.secondary) }
                         Spacer(minLength: 0)
                         Toggle("Raggiungibile da fuori casa", isOn: Binding { server.fuori.attivo } set: { server.fuori.metti($0) }).labelsHidden()
                     }.riquadro()
@@ -196,10 +196,10 @@ struct PaginaTelefoni: View {
                 ForEach(server.telefoni) { t in
                     let qui = server.dentro.contains(t.id)
                     HStack(spacing: 12) {
-                        Tessera(segno: t.web == true ? "safari.fill" : "iphone", colore: qui ? .green : .blue)
+                        Tessera(segno: "iphone", colore: qui ? .green : .blue)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(t.nome).font(.headline)
-                            HStack(spacing: 4) { Text(t.web == true ? "Web app" : "App"); Text(verbatim: "·"); if qui { Text("Collegato adesso") } else { Text("Visto \(t.visto.formatted(.relative(presentation: .named)))") } }.font(.callout).foregroundStyle(.secondary)
+                            HStack(spacing: 4) { if t.web != true { Text("App"); Text(verbatim: "·") }; if qui { Text("Collegato adesso") } else { Text("Visto \(t.visto.formatted(.relative(presentation: .named)))") } }.font(.callout).foregroundStyle(.secondary)
                         }
                         Spacer()
                         Button("Scollega…") { via = t }
@@ -214,26 +214,24 @@ struct PaginaTelefoni: View {
     }
 }
 
-/// Il codice da inquadrare e come si fa, per l'app e per il browser.
+/// Il codice da inquadrare con la Fotocamera: il telefono apre una pagina, senza installare niente.
+/// Mentre si vede, il ponte è acceso: è da lì che telefono e Mac si trovano.
 struct Codice: View {
-    @Bindable var server: Server
+    let server: Server
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Picker("Come lo colleghi", selection: $server.dalBrowser) { Text("Ho l’app").tag(false); Text("Senza app, dal browser").tag(true) }.pickerStyle(.segmented).labelsHidden().tint(.brace)
-            HStack(alignment: .center, spacing: 26) {
-                if let q = qr { Image(nsImage: q).interpolation(.none).resizable().frame(width: 172, height: 172).padding(12).background(.white, in: .rect(cornerRadius: 22)).accessibilityLabel(Text("Codice da inquadrare")) }
-                VStack(alignment: .leading, spacing: 13) {
-                    if server.dalBrowser { passo(1, "Apri la Fotocamera del telefono."); passo(2, "Inquadra il codice e tocca il link."); passo(3, "Premi “Collega”.") } else { passo(1, "Apri Zampino sull’iPhone."); passo(2, "Premi “Inquadra il codice”."); passo(3, "Punta il telefono qui.") }
-                    Text(server.dalBrowser ? "Per trovarsi passano da internet, cifrati. Il codice è come una chiave: non mandarlo a nessuno." : "Il codice è come una chiave: non mandarlo a nessuno.").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                }
+        HStack(alignment: .center, spacing: 26) {
+            if let q = qr { Image(nsImage: q).interpolation(.none).resizable().frame(width: 172, height: 172).padding(12).background(.white, in: .rect(cornerRadius: 22)).accessibilityLabel(Text("Codice da inquadrare")) }
+            VStack(alignment: .leading, spacing: 13) {
+                passo(1, "Apri la Fotocamera del telefono."); passo(2, "Inquadra il codice e tocca il link."); passo(3, "Premi “Collega”.")
+                Text("Per trovarsi passano da internet, cifrati. Il codice è come una chiave: non mandarlo a nessuno.").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
-        }
+        }.onAppear { server.dalBrowser = true }.onDisappear { server.dalBrowser = false }
     }
     private func passo(_ n: Int, _ t: LocalizedStringKey) -> some View {
         HStack(spacing: 11) { Text(verbatim: "\(n)").font(.system(size: 14, weight: .bold, design: .rounded)).foregroundStyle(.white).frame(width: 26, height: 26).background(Color.brace, in: .circle); Text(t).font(.title3).fixedSize(horizontal: false, vertical: true) }
     }
     private var qr: NSImage? {
-        let f = CIFilter.qrCodeGenerator(); f.message = Data((server.dalBrowser ? server.codiceWeb : server.codice).utf8); f.correctionLevel = "M"
+        let f = CIFilter.qrCodeGenerator(); f.message = Data(server.codiceWeb.utf8); f.correctionLevel = "M"
         guard let o = f.outputImage, let c = CIContext().createCGImage(o, from: o.extent) else { return nil }
         return NSImage(cgImage: c, size: o.extent.size)
     }

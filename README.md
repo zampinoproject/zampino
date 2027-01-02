@@ -41,65 +41,31 @@ Usually you need one app for the mouse, one for the screen, one for files, one t
 
 ## Install it
 
-Zampino always goes on the Mac, with macOS 14 or later. On the phone, you choose: **the app is the best version**, and the web app, the one in the browser, still works well and is the easiest.
-
-| | iPhone app, the best one | Web app, in the browser |
-|---|---|---|
-| **Convenience** | Cable, Apple ID, and again every seven days | Scan a code. Never expires |
-| **Performance** | The best: snappier, and it wakes a sleeping Mac | Good at home, a slight delay away from it |
-| **You need** | An iPhone with iOS 26 or later | A phone, and internet to find the Mac |
-
-Zampino isn't on the App Store: that's why the app takes a few extra steps.
+Zampino goes on the Mac, with macOS 14 or later. **Nothing to install on your phone:** you scan a code and it opens.
 
 ### The easy way: get help
 
 Copy this sentence and paste it into Claude, ChatGPT or any assistant that can open links. It will guide you, one step at a time.
 
 ```text
-Help me install Zampino on my Mac and my iPhone. Read the instructions for assistants here and guide me one step at a time: https://github.com/zampinoproject/zampino/blob/main/AGENTS.md
+Help me install Zampino on my Mac and connect it to my phone. Read the instructions for assistants here and guide me one step at a time: https://github.com/zampinoproject/zampino/blob/main/AGENTS.md
 ```
 
-If it can use your Mac, like Claude Code or Codex, it does part of it by itself. Your Apple ID password goes only into iloader, **never in a chat**.
+If it can use your Mac, like Claude Code or Codex, it does part of it by itself. **Never type a password in the chat.**
 
-### Or the web app, in the browser
-
-Nothing to install on your phone. The app is still the best version, but this works well too and takes three moves, once Zampino is on your Mac as explained [below](#on-the-mac).
-
-1. In the Zampino window, on the Mac, click **No app, in the browser**.
-2. Point your phone's **Camera** at the code and tap the link.
-3. **Share › Add to Home Screen**: it opens like an app. If you leave it in Safari and don't open it for a week, your iPhone forgets the Mac.
-
-Tested on iPhone with iOS 27. Not yet on Android.
-
-### Or the app, on your own
-
-It's the best version: you need the cable and a few more steps.
-
-#### On the Mac
+### Or by yourself
 
 1. Download [**Zampino.dmg**](https://github.com/zampinoproject/zampino/releases/latest/download/Zampino.dmg), open it and drag Zampino to **Applications**.
 2. Open it. macOS will say no: close the warning, go to **System Settings › Privacy & Security**, scroll down and click **Open Anyway**.
-3. Click **Turn On** next to the permissions. Leave the code on the screen: you'll need it soon.
+3. Click **Turn On** next to the permissions.
+4. Point your phone's **Camera** at the code on the Mac and tap the link.
+5. **Share › Add to Home Screen**: it opens like any other app. If you leave it in Safari and don't open it for a week, your iPhone forgets the Mac.
 
-#### On the iPhone, still from the Mac
-
-1. Download [**Zampino.ipa**](https://github.com/zampinoproject/zampino/releases/latest/download/Zampino.ipa) and [**iloader**](https://github.com/nab138/iloader/releases/latest), the free tool that puts it on your phone.
-2. Plug in the iPhone, unlock it and trust the computer.
-3. In iloader sign in with your Apple ID, choose your iPhone, click **Import IPA** and pick `Zampino.ipa`.
-4. Open Zampino. If it won't open, just once, in **Settings**: trust your Apple ID in **General › VPN & Device Management** and turn on **Privacy & Security › Developer Mode**.
-5. Tap **Scan the code** and point the phone at the Mac's screen.
-
-If iloader asks to **revoke a certificate** and you have other apps installed with Xcode, stop: they might no longer open.
-
-The steps with drawings are on [getzampino.com](https://getzampino.com/en/#installa).
-
-### Every seven days
-
-This is only for the app. With a free Apple ID, Apple makes these apps expire after a week, and allows three at a time. The day before, a notification on your phone reminds you: plug in the cable, open iloader, click **Import IPA** again. Everything stays as it was.
+The steps with drawings are on [getzampino.com](https://getzampino.com/en/#installa). Tested on iPhone with iOS 27. Not yet on Android.
 
 ## Away from home
 
-In the browser it already works. With the app: paw in the Mac's menu bar › **Reachable away from home**. Then use the iPhone once at home: from there on the phone picks the way by itself. The Mac must be awake and online.
+It already works, even on mobile data. The Mac must be awake and online.
 
 ## Like it?
 
@@ -115,7 +81,7 @@ The code you scan is like a house key: **don't send it to anyone**.
 
 ## What it doesn't do
 
-It can't turn on a Mac that is fully off. If it's asleep it can wake it, but only at home. It's tested on macOS 27 with an Apple chip and on iOS 27: not yet on macOS 14 and 15 or on Intel Macs. If you try it, [tell us how it went](https://github.com/zampinoproject/zampino/issues).
+It can't turn on a Mac that's off, or wake one that's asleep: before you go out, keep it awake with the timer. It needs the internet, at home too, because that's how phone and Mac find each other. It's tested on macOS 27 with an Apple chip and on iOS 27: not yet on macOS 14 and 15 or on Intel Macs. If you try it, [tell us how it went](https://github.com/zampinoproject/zampino/issues).
 
 ## License
 
