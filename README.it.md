@@ -35,6 +35,10 @@ Di solito serve un'app per il mouse, una per lo schermo, una per i file, una che
 - **Lo mette a dormire.** Stop, spegnimento, o sveglio finché serve con un timer.
 - **Funziona anche da fuori casa.** Il Mac resta collegato a internet, tu sei con i dati del telefono.
 
+## Guide
+
+[Comandare il Mac dall'iPhone](https://getzampino.com/guide/comandare-mac-da-iphone/) · [Usarlo come trackpad](https://getzampino.com/guide/iphone-come-trackpad-mac/) · [Vedere lo schermo del Mac](https://getzampino.com/guide/vedere-schermo-mac-su-iphone/) · [TeamViewer, AnyDesk o Zampino?](https://getzampino.com/guide/alternativa-teamviewer-anydesk-mac/) · [Tutte le guide](https://getzampino.com/guide/)
+
 ## Installarlo
 
 Sul Mac, con macOS 14 o dopo, Zampino si installa sempre. Sul telefono scegli tu: **l'app è la versione migliore**, la web app, quella dal browser, va comunque bene ed è la più comoda.

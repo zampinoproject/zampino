@@ -35,6 +35,10 @@ Usually you need one app for the mouse, one for the screen, one for files, one t
 - **Puts it to bed.** Sleep, shut down, or awake as long as you need with a timer.
 - **Works away from home too.** The Mac stays connected to the internet, you're on mobile data.
 
+## Guides
+
+[Control your Mac from your iPhone](https://getzampino.com/en/guides/control-mac-from-iphone/) · [Use it as a trackpad](https://getzampino.com/en/guides/use-iphone-as-trackpad-for-mac/) · [See the Mac's screen](https://getzampino.com/en/guides/see-mac-screen-on-iphone/) · [TeamViewer, AnyDesk or Zampino?](https://getzampino.com/en/guides/teamviewer-anydesk-alternative-mac-iphone/) · [All the guides](https://getzampino.com/en/guides/)
+
 ## Install it
 
 Zampino always goes on the Mac, with macOS 14 or later. On the phone, you choose: **the app is the best version**, and the web app, the one in the browser, still works well and is the easiest.
